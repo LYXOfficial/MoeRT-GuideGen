@@ -3015,6 +3015,250 @@
         "fire-extinguisher": "Fire Extinguisher",
         "fire-hosereel": "Fire Hosereel"
       }
+    },
+    "shenzhen": {
+      "displayName": "Estilo metro de Shenzhen",
+      "colors": {
+        "transparent": "Transparente",
+        "signBlack": "Fundo do painel (preto)",
+        "signGray": "Fundo do cabeçalho (cinzento)",
+        "stationPlate": "Placa da estação (branco)",
+        "stationInk": "Texto da estação (azul-escuro)",
+        "foreground": "Primeiro plano (branco)",
+        "white": "Branco",
+        "black": "Preto",
+        "exitGreen": "Verde de saída (GB)",
+        "brandGreen": "Verde da marca (logótipo)",
+        "specline": "Separador (branco)",
+        "line1": "Linha 1",
+        "line2": "Linha 2",
+        "line3": "Linha 3",
+        "line4": "Linha 4",
+        "line5": "Linha 5",
+        "line6": "Linha 6",
+        "line7": "Linha 7",
+        "line8": "Linha 8",
+        "line9": "Linha 9",
+        "line10": "Linha 10",
+        "line11": "Linha 11",
+        "line12": "Linha 12",
+        "line13": "Linha 13",
+        "line14": "Linha 14",
+        "line15": "Linha 15",
+        "line16": "Linha 16",
+        "line17": "Linha 17",
+        "line18": "Linha 18",
+        "line19": "Linha 19",
+        "line20": "Linha 20",
+        "line22": "Linha 22",
+        "line24": "Linha 24",
+        "line25": "Linha 25",
+        "line27": "Linha 27",
+        "line29": "Linha 29",
+        "line32": "Linha 32",
+        "line6Branch": "Linha 6 ramal"
+      },
+      "common": {
+        "weight": {
+          "normal": "Normal",
+          "medium": "Médio",
+          "bold": "Negrito"
+        },
+        "align": {
+          "left": "Esquerda",
+          "center": "Centro",
+          "right": "Direita"
+        },
+        "transferBadge": {
+          "code": "Número da linha",
+          "color": "Cor da linha"
+        }
+      },
+      "components": {
+        "LineBadge": {
+          "displayName": "Distintivo de linha",
+          "props": {
+            "variant": {
+              "displayName": "Estilo",
+              "badge": "Três segmentos",
+              "band": "Faixa de uma linha"
+            },
+            "number": "Número da linha",
+            "textZh": "Chinês",
+            "textEn": "Latim",
+            "size": "Tamanho",
+            "borderWidth": "Espessura do contorno",
+            "borderColor": "Cor do contorno",
+            "color": "Cor da linha",
+            "textColor": "Cor do texto",
+            "background": "Fundo"
+          }
+        },
+        "Text": {
+          "displayName": "Texto",
+          "props": {
+            "zh": "Chinês",
+            "en": "Latim",
+            "weight": {
+              "displayName": "Espessura"
+            },
+            "align": {
+              "displayName": "Alinhamento"
+            },
+            "letterSpacing": "Espaçamento",
+            "fontSizeZh": "Tamanho chinês",
+            "fontSizeEn": "Tamanho latino",
+            "gap": "Intervalo",
+            "offsetY": "Deslocamento vertical",
+            "fill": "Cor do texto",
+            "background": "Fundo"
+          }
+        },
+        "Arrow": {
+          "displayName": "Seta",
+          "props": {
+            "type": {
+              "displayName": "Direção",
+              "up": "Cima",
+              "down": "Baixo",
+              "left": "Esquerda",
+              "right": "Direita",
+              "up-left": "Cima esq.",
+              "up-right": "Cima dir.",
+              "down-left": "Baixo esq.",
+              "down-right": "Baixo dir."
+            },
+            "size": "Tamanho",
+            "fill": "Cor do texto",
+            "background": "Fundo"
+          }
+        },
+        "TransferBadge": {
+          "displayName": "Distintivo de correspondência",
+          "props": {
+            "codes": "Códigos de linha",
+            "height": "Altura",
+            "paddingX": "Preenchimento horizontal",
+            "radius": "Raio do canto",
+            "textColor": "Cor do texto",
+            "background": "Fundo"
+          }
+        },
+        "ExitBadge": {
+          "displayName": "Distintivo de saída",
+          "props": {
+            "size": "Tamanho",
+            "showPictogram": "Mostrar pictograma",
+            "showText": "Mostrar texto",
+            "textEn": "Latim",
+            "letters": "Letras de saída",
+            "letterGap": "Intervalo das letras",
+            "fill": "Cor do bloco",
+            "textColor": "Cor do texto",
+            "background": "Fundo"
+          }
+        },
+        "StationName": {
+          "displayName": "Placa de estação",
+          "props": {
+            "labelZh": "Rótulo (chinês)",
+            "labelEn": "Rótulo (inglês)",
+            "nameZh": "Nome da estação (chinês)",
+            "nameEn": "Nome da estação (pinyin)",
+            "fontSizeZh": "Tamanho chinês",
+            "fontSizeEn": "Tamanho latino",
+            "labelScaleZh": "Escala do rótulo (chinês)",
+            "labelScaleEn": "Escala do rótulo (inglês)",
+            "gap": "Intervalo das colunas",
+            "align": {
+              "displayName": "Alinhamento"
+            },
+            "fill": "Cor do texto",
+            "background": "Fundo"
+          }
+        },
+        "Icon": {
+          "displayName": "Ícone",
+          "props": {
+            "icon": "Ícone",
+            "size": "Tamanho",
+            "fill": "Cor do símbolo",
+            "plateColor": "Preenchimento",
+            "background": "Fundo"
+          }
+        },
+        "SpecLine": {
+          "displayName": "Separador",
+          "props": {
+            "width": "Espessura",
+            "insetY": "Margem vertical",
+            "color": "Cor da linha",
+            "background": "Fundo"
+          }
+        },
+        "Spacing": {
+          "displayName": "Espaçamento",
+          "props": {
+            "background": "Fundo"
+          }
+        },
+        "Blank": {
+          "displayName": "Espaço",
+          "props": {
+            "width": "Largura",
+            "background": "Fundo"
+          }
+        },
+        "TwoRowContainer": {
+          "displayName": "Two-Row Container",
+          "props": {
+            "minWidth": "Min width",
+            "paddingY": "Vertical padding",
+            "background": "Background"
+          }
+        }
+      },
+      "pictograms": {
+        "002": "Entrada",
+        "003": "Saída",
+        "004": "Entrada / Saída",
+        "005": "Escada (subida)",
+        "010": "Escada rolante (subida)",
+        "011": "Escada rolante (descida)",
+        "013": "Elevador (passageiros)",
+        "015": "WC masculino",
+        "016": "WC feminino",
+        "017": "WC",
+        "029": "Parque",
+        "032": "Compras",
+        "033": "Supermercado",
+        "034": "Hotel",
+        "035": "Hospital",
+        "043": "Correios",
+        "046": "Multibanco",
+        "047": "Banco",
+        "051": "Depósito de bagagem",
+        "055": "Fraldário",
+        "057": "Sala de espera",
+        "058": "Ponto de encontro",
+        "059": "Polícia",
+        "060": "Bilheteira",
+        "062": "Informações",
+        "064": "Restaurante chinês",
+        "065": "Fast food",
+        "067": "Cafetaria",
+        "074": "Informação",
+        "076": "Achados e perdidos",
+        "078": "Estacionamento",
+        "079": "Estacionamento coberto",
+        "080": "Estacionamento de bicicletas",
+        "082": "Telefone",
+        "094": "Assentos",
+        "100": "Chamada de emergência",
+        "101": "Passagem proibida",
+        "111": "Proibido fumar",
+        "115": "Entrada proibida"
+      }
     }
   }
 }

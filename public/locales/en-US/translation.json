@@ -3015,6 +3015,250 @@
         "fire-extinguisher": "Fire Extinguisher",
         "fire-hosereel": "Fire Hosereel"
       }
+    },
+    "shenzhen": {
+      "displayName": "Shenzhen Metro Style",
+      "colors": {
+        "transparent": "Transparent",
+        "signBlack": "Sign plate (black)",
+        "signGray": "Sign header (gray)",
+        "stationPlate": "Station plate (white)",
+        "stationInk": "Station text (navy)",
+        "foreground": "Foreground (white)",
+        "white": "White",
+        "black": "Black",
+        "exitGreen": "Exit green (GB)",
+        "brandGreen": "Brand green (logo)",
+        "specline": "Divider (white)",
+        "line1": "Line 1",
+        "line2": "Line 2",
+        "line3": "Line 3",
+        "line4": "Line 4",
+        "line5": "Line 5",
+        "line6": "Line 6",
+        "line7": "Line 7",
+        "line8": "Line 8",
+        "line9": "Line 9",
+        "line10": "Line 10",
+        "line11": "Line 11",
+        "line12": "Line 12",
+        "line13": "Line 13",
+        "line14": "Line 14",
+        "line15": "Line 15",
+        "line16": "Line 16",
+        "line17": "Line 17",
+        "line18": "Line 18",
+        "line19": "Line 19",
+        "line20": "Line 20",
+        "line22": "Line 22",
+        "line24": "Line 24",
+        "line25": "Line 25",
+        "line27": "Line 27",
+        "line29": "Line 29",
+        "line32": "Line 32",
+        "line6Branch": "Line 6 branch"
+      },
+      "common": {
+        "weight": {
+          "normal": "Normal",
+          "medium": "Medium",
+          "bold": "Bold"
+        },
+        "align": {
+          "left": "Left",
+          "center": "Center",
+          "right": "Right"
+        },
+        "transferBadge": {
+          "code": "Line number",
+          "color": "Line colour"
+        }
+      },
+      "components": {
+        "LineBadge": {
+          "displayName": "Line badge",
+          "props": {
+            "variant": {
+              "displayName": "Style",
+              "badge": "Three-segment",
+              "band": "Single-line band"
+            },
+            "number": "Line number",
+            "textZh": "Chinese",
+            "textEn": "Latin",
+            "size": "Size",
+            "borderWidth": "Border width",
+            "borderColor": "Border color",
+            "color": "Line color",
+            "textColor": "Text color",
+            "background": "Background"
+          }
+        },
+        "Text": {
+          "displayName": "Text",
+          "props": {
+            "zh": "Chinese",
+            "en": "Latin",
+            "weight": {
+              "displayName": "Weight"
+            },
+            "align": {
+              "displayName": "Alignment"
+            },
+            "letterSpacing": "Letter spacing",
+            "fontSizeZh": "Chinese size",
+            "fontSizeEn": "Latin size",
+            "gap": "CJK/Latin gap",
+            "offsetY": "Vertical offset",
+            "fill": "Text color",
+            "background": "Background"
+          }
+        },
+        "Arrow": {
+          "displayName": "Arrow",
+          "props": {
+            "type": {
+              "displayName": "Direction",
+              "up": "Up",
+              "down": "Down",
+              "left": "Left",
+              "right": "Right",
+              "up-left": "Up-left",
+              "up-right": "Up-right",
+              "down-left": "Down-left",
+              "down-right": "Down-right"
+            },
+            "size": "Size",
+            "fill": "Text color",
+            "background": "Background"
+          }
+        },
+        "TransferBadge": {
+          "displayName": "Transfer badge",
+          "props": {
+            "codes": "Line codes",
+            "height": "Height",
+            "paddingX": "Horizontal padding",
+            "radius": "Corner radius",
+            "textColor": "Text color",
+            "background": "Background"
+          }
+        },
+        "ExitBadge": {
+          "displayName": "Exit badge",
+          "props": {
+            "size": "Size",
+            "showPictogram": "Show pictogram",
+            "showText": "Show text",
+            "textEn": "Latin",
+            "letters": "Exit letters",
+            "letterGap": "Letter gap",
+            "fill": "Block colour",
+            "textColor": "Text color",
+            "background": "Background"
+          }
+        },
+        "StationName": {
+          "displayName": "Station name plate",
+          "props": {
+            "labelZh": "Label (Chinese)",
+            "labelEn": "Label (English)",
+            "nameZh": "Station name (Chinese)",
+            "nameEn": "Station name (pinyin)",
+            "fontSizeZh": "Chinese size",
+            "fontSizeEn": "Latin size",
+            "labelScaleZh": "Label scale (Chinese)",
+            "labelScaleEn": "Label scale (English)",
+            "gap": "Column gap",
+            "align": {
+              "displayName": "Alignment"
+            },
+            "fill": "Text color",
+            "background": "Background"
+          }
+        },
+        "Icon": {
+          "displayName": "Icon",
+          "props": {
+            "icon": "Icon",
+            "size": "Size",
+            "fill": "Glyph color",
+            "plateColor": "Fill",
+            "background": "Background"
+          }
+        },
+        "SpecLine": {
+          "displayName": "Divider",
+          "props": {
+            "width": "Line width",
+            "insetY": "Vertical inset",
+            "color": "Line color",
+            "background": "Background"
+          }
+        },
+        "Spacing": {
+          "displayName": "Spacing",
+          "props": {
+            "background": "Background"
+          }
+        },
+        "Blank": {
+          "displayName": "Blank",
+          "props": {
+            "width": "Width",
+            "background": "Background"
+          }
+        },
+        "TwoRowContainer": {
+          "displayName": "Two-Row Container",
+          "props": {
+            "minWidth": "Min width",
+            "paddingY": "Vertical padding",
+            "background": "Background"
+          }
+        }
+      },
+      "pictograms": {
+        "002": "Entrance",
+        "003": "Exit",
+        "004": "Entrance / Exit",
+        "005": "Stairs, going up",
+        "010": "Escalator, up",
+        "011": "Escalator, down",
+        "013": "Passenger lift",
+        "015": "Men's restroom",
+        "016": "Women's restroom",
+        "017": "Restroom",
+        "029": "Park",
+        "032": "Shopping",
+        "033": "Supermarket",
+        "034": "Hotel",
+        "035": "Hospital",
+        "043": "Post office",
+        "046": "ATM",
+        "047": "Bank",
+        "051": "Left luggage",
+        "055": "Baby care table",
+        "057": "Waiting room",
+        "058": "Meeting point",
+        "059": "Police",
+        "060": "Ticket office",
+        "062": "Information desk",
+        "064": "Chinese restaurant",
+        "065": "Fast food",
+        "067": "Cafe",
+        "074": "Information",
+        "076": "Lost and found",
+        "078": "Parking",
+        "079": "Indoor parking",
+        "080": "Bicycle parking",
+        "082": "Telephone",
+        "094": "Seating",
+        "100": "Emergency call",
+        "101": "No entry",
+        "111": "No smoking",
+        "115": "No entry for persons"
+      }
     }
   }
 }

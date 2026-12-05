@@ -1,0 +1,6 @@
+/*
+ * 深圳主题字体：思源黑体（Source Han Sans / Noto Sans SC）——按方案 §5.1 沿用项目已有那套，
+ * 不引入未验证的官方字体。使用 fonts.loli.net（Google Fonts 镜像）。
+ * 拉丁字母与数字仍使用 Arial（见 fonts/arial.css）。
+ */
+@import url("https://fonts.loli.net/css2?family=Noto+Sans+SC:wght@400;500;600;700;800&display=swap");

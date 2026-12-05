@@ -7,6 +7,7 @@ import TokyoTheme from "./tokyo/theme";
 import ShanghaiTheme from "./shanghai/theme";
 import GuangzhouTheme from "./guangzhou/theme";
 import SingaporeTheme from "./singapore/theme";
+import ShenzhenTheme from "./shenzhen/theme";
 import type Theme from "../../interfaces/theme";
 
 const themes: [string, Theme][] = [
@@ -19,6 +20,7 @@ const themes: [string, Theme][] = [
   ["themes.shanghai", ShanghaiTheme],
   ["themes.guangzhou", GuangzhouTheme],
   ["themes.singapore", SingaporeTheme],
+  ["themes.shenzhen", ShenzhenTheme],
 ];
 
 export default themes;

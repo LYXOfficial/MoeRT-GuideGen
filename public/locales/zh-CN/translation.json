@@ -3014,6 +3014,250 @@
         "fire-extinguisher": "灭火器",
         "fire-hosereel": "消防水带"
       }
+    },
+    "shenzhen": {
+      "displayName": "深圳地铁风格",
+      "colors": {
+        "transparent": "透明",
+        "signBlack": "导向牌底（黑）",
+        "signGray": "牌头底（灰）",
+        "stationPlate": "站名牌底（白）",
+        "stationInk": "站名牌字（深藏青）",
+        "foreground": "前景（白）",
+        "white": "纯白",
+        "black": "纯黑",
+        "exitGreen": "出口绿（国标）",
+        "brandGreen": "品牌绿（logo）",
+        "specline": "分隔线（白）",
+        "line1": "1 号线",
+        "line2": "2 号线",
+        "line3": "3 号线",
+        "line4": "4 号线",
+        "line5": "5 号线",
+        "line6": "6 号线",
+        "line7": "7 号线",
+        "line8": "8 号线",
+        "line9": "9 号线",
+        "line10": "10 号线",
+        "line11": "11 号线",
+        "line12": "12 号线",
+        "line13": "13 号线",
+        "line14": "14 号线",
+        "line15": "15 号线",
+        "line16": "16 号线",
+        "line17": "17 号线",
+        "line18": "18 号线",
+        "line19": "19 号线",
+        "line20": "20 号线",
+        "line22": "22 号线",
+        "line24": "24 号线",
+        "line25": "25 号线",
+        "line27": "27 号线",
+        "line29": "29 号线",
+        "line32": "32 号线",
+        "line6Branch": "6 号线支线"
+      },
+      "common": {
+        "weight": {
+          "normal": "标准",
+          "medium": "中黑",
+          "bold": "粗黑"
+        },
+        "align": {
+          "left": "左对齐",
+          "center": "居中",
+          "right": "右对齐"
+        },
+        "transferBadge": {
+          "code": "线路号",
+          "color": "线路色"
+        }
+      },
+      "components": {
+        "LineBadge": {
+          "displayName": "线路标",
+          "props": {
+            "variant": {
+              "displayName": "样式",
+              "badge": "三段式",
+              "band": "单行色带"
+            },
+            "number": "线路号",
+            "textZh": "中文",
+            "textEn": "英文",
+            "size": "尺寸",
+            "borderWidth": "描边宽度",
+            "borderColor": "描边颜色",
+            "color": "线路色",
+            "textColor": "文字颜色",
+            "background": "背景色"
+          }
+        },
+        "Text": {
+          "displayName": "文字",
+          "props": {
+            "zh": "中文",
+            "en": "英文",
+            "weight": {
+              "displayName": "字重"
+            },
+            "align": {
+              "displayName": "横向对齐"
+            },
+            "letterSpacing": "字距",
+            "fontSizeZh": "中文字号",
+            "fontSizeEn": "英文字号",
+            "gap": "中英间距",
+            "offsetY": "上下偏移",
+            "fill": "文字颜色",
+            "background": "背景色"
+          }
+        },
+        "Arrow": {
+          "displayName": "箭头",
+          "props": {
+            "type": {
+              "displayName": "方向",
+              "up": "上",
+              "down": "下",
+              "left": "左",
+              "right": "右",
+              "up-left": "左上",
+              "up-right": "右上",
+              "down-left": "左下",
+              "down-right": "右下"
+            },
+            "size": "尺寸",
+            "fill": "文字颜色",
+            "background": "背景色"
+          }
+        },
+        "TransferBadge": {
+          "displayName": "换乘色块",
+          "props": {
+            "codes": "线路码",
+            "height": "高度",
+            "paddingX": "左右内边距",
+            "radius": "圆角",
+            "textColor": "文字颜色",
+            "background": "背景色"
+          }
+        },
+        "ExitBadge": {
+          "displayName": "出口牌",
+          "props": {
+            "size": "尺寸",
+            "showPictogram": "显示图形",
+            "showText": "显示文字",
+            "textEn": "英文",
+            "letters": "出口字母",
+            "letterGap": "字母间距",
+            "fill": "方块颜色",
+            "textColor": "文字颜色",
+            "background": "背景色"
+          }
+        },
+        "StationName": {
+          "displayName": "站名牌",
+          "props": {
+            "labelZh": "标签中文",
+            "labelEn": "标签英文",
+            "nameZh": "站名中文",
+            "nameEn": "站名英文（拼音）",
+            "fontSizeZh": "中文字号",
+            "fontSizeEn": "英文字号",
+            "labelScaleZh": "标签中文比例",
+            "labelScaleEn": "标签英文比例",
+            "gap": "两列间距",
+            "align": {
+              "displayName": "横向对齐"
+            },
+            "fill": "文字颜色",
+            "background": "背景色"
+          }
+        },
+        "Icon": {
+          "displayName": "图标",
+          "props": {
+            "icon": "图标",
+            "size": "尺寸",
+            "fill": "图形颜色",
+            "plateColor": "填充色",
+            "background": "背景色"
+          }
+        },
+        "SpecLine": {
+          "displayName": "分隔线",
+          "props": {
+            "width": "线宽",
+            "insetY": "上下留白",
+            "color": "线色",
+            "background": "背景色"
+          }
+        },
+        "Spacing": {
+          "displayName": "间距",
+          "props": {
+            "background": "背景色"
+          }
+        },
+        "Blank": {
+          "displayName": "空格",
+          "props": {
+            "width": "宽度",
+            "background": "背景色"
+          }
+        },
+        "TwoRowContainer": {
+          "displayName": "双行容器",
+          "props": {
+            "minWidth": "最小宽度",
+            "paddingY": "上下内边距",
+            "background": "背景色"
+          }
+        }
+      },
+      "pictograms": {
+        "002": "入口",
+        "003": "出口",
+        "004": "出入口",
+        "005": "楼梯（上行）",
+        "010": "自动扶梯（上行）",
+        "011": "自动扶梯（下行）",
+        "013": "电梯（客用）",
+        "015": "男卫生间",
+        "016": "女卫生间",
+        "017": "卫生间",
+        "029": "公园",
+        "032": "购物",
+        "033": "超市",
+        "034": "宾馆",
+        "035": "医院",
+        "043": "邮局",
+        "046": "自动取款机",
+        "047": "银行",
+        "051": "行李寄存",
+        "055": "婴儿护理台",
+        "057": "候车室",
+        "058": "会合点",
+        "059": "警务",
+        "060": "售票处",
+        "062": "问询处",
+        "064": "中餐",
+        "065": "快餐",
+        "067": "咖啡厅",
+        "074": "信息",
+        "076": "失物招领",
+        "078": "停车场",
+        "079": "室内停车场",
+        "080": "自行车停放",
+        "082": "电话",
+        "094": "座椅",
+        "100": "紧急呼救",
+        "101": "禁止通行",
+        "111": "禁止吸烟",
+        "115": "禁止进入"
+      }
     }
   }
 }

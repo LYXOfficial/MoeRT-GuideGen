@@ -1,8 +1,8 @@
 # AGENTS.md — 交接文档
 
-> 最后更新：2026-11-14。新增 **§14 新加坡 MRT 主题**（LTA Identity 字体、官方矢量、双行容器通用化），
-> 上一版是 2026-11-04 的 §13 广州；上海(§11.5)、广州、新加坡都是 **transparent 体系**（见 §7 铁律 ②）。
-> 下一阶段目标：**深圳主题**（未定，等用户拍板）；北京旧版遗留项见 §9。
+> 最后更新：2026-12-06。新增 **§15 深圳地铁主题**（黑牌/白牌双体系、官方三段式线路标、GB 出口绿），
+> 上一版是 2026-11-14 的 §14 新加坡；上海(§11.5)、广州、新加坡、深圳都是 **transparent 体系**（见 §7 铁律 ②）。
+> 下一阶段目标：深圳遗留项（官方 logo 矢量、站名牌绝对字号）见 §15.6；北京旧版遗留项见 §9。
 
 ---
 
@@ -23,6 +23,10 @@ pnpm dev                                  # 开发服务器（5173 端口，常�
 
 ## 2. 当前进度
 
+- ✅ **深圳地铁主题**（2026-12-06）：`themes/shenzhen/`，**THEME_INDEX = 9**，7 个牌面组件 +
+  间距/空格/分隔线 + 双行容器（`theme-kit` 工厂薄包装）。官方三段式线路标（253.3×133 定尺寸牌面）、
+  人字臂箭头、GB 绿出口牌、白底站名牌、39 个 GB 图记（从广州复制）。资料与实测在 `docs/shenzhen/`，
+  要点与坑见 **§15**。
 - ✅ **新加坡 MRT 主题**（2026-11-13/14）：`themes/singapore/`，**THEME_INDEX = 8**，13 组件 + 通用双行容器、
   25 个官方图记、14 种官方箭头、LTA Identity 字体（自官方 PDF 提取）。资料/矢量/笔记在 `docs/singapore/`，
   要点与坑见 **§14**。
@@ -38,8 +42,8 @@ pnpm dev                                  # 开发服务器（5173 端口，常�
 
 ## 3. 主题架构契约（新主题必须遵守）
 
-1. `src/components/themes/themereg.ts` 的数组**顺序即 THEME_INDEX**（当前 9 项）：
-   `chongqing 0 / chengdu 1 / hongkong 2 / beijing 3 / beijingOld 4 / tokyo-metro 5 / shanghai 6 / guangzhou 7 / singapore 8`。
+1. `src/components/themes/themereg.ts` 的数组**顺序即 THEME_INDEX**（当前 10 项）：
+   `chongqing 0 / chengdu 1 / hongkong 2 / beijing 3 / beijingOld 4 / tokyo-metro 5 / shanghai 6 / guangzhou 7 / singapore 8 / shenzhen 9`。
    新增主题要同步：`themereg.ts`、`Background.tsx` 里的 `THEME_INDEX` 常量（取色器用它读色板）、
    `GuideBoard.tsx` 的 `bakeDropColors` 分支（哪些主题落板固化板色）、`DraggableItem.tsx`
    的 Spacing/SpecLine 注册、11 个语言包（`public/locales/<lang>/translation.json`，唯一真源）。
@@ -687,3 +691,63 @@ ModeLogo / Icon / SpecLine / Spacing / Blank`（+ `TwoRowContainer`，见 14.3�
 4. `Icon` 的 `accessible-icon`/`mobility`/`ambulant-cubicle` 自带底板（官方画法）；`priority-users`
    因把 "Priority" 文字一起切进去已整条删除。手册 §4.6 Transport Modes 尚未做进 `Icon`。
 5. `Text` 用 flex + `pre-wrap`，没有「按墨迹对齐」的左右裁切。
+---
+
+## 15. 深圳地铁主题（深圳地铁风格，2026-12-06）
+
+`themes/shenzhen/`，**THEME_INDEX = 9**：7 个牌面组件（`LineBadge` / `Text` / `Arrow` / `TransferBadge` /
+`ExitBadge` / `StationName` / `Icon`）+ `SpecLine` / `Spacing` / `Blank` + 双行容器（`theme-kit` 工厂薄包装，共 11 条）。
+三绿已过。资料与实测：`docs/shenzhen/notes/00_资料与实测.md`、`01_主题方案.md`（几何常量逐条标出处）；
+实拍与官方 SVG 在 `docs/shenzhen/raw/ref/`，验收图在 `docs/shenzhen/notes/img/`。
+
+### 15.1 识别点
+
+**「黑牌导向 + 白牌站名 + GB 绿出口」双体系**：吊顶导向牌近黑底白字 + 线路色三段式线路标（带白描边）+
+白色人字臂箭头；站台/墙面站名牌白底深藏青字；出口是 GB 绿方块「出 EXIT」。与北京/上海/广州/新加坡的差别见方案 §1.2。
+
+### 15.2 关键常量（改前先读方案对应节，别凭印象调）
+
+| 组件 | 常量 |
+|---|---|
+| `LineBadge` 🖐 | 牌面 **1.9045 S**（253.3/133）、圆角 **0.0902 S**、数字 ink **0.712 S**、数字槽位 **0.049–0.462 W**（超宽等比缩）、「号线」box x 0.486 W / y 0.161 S、`Line N` 中心 **0.705 W**、基线 **0.856 S**、白描边 `borderWidth 1.2` 画在牌面**外侧**；`variant: badge / band`（band = 单行色带） |
+| `Text` 🖐 | `26.5 / 14`、`gap 3.5`、weight 700；中英比恒 ≈ **2.35–2.41**（另一牌型手填 21 / 10.5） |
+| `Arrow` | 长高比 **1.0**、**等线宽 0.14H**（臂垂直厚 = w√2 = 0.198）、臂 45°、外角点距尖端 **0.48 L**、臂端垂直于臂平切；8 方向（斜向为旋转〔推定〕） |
+| `TransferBadge` | `height 24`、最小宽 2.0h、文字块 0.72h、`radius` 是**比例** 0.12、`codes[]` 卡片式 ≤4（key 用索引） |
+| `ExitBadge` | `size 48`、白内描边 0.024S、图形 ink 0.49S、EXIT cap 0.16S、字母间隔 0.25S；字母在**右侧**（一行 64px 放不下上下排） |
+| `StationName` | `30 / 17`、标签比例 0.92 / 0.82、`fill = stationInk`、站名英文**用拼音** |
+| `Icon` | `size 44`、外框 1.5、内缩 2；39 个 GB/T 10001.1 图记**复制**自广州（不跨主题 import，clipPath id 前缀改 `sz0*`） |
+
+### 15.3 配色
+
+- 27 条线路色取自维基 `Module:Adjacent stations/深圳地铁`（裸 hex）：**2 号线与 8 号线同为 #DB6D1C**
+  （贯通运营，**不是笔误**）；深色字线路 14 / 20（模块标 `text color = 000000`，但官方 14 号线矢量与实拍都是白字）。
+- `signBlack #171613` / `signGray #616569` / `stationPlate #FFFFFF` / `stationInk #43537C` /
+  `exitGreen #009944`（GB/T 15566 导向绿）/ `brandGreen #00A051`。**出口绿与线路绿分两组**，不做「绿色自动取出口色」。
+- transparent 体系：落板走 `bakeDropColors` 的 `else`，**不要把 9 加进 `followsBoardColor`**；板色（黑/灰/白）由画板背景决定。
+
+### 15.4 坑
+
+- **#FFFFFF 在色板里重复三处**（`foreground` / `stationPlate` / `specline`），而取色器按**色值反查**色名取第一个命中项：
+  `foreground` **必须排在最前**，否则「默认前景色」显示成「站名牌底」。以后加同值颜色键同理。
+- 线路色/徽章底色字段叫 `color`，**绝不叫 `background`**（会被落板固化覆盖成板色）。
+- **黑白两套牌共用一套默认前景色**（全局前景色会覆盖组件的 `fill` / `textColor`）：
+  - 黑牌（主题默认）：`Text` / `Icon` / `ExitBadge` / `StationName` 开箱可用（实测站名牌白字在黑底可读）；
+  - 白牌：必须把「默认前景色」改成 `stationInk`（站名牌字·深藏青），否则白字白底整体「消失」；只个别组件改该组件的 `fill` 也行。
+  这是 transparent 体系的必然取舍，不是 bug。
+- 箭头 SVG 的 `width/height` 走内联 style（非正方形 viewBox 下属性会被当成 100% 撑开）。
+- 方案 §3.3 原文的箭头「内角点」公式三点共线（退化三角形），实现按「臂端垂直于臂平切、切面长 = w」重算
+  （平行四边形人字臂），比例常量未变。
+
+### 15.5 已验收 / 未验收
+
+- 已跑：`pnpm exec tsc -b` / `pnpm exec biome check` / `pnpm build` 三绿；5173 实机渲染（黑牌、白牌各一张，图见 `notes/img/`）。
+- DOM 实测：14 个组件盒高全 **64**；LineBadge 牌面 70.96×38.4（含 2×1.2 描边）、箭头 36×36、
+  TransferBadge 48×24、ExitBadge 48×48，与方案复算一致；控制台无报错。
+- **未做**：1× 导出逐像素比对、双行容器拖拽实测（只做了工厂包装，逻辑共用）、深色模式目视。
+
+### 15.6 遗留
+
+1. `OperatorLogo`（深圳地铁 logo）**无官方矢量**（Commons 相关文件名均 404）→ 未做，**禁止按实拍手绘**。
+2. 线路图板 / 线网图板 / 车厢条屏 / 票价板 / 公交接驳板属二维排版族，**不做**（只借用它们的单行色带与换乘色块几何）。
+3. 站名牌绝对字号、「出」图形实拍造型、换乘色块两行字号仍是〔推定〕（方案附录 C）。
+4. 13 号线由港铁（MTR）运营，车内屏是 MTR 品牌，**不作**深圳标准牌型参考。
