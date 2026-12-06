@@ -3024,8 +3024,6 @@
         "transparent": "Прозрачный",
         "signBlack": "Фон указателя (чёрный)",
         "signGray": "Фон шапки (серый)",
-        "stationPlate": "Фон таблички станции (белый)",
-        "stationInk": "Текст станции (тёмно-синий)",
         "foreground": "Передний план (белый)",
         "white": "Белый",
         "black": "Чёрный",
@@ -3070,26 +3068,14 @@
           "left": "По левому краю",
           "center": "По центру",
           "right": "По правому краю"
-        },
-        "transferBadge": {
-          "code": "Номер линии",
-          "color": "Цвет линии"
         }
       },
       "components": {
         "LineBadge": {
           "displayName": "Знак линии",
           "props": {
-            "variant": {
-              "displayName": "Стиль",
-              "badge": "Трёхсекционный",
-              "band": "Однострочная полоса"
-            },
             "number": "Номер линии",
-            "textZh": "Китайский",
-            "textEn": "Латиница",
             "size": "Размер",
-            "borderWidth": "Толщина обводки",
             "borderColor": "Цвет обводки",
             "color": "Цвет линии",
             "textColor": "Цвет текста",
@@ -3101,13 +3087,19 @@
           "props": {
             "zh": "Китайский",
             "en": "Латиница",
-            "weight": {
-              "displayName": "Насыщенность"
+            "weightZh": {
+              "displayName": "Насыщенность иероглифов"
+            },
+            "weightEn": {
+              "displayName": "Насыщенность латиницы"
             },
             "align": {
               "displayName": "Выравнивание"
             },
-            "letterSpacing": "Трекинг",
+            "letterSpacingZh": "Межбуквенный интервал (кит.)",
+            "letterSpacingEn": "Межбуквенный интервал (лат.)",
+            "scaleXZh": "Сжатие по ширине (кит.)",
+            "scaleXEn": "Сжатие по ширине (лат.)",
             "fontSizeZh": "Размер иероглифов",
             "fontSizeEn": "Размер латиницы",
             "gap": "Промежуток",
@@ -3135,46 +3127,24 @@
             "background": "Фон"
           }
         },
-        "TransferBadge": {
-          "displayName": "Знак пересадки",
-          "props": {
-            "codes": "Коды линий",
-            "height": "Высота",
-            "paddingX": "Боковые поля",
-            "radius": "Радиус скругления",
-            "textColor": "Цвет текста",
-            "background": "Фон"
-          }
-        },
         "ExitBadge": {
           "displayName": "Знак выхода",
           "props": {
             "size": "Размер",
             "showPictogram": "Показать значок",
             "showText": "Показать текст",
+            "showBorder": "Обводка",
             "textEn": "Латиница",
-            "letters": "Буквы выхода",
-            "letterGap": "Промежуток букв",
             "fill": "Цвет блока",
             "textColor": "Цвет текста",
             "background": "Фон"
           }
         },
-        "StationName": {
-          "displayName": "Табличка станции",
+        "ExitLetter": {
+          "displayName": "Буква выхода",
           "props": {
-            "labelZh": "Подпись (кит.)",
-            "labelEn": "Подпись (англ.)",
-            "nameZh": "Название (кит.)",
-            "nameEn": "Название (пиньинь)",
-            "fontSizeZh": "Размер иероглифов",
-            "fontSizeEn": "Размер латиницы",
-            "labelScaleZh": "Масштаб подписи (кит.)",
-            "labelScaleEn": "Масштаб подписи (англ.)",
-            "gap": "Промежуток столбцов",
-            "align": {
-              "displayName": "Выравнивание"
-            },
+            "letters": "Буквы",
+            "size": "Размер",
             "fill": "Цвет текста",
             "background": "Фон"
           }
@@ -3259,7 +3229,8 @@
         "100": "Экстренная связь",
         "101": "Проход запрещён",
         "111": "Не курить",
-        "115": "Вход запрещён"
+        "115": "Вход запрещён",
+        "bus": "Автобус"
       }
     }
   }

@@ -1,10 +1,15 @@
+import BusGlyph from "./bus";
 import * as G from "./gb-pictograms";
 
 /**
  * 图标注册表：id → 字形 + 中英文名（方案 §3.7）。
  *
  * 字形来自本主题自带的 icons/gb-pictograms.tsx（GB/T 10001.1-2012 官方矢量，
- * 与广州同一套，**不跨主题 import**）。数据来源 docs/guangzhou/raw/gbicons/index.json。
+ * 与广州同一套，是广州那份的副本，**不跨主题 import**）。数据来源
+ * docs/guangzhou/raw/gbicons/index.json。
+ *
+ * 巴士（`bus`）**不在 GB/T 10001.1 的 116 个图记里**，按「不是 GB 就复刻」的口径
+ * 从实拍做（icons/bus.tsx，荔湾门 A 口接驳板），单独放进 EXTRA 并入。
  * 名称的译文走 `themes.shenzhen.pictograms.<id>`，缺键时回退 nameZh。
  */
 export interface PictogramEntry {
@@ -57,12 +62,25 @@ const RAW = [
   { id: "115", nameZh: "禁止进入", nameEn: "No entry for persons", category: "other" },
 ];
 
-export const PICTOGRAMS: PictogramEntry[] = RAW.map(item => ({
+const GB_PICTOGRAMS: PictogramEntry[] = RAW.map(item => ({
   ...item,
   glyph: (G as unknown as Record<string, (props: { color?: string }) => JSX.Element>)[
     `Pictogram${item.id}`
   ],
 })).filter(item => typeof item.glyph === "function");
+
+/** 非 GB 的实拍复刻图记（见 icons/bus.tsx 文件头） */
+const EXTRA: PictogramEntry[] = [
+  {
+    id: "bus",
+    nameZh: "巴士",
+    nameEn: "Bus",
+    category: "transport",
+    glyph: BusGlyph,
+  },
+];
+
+export const PICTOGRAMS: PictogramEntry[] = [...GB_PICTOGRAMS, ...EXTRA];
 
 export const pictogramById = (id: string): PictogramEntry | undefined =>
   PICTOGRAMS.find(item => item.id === id);

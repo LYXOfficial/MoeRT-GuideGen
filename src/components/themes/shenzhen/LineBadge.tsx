@@ -1,6 +1,5 @@
 import { useMemo } from "react";
-import { Select } from "@douyinfe/semi-ui";
-import colors, { fontFamilyEn, fontFamilyZh } from "./define/colors";
+import colors from "./define/colors";
 import type { EditorConfig } from "../../../interfaces/editor";
 import {
   BackgroundBox,
@@ -8,94 +7,93 @@ import {
   colorFormItem,
   digitFormItem,
   numberFormItem,
-  textFormItem,
 } from "./Background";
-import {
-  fontEn,
-  fontZh,
-  measureInk,
-  normalizeSvgLine,
-  useFontsReady,
-} from "./define/text";
 import { EDGE_PAD, ROW_H } from "./define/layout";
+import {
+  BIG_BASE,
+  BIG_DIGITS,
+  BIG_GAP,
+  DIGIT_CENTER_Y,
+  LINE_WORD,
+  LINE_WORD_RIGHT,
+  LINE_WORD_SHIFT_TWO,
+  OFFICIAL_LAYOUT,
+  PLATE_D,
+  PLATE_RADIUS,
+  SLOT_LEFT,
+  SLOT_RIGHT,
+  SMALL_DIGITS,
+  SMALL_GAP,
+  SMALL_GAP_AFTER_WORD,
+  SMALL_GAP_AFTER_WORD_TWO,
+  VIEW_H,
+  VIEW_W,
+  ZH_WORD,
+} from "./icons/line-badge-glyphs";
 
 /**
- * 线路标（方案 §3.1）。
+ * 线路标（官方三段式「大数字 + 号线 + Line N」）。
  *
- * `badge` = 官方三段式「大数字 + 号线 + Line N」，牌面**定尺寸**（253.3×133，五个官方 SVG 一致）；
- * `band` = 单行色带「N号线 Line N」（车厢屏 / 票价板）。
+ * **整块牌面都是官方矢量**：牌面圆角矩形、「号线」、"Line" 四个字、0–9 大小两套数字，
+ * 全部来自 Wikimedia Commons 上的官方线路标 SVG（见 icons/line-badge-glyphs.ts，
+ * 由 docs/shenzhen/raw/scripts/gen_badge_glyphs.py 生成）。**不用任何字体**，
+ * 所以不存在「字体度量算错 / 合成粗体 / 字号偏大」这类问题。
+ *
+ * 版式规则（官方 13 个文件实测，脚本里逐条断言）：
+ *  - 牌面 253.3 × 133、圆角 12；「号线」与 "Line" 在所有官方文件里几何一致；
+ *  - 大数字按槽位 12.5–117 等比缩放（10/14 → 0.908、20 → 0.765、11 不缩），
+ *    并整体垂直居中于 y = 66.5；能对上的号码直接用官方实测的左缘 / 宽度；
+ *  - 两位数字时 "Line" 字组整体左移 10.9。
+ *
+ * 未知号码（官方 1–11 / 14 / 20 之外）没有官方 SVG，走槽位分支：
+ *  - 大数字等比缩放填满槽位 12.5–117、垂直居中于 66.5；
+ *  - 「Line N」右缘不得越过官方上限（13 个官方文件里最远 243.4）—— 先压间隔（官方最小 8.3 / 2.7），
+ *    仍不够再把数字绕基线等比缩小。「Line」字组本身不动（两位数字时左缘 121.4 已贴着槽位右缘 117）。
  *
  * ⚠️ 线路色字段叫 `color`，**绝不叫 `background`**（那个键会被落板配色覆盖成板色）。
- * ⚠️ 白描边画在牌面**外侧**（实拍是白边包住橙底），所以组件占位 = 牌面 + 2 × borderWidth。
+ * ⚠️ 白描边画在牌面**外侧**（实拍是白边包住色底），宽度写死 `BORDER_WIDTH = 1.2`，
+ *    所以组件占位 = 牌面 + 2 × 1.2。
  */
 
-/** 牌面宽高比（官方 SVG viewBox 253.3 × 133） */
-const PLATE_ASPECT = 1.9045;
-/** 圆角 r = 0.0902 S（12 / 133） */
-const RADIUS_RATIO = 0.0902;
-
-/** 数字 ink 高 = 0.712 S；拉丁 cap ≈ 0.716em → 字号 = 0.994 S */
-const NUM_INK_RATIO = 0.712;
-const NUM_CAP_EM = 0.716;
-/** 数字基线 y = 0.856 S（113.8 / 133） */
-const NUM_BASELINE_RATIO = 0.856;
-/** 数字槽位 x = 0.049 W – 0.462 W（12.5 – 117 / 253.3） */
-const NUM_SLOT_LEFT = 0.049;
-const NUM_SLOT_RIGHT = 0.462;
-
-/** 「号线」ink box：x 0.486–0.901 W、y 0.161–0.543 S；ink 高 0.382 S */
-const ZH_BOX_LEFT = 0.486;
-const ZH_BOX_TOP = 0.161;
-const ZH_INK_RATIO = 0.382;
-/** 中文 ink ≈ 0.88em */
-const ZH_INK_EM = 0.88;
-
-/** 「Line N」cap 高 0.222 S、基线 0.856 S、水平中心 0.705 W */
-const EN_CAP_RATIO = 0.222;
-const EN_CAP_EM = 0.716;
-const EN_BASELINE_RATIO = 0.856;
-const EN_CENTER_RATIO = 0.705;
-
-/** `band` 变体：宽 = 文字宽 + 2 × paddingX；中文 0.5 S、英文 0.36 S */
-const BAND_PADDING_X = 8;
-const BAND_ZH_RATIO = 0.5;
-const BAND_EN_RATIO = 0.36;
-
-/** 导向牌字重 700（方案 §5.1） */
-const BADGE_WEIGHT = 700;
+/** 组件默认牌面高（= 64 × 0.5625；实测吊顶牌徽章内高 0.553 牌面高） */
+const DEFAULT_SIZE = 36;
+/** 白描边宽度（= S × 0.034，实测 1.2px @ 36）—— 写死，不开放调节 */
+const BORDER_WIDTH = 1.2;
 
 const SCOPE = "themes.shenzhen.components.LineBadge.props";
 
+/**
+ * 「Line N」小数字右缘的官方上限（13 个官方文件里最远的是 14 号线 243.4）。
+ * 未知号码不得越过它 —— 再往右就顶进牌面右下圆角了。
+ */
+const SMALL_RIGHT_MAX = Object.entries(OFFICIAL_LAYOUT).reduce((max, [num, lay]) => {
+  const g = SMALL_DIGITS[num[num.length - 1]];
+  const last = lay.smallX[lay.smallX.length - 1];
+  if (!g || !Number.isFinite(last)) return max;
+  return Math.max(max, last + (g.x1 - g.x0));
+}, 0);
+/** 官方文件里出现过的最小间隔（20 号线：字组→数字 8.3、数字之间 2.7） */
+const SMALL_GAP_WORD_MIN = 8.3;
+const SMALL_GAP_MIN = 2.7;
+
 export interface LineBadgeProps {
-  /** badge = 官方三段式；band = 单行色带 */
-  variant?: "badge" | "band";
-  /** 线路号（1–2 位；band 变体忽略） */
+  /** 线路号（1–2 位纯数字） */
   number?: string;
-  /** badge：固定「号线」；band：整串「16号线」 */
-  textZh?: string;
-  /** badge：「Line N」；band：「Line16」（现场无空格） */
-  textEn?: string;
-  /** 牌面高（= 64 × 0.5625） */
+  /** 牌面高（px） */
   size?: number;
-  /** 白描边（= S × 0.034），0 = 关（官方 SVG 无描边） */
-  borderWidth?: number;
-  /** 描边色 */
+  /** 描边色（宽度写死 1.2） */
   borderColor?: string;
   /** 线路色。**刻意不叫 background** */
   color?: string;
-  /** 文字颜色：手选，不自动反色（14/20 官方矢量 = 白字） */
+  /** 文字颜色：手选，不自动反色（14/20 官方矢量也是白字） */
   textColor?: string;
   /** 组件底板（transparent 体系） */
   background?: string;
 }
 
 export const lineBadgeDefaultProps: LineBadgeProps = {
-  variant: "badge",
   number: "8",
-  textZh: "号线",
-  textEn: "Line 8",
-  size: 36,
-  borderWidth: 1.2,
+  size: DEFAULT_SIZE,
   borderColor: colors.foreground,
   color: colors.line8,
   textColor: colors.foreground,
@@ -108,28 +106,11 @@ const clamp = (v: unknown, min: number, max: number, fb: number) => {
 };
 
 export const lineBadgeEditorConfig = (
-  t: (key: string) => string
+  _t: (key: string) => string
 ): EditorConfig => ({
   forms: [
-    {
-      key: "variant",
-      label: `${SCOPE}.variant.displayName`,
-      element: (
-        <Select>
-          <Select.Option value="badge">
-            {t(`${SCOPE}.variant.badge`)}
-          </Select.Option>
-          <Select.Option value="band">
-            {t(`${SCOPE}.variant.band`)}
-          </Select.Option>
-        </Select>
-      ),
-    },
     digitFormItem(SCOPE, "number", 2),
-    textFormItem(SCOPE, "textZh"),
-    textFormItem(SCOPE, "textEn"),
     numberFormItem(SCOPE, "size", 16, 64, 1),
-    numberFormItem(SCOPE, "borderWidth", 0, 6, 0.1),
     colorFormItem(SCOPE, "borderColor"),
     colorFormItem(SCOPE, "color"),
     colorFormItem(SCOPE, "textColor"),
@@ -137,132 +118,136 @@ export const lineBadgeEditorConfig = (
   ],
 });
 
-interface BadgeText {
-  text: string;
-  x: number;
-  y: number;
-  fontSize: number;
-  family: string;
+interface PlacedGlyph {
+  d: string;
+  /** translate + scale，直接喂给 SVG transform */
+  transform: string;
 }
 
+const num = (v: number) => Number(v.toFixed(4));
+
 function LineBadge({
-  variant = lineBadgeDefaultProps.variant,
   number = lineBadgeDefaultProps.number,
-  textZh = lineBadgeDefaultProps.textZh,
-  textEn = lineBadgeDefaultProps.textEn,
   size = lineBadgeDefaultProps.size,
-  borderWidth = lineBadgeDefaultProps.borderWidth,
   borderColor = lineBadgeDefaultProps.borderColor,
   color = lineBadgeDefaultProps.color,
   textColor = lineBadgeDefaultProps.textColor,
   background = lineBadgeDefaultProps.background,
 }: LineBadgeProps) {
-  const fontsReady = useFontsReady();
-  const S = clamp(size, 16, 64, 36);
-  const border = Math.max(0, Number(borderWidth) || 0);
+  const border = BORDER_WIDTH;
+  // 白描边画在牌面**外侧**，组件占位 = S + 2×border，超过 64px 行高会被 overflow 裁掉
+  // （例：size=64 + border 1.2 → 66.4px）。所以牌面高按行高反推上限，别只顾着 size。
+  const maxS = Math.max(16, ROW_H - 2 * border);
+  const S = clamp(size, 16, maxS, DEFAULT_SIZE);
   const plateColor = color || colors.line8;
   const ink = textColor || colors.foreground;
   const stroke = borderColor || colors.foreground;
-  const isBand = variant === "band";
-  const numText = normalizeSvgLine(number).trim();
-  const zhText = normalizeSvgLine(textZh);
-  const enText = normalizeSvgLine(textEn);
-  const radius = RADIUS_RATIO * S;
+  // 只认数字，最多两位（官方牌面最多两位）
+  const digits = String(number ?? "")
+    .replace(/\D/g, "")
+    .slice(0, 2);
 
   const layout = useMemo(() => {
-    const texts: BadgeText[] = [];
+    const official = OFFICIAL_LAYOUT[digits];
+    const two = digits.length === 2;
+    const wordShift = two ? LINE_WORD_SHIFT_TWO : 0;
 
-    if (isBand) {
-      // ===== 单行色带：N号线 Line N =====
-      const zhSize = BAND_ZH_RATIO * S;
-      const enSize = BAND_EN_RATIO * S;
-      const zhInk = measureInk(zhText, fontZh(BADGE_WEIGHT, zhSize));
-      const enInk = measureInk(enText, fontEn(BADGE_WEIGHT, enSize));
-      const hasZh = zhText.trim() !== "";
-      const hasEn = enText.trim() !== "";
-      // 中英之间的间隔用主题通用边距 EDGE_PAD（方案 §3.0），不另造比例
-      const gap = hasZh && hasEn ? EDGE_PAD : 0;
-      const contentW = zhInk.inkWidth + gap + enInk.inkWidth;
-      const plateW = contentW + BAND_PADDING_X * 2;
-      // 单行：按较高的那一行（中文）墨迹垂直居中
-      const ref = hasZh ? zhInk : enInk;
-      const baseline = S / 2 + (ref.inkAscent - ref.inkDescent) / 2;
-      if (hasZh)
-        texts.push({
-          text: zhText,
-          x: BAND_PADDING_X + zhInk.inkLeft,
-          y: baseline,
-          fontSize: zhSize,
-          family: fontFamilyZh,
-        });
-      if (hasEn)
-        texts.push({
-          text: enText,
-          x: BAND_PADDING_X + zhInk.inkWidth + gap + enInk.inkLeft,
-          y: baseline,
-          fontSize: enSize,
-          family: fontFamilyEn,
-        });
-      return { plateW, texts };
-    }
+    // ===== 大数字：先按满尺寸排好（未知号码用），官方号码则逐个映射到官方墨迹框 =====
+    let cursor = 0;
+    let inkTop = Number.POSITIVE_INFINITY;
+    let inkBottom = Number.NEGATIVE_INFINITY;
+    const full = Array.from(digits).map(ch => {
+      const g = BIG_DIGITS[ch];
+      const k = g.k;
+      const left = cursor;
+      const width = (g.x1 - g.x0) * k;
+      const top = BIG_BASE + k * (g.y0 - g.base);
+      const bottom = BIG_BASE + k * (g.y1 - g.base);
+      cursor += width + BIG_GAP;
+      inkTop = Math.min(inkTop, top);
+      inkBottom = Math.max(inkBottom, bottom);
+      return { g, k, left, width, top };
+    });
+    const groupW = digits ? cursor - BIG_GAP : 0;
+    const slotW = SLOT_RIGHT - SLOT_LEFT;
 
-    // ===== 官方三段式 =====
-    const W = S * PLATE_ASPECT;
-
-    if (numText !== "") {
-      const numSize = (NUM_INK_RATIO * S) / NUM_CAP_EM;
-      const numInk0 = measureInk(numText, fontEn(BADGE_WEIGHT, numSize));
-      const slotW = (NUM_SLOT_RIGHT - NUM_SLOT_LEFT) * W;
-      // 数字组在槽位内水平居中；ink 宽 > 槽位宽则等比缩小（官方 14 号线即缩到 0.908 倍）
-      const k =
-        numInk0.inkWidth > slotW && numInk0.inkWidth > 0
-          ? slotW / numInk0.inkWidth
-          : 1;
-      const scaledSize = numSize * k;
-      const numInk =
-        k === 1 ? numInk0 : measureInk(numText, fontEn(BADGE_WEIGHT, scaledSize));
-      const slotCenterX = ((NUM_SLOT_LEFT + NUM_SLOT_RIGHT) / 2) * W;
-      // 缩放绕 ink 中心（官方 14 号线：ink 24.0–110.0，中心与未缩放一致）
-      const base0 = NUM_BASELINE_RATIO * S;
-      const inkCenterY = base0 - numInk0.inkAscent / 2;
-      texts.push({
-        text: numText,
-        x: slotCenterX - numInk.inkWidth / 2 + numInk.inkLeft,
-        y: inkCenterY + numInk.inkAscent / 2,
-        fontSize: scaledSize,
-        family: fontFamilyEn,
+    let bigItems: PlacedGlyph[];
+    if (official) {
+      // 官方实测：每个数字的墨迹框都照抄（含官方自己的缩放与手工位置）
+      bigItems = full.map((f, i) => {
+        const [ox0, ox1, oy0] = official.digits[i];
+        const s = (ox1 - ox0) / f.width;
+        return {
+          d: f.g.d,
+          transform: `translate(${num(ox0 - s * f.k * f.g.x0)} ${num(
+            oy0 - s * f.k * f.g.y0
+          )}) scale(${num(s * f.k)})`,
+        } satisfies PlacedGlyph;
       });
+    } else {
+      // 未知号码：整体按槽位等比缩放，垂直居中（官方两位数字徽章就是这个规律）
+      const K = groupW > slotW ? slotW / groupW : 1;
+      const X = groupW > slotW ? SLOT_LEFT : SLOT_LEFT + (slotW - groupW) / 2;
+      const Y = DIGIT_CENTER_Y - (K * (inkTop + inkBottom)) / 2;
+      // ⚠️ 纵向必须减去「缩放后的字形自身 y0」：path 是绝对坐标，scale 之后 y0 会被再加一次，
+      //    只写 Y + K*f.top 会让整组数字下沉 K*k*y0（≈17 单位，贴到牌底）。
+      bigItems = full.map(f => ({
+        d: f.g.d,
+        transform: `translate(${num(X + K * (f.left - f.k * f.g.x0))} ${num(
+          Y + K * (f.top - f.k * f.g.y0)
+        )}) scale(${num(K * f.k)})`,
+      }));
     }
 
-    if (zhText.trim() !== "") {
-      const zhSize = (ZH_INK_RATIO * S) / ZH_INK_EM;
-      const zhInk = measureInk(zhText, fontZh(BADGE_WEIGHT, zhSize));
-      texts.push({
-        text: zhText,
-        x: ZH_BOX_LEFT * W + zhInk.inkLeft,
-        y: ZH_BOX_TOP * S + zhInk.inkAscent,
-        fontSize: zhSize,
-        family: fontFamilyZh,
-      });
+    // ===== 小数字（"Line N" 里的 N）=====
+    const wordRight = LINE_WORD_RIGHT + wordShift;
+    const smallGlyphs = Array.from(digits).map(ch => SMALL_DIGITS[ch]);
+    let wordGap = two ? SMALL_GAP_AFTER_WORD_TWO : SMALL_GAP_AFTER_WORD;
+    let innerGap = SMALL_GAP;
+    let smallScale = 1;
+    if (!official && smallGlyphs.length > 0) {
+      // 未知号码：宽数字（44 / 99 / 29 …）按默认间隔会越过官方右缘上限。
+      // 先在默认间隔与官方最小间隔之间线性压缩；压到最小仍不够，再把数字绕基线等比缩小。
+      // 「Line」字组本身不动 —— 两位数字时它的左缘 121.4 已经贴着槽位右缘 117。
+      const widths = smallGlyphs.reduce((sum, g) => sum + (g.x1 - g.x0), 0);
+      const gaps = smallGlyphs.length - 1;
+      const avail = SMALL_RIGHT_MAX - wordRight;
+      const need = wordGap + widths + innerGap * gaps;
+      const minNeed = SMALL_GAP_WORD_MIN + widths + SMALL_GAP_MIN * gaps;
+      if (need > avail) {
+        if (minNeed <= avail) {
+          const t = (need - avail) / (need - minNeed);
+          wordGap += (SMALL_GAP_WORD_MIN - wordGap) * t;
+          innerGap += (SMALL_GAP_MIN - innerGap) * t;
+        } else {
+          wordGap = SMALL_GAP_WORD_MIN;
+          innerGap = SMALL_GAP_MIN;
+          smallScale = (avail - wordGap - innerGap * gaps) / widths;
+        }
+      }
     }
+    let nextX = wordRight + wordGap;
+    const smallItems = smallGlyphs.map((g, i) => {
+      const x = official?.smallX[i] ?? nextX;
+      nextX = x + (g.x1 - g.x0) * smallScale + innerGap;
+      return {
+        d: g.d,
+        transform:
+          smallScale === 1
+            ? `translate(${num(x - g.x0)} 0)`
+            : `translate(${num(x - smallScale * g.x0)} ${num(
+                g.base * (1 - smallScale)
+              )}) scale(${num(smallScale)})`,
+      } satisfies PlacedGlyph;
+    });
 
-    if (enText.trim() !== "") {
-      const enSize = (EN_CAP_RATIO * S) / EN_CAP_EM;
-      const enInk = measureInk(enText, fontEn(BADGE_WEIGHT, enSize));
-      texts.push({
-        text: enText,
-        x: EN_CENTER_RATIO * W - (enInk.inkRight - enInk.inkLeft) / 2,
-        y: EN_BASELINE_RATIO * S,
-        fontSize: enSize,
-        family: fontFamilyEn,
-      });
-    }
+    return { bigItems, smallItems, wordShift };
+  }, [digits]);
 
-    return { plateW: W, texts };
-  }, [isBand, numText, zhText, enText, S, fontsReady]);
-
-  const svgW = layout.plateW + border * 2;
-  const svgH = S + border * 2;
+  // 描边宽度换算到 SVG 用户单位（牌面高 = 133 单位）
+  const b = (border * VIEW_H) / S;
+  const svgW = VIEW_W + b * 2;
+  const svgH = VIEW_H + b * 2;
 
   return (
     <BackgroundBox
@@ -277,42 +262,43 @@ function LineBadge({
     >
       {/* 尺寸走内联 style：Tailwind preflight 的 height:auto 会盖掉属性 */}
       <svg
-        style={{ width: svgW, height: svgH, display: "block" }}
-        viewBox={`0 0 ${svgW} ${svgH}`}
+        style={{
+          width: (svgW * S) / VIEW_H,
+          height: (svgH * S) / VIEW_H,
+          display: "block",
+        }}
+        viewBox={`${-b} ${-b} ${svgW} ${svgH}`}
       >
-        {/* 白描边画在牌面外侧：先铺一圈放大的描边色，再盖牌面 */}
-        {border > 0 && (
+        {/* 白描边画在牌面外侧：先铺一圈放大的描边色，再盖官方牌面 */}
+        {b > 0 && (
           <rect
-            x={0}
-            y={0}
+            x={-b}
+            y={-b}
             width={svgW}
             height={svgH}
-            rx={radius + border}
+            rx={PLATE_RADIUS + b}
             fill={stroke}
           />
         )}
-        <rect
-          x={border}
-          y={border}
-          width={layout.plateW}
-          height={S}
-          rx={radius}
-          fill={plateColor}
-        />
-        {layout.texts.map((item, index) => (
-          <text
-            key={`${item.family}-${index}`}
-            x={border + item.x}
-            y={border + item.y}
-            fontSize={item.fontSize}
-            fontWeight={BADGE_WEIGHT}
-            fontFamily={item.family}
-            fill={ink}
-            xmlSpace="preserve"
-          >
-            {item.text}
-          </text>
-        ))}
+        <path d={PLATE_D} fill={plateColor} />
+        {digits !== "" && (
+          <g fill={ink}>
+            {ZH_WORD.map((d, i) => (
+              <path key={`zh-${i}`} d={d} />
+            ))}
+            <g transform={`translate(${layout.wordShift} 0)`}>
+              {LINE_WORD.map((d, i) => (
+                <path key={`line-${i}`} d={d} />
+              ))}
+            </g>
+            {layout.smallItems.map((item, i) => (
+              <path key={`small-${i}`} d={item.d} transform={item.transform} />
+            ))}
+            {layout.bigItems.map((item, i) => (
+              <path key={`big-${i}`} d={item.d} transform={item.transform} />
+            ))}
+          </g>
+        )}
       </svg>
     </BackgroundBox>
   );

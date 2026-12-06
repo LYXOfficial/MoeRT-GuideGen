@@ -3022,8 +3022,6 @@
         "transparent": "Transparent",
         "signBlack": "Fond de panneau (noir)",
         "signGray": "Fond d'en-tête (gris)",
-        "stationPlate": "Plaque de station (blanc)",
-        "stationInk": "Texte de station (bleu nuit)",
         "foreground": "Premier plan (blanc)",
         "white": "Blanc",
         "black": "Noir",
@@ -3068,26 +3066,14 @@
           "left": "Gauche",
           "center": "Centre",
           "right": "Droite"
-        },
-        "transferBadge": {
-          "code": "Numéro de ligne",
-          "color": "Couleur de ligne"
         }
       },
       "components": {
         "LineBadge": {
           "displayName": "Indicatif de ligne",
           "props": {
-            "variant": {
-              "displayName": "Style",
-              "badge": "Trois segments",
-              "band": "Bandeau sur une ligne"
-            },
             "number": "Numéro de ligne",
-            "textZh": "Chinois",
-            "textEn": "Latin",
             "size": "Taille",
-            "borderWidth": "Épaisseur du contour",
             "borderColor": "Couleur du contour",
             "color": "Couleur de ligne",
             "textColor": "Couleur du texte",
@@ -3099,13 +3085,19 @@
           "props": {
             "zh": "Chinois",
             "en": "Latin",
-            "weight": {
-              "displayName": "Graisse"
+            "weightZh": {
+              "displayName": "Graisse chinoise"
+            },
+            "weightEn": {
+              "displayName": "Graisse latine"
             },
             "align": {
               "displayName": "Alignement"
             },
-            "letterSpacing": "Interlettrage",
+            "letterSpacingZh": "Espacement chinois",
+            "letterSpacingEn": "Espacement latin",
+            "scaleXZh": "Compression horizontale (chinois)",
+            "scaleXEn": "Compression horizontale (latin)",
             "fontSizeZh": "Taille chinoise",
             "fontSizeEn": "Taille latine",
             "gap": "Écart",
@@ -3133,46 +3125,24 @@
             "background": "Fond"
           }
         },
-        "TransferBadge": {
-          "displayName": "Badge de correspondance",
-          "props": {
-            "codes": "Codes de ligne",
-            "height": "Hauteur",
-            "paddingX": "Marge horizontale",
-            "radius": "Rayon des coins",
-            "textColor": "Couleur du texte",
-            "background": "Fond"
-          }
-        },
         "ExitBadge": {
           "displayName": "Badge de sortie",
           "props": {
             "size": "Taille",
             "showPictogram": "Afficher le pictogramme",
             "showText": "Afficher le texte",
+            "showBorder": "Bordure",
             "textEn": "Latin",
-            "letters": "Lettres de sortie",
-            "letterGap": "Écart des lettres",
             "fill": "Couleur du bloc",
             "textColor": "Couleur du texte",
             "background": "Fond"
           }
         },
-        "StationName": {
-          "displayName": "Plaque de station",
+        "ExitLetter": {
+          "displayName": "Lettre de sortie",
           "props": {
-            "labelZh": "Libellé (chinois)",
-            "labelEn": "Libellé (anglais)",
-            "nameZh": "Nom de station (chinois)",
-            "nameEn": "Nom de station (pinyin)",
-            "fontSizeZh": "Taille chinoise",
-            "fontSizeEn": "Taille latine",
-            "labelScaleZh": "Échelle du libellé (chinois)",
-            "labelScaleEn": "Échelle du libellé (anglais)",
-            "gap": "Écart des colonnes",
-            "align": {
-              "displayName": "Alignement"
-            },
+            "letters": "Lettres",
+            "size": "Taille",
             "fill": "Couleur du texte",
             "background": "Fond"
           }
@@ -3257,7 +3227,8 @@
         "100": "Appel d'urgence",
         "101": "Passage interdit",
         "111": "Interdit de fumer",
-        "115": "Accès interdit"
+        "115": "Accès interdit",
+        "bus": "Bus"
       }
     }
   }

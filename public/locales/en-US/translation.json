@@ -3022,8 +3022,6 @@
         "transparent": "Transparent",
         "signBlack": "Sign plate (black)",
         "signGray": "Sign header (gray)",
-        "stationPlate": "Station plate (white)",
-        "stationInk": "Station text (navy)",
         "foreground": "Foreground (white)",
         "white": "White",
         "black": "Black",
@@ -3068,26 +3066,14 @@
           "left": "Left",
           "center": "Center",
           "right": "Right"
-        },
-        "transferBadge": {
-          "code": "Line number",
-          "color": "Line colour"
         }
       },
       "components": {
         "LineBadge": {
           "displayName": "Line badge",
           "props": {
-            "variant": {
-              "displayName": "Style",
-              "badge": "Three-segment",
-              "band": "Single-line band"
-            },
             "number": "Line number",
-            "textZh": "Chinese",
-            "textEn": "Latin",
             "size": "Size",
-            "borderWidth": "Border width",
             "borderColor": "Border color",
             "color": "Line color",
             "textColor": "Text color",
@@ -3099,13 +3085,19 @@
           "props": {
             "zh": "Chinese",
             "en": "Latin",
-            "weight": {
-              "displayName": "Weight"
+            "weightZh": {
+              "displayName": "Chinese weight"
+            },
+            "weightEn": {
+              "displayName": "Latin weight"
             },
             "align": {
               "displayName": "Alignment"
             },
-            "letterSpacing": "Letter spacing",
+            "letterSpacingZh": "Chinese tracking",
+            "letterSpacingEn": "Latin tracking",
+            "scaleXZh": "Chinese width scale",
+            "scaleXEn": "Latin width scale",
             "fontSizeZh": "Chinese size",
             "fontSizeEn": "Latin size",
             "gap": "CJK/Latin gap",
@@ -3133,46 +3125,24 @@
             "background": "Background"
           }
         },
-        "TransferBadge": {
-          "displayName": "Transfer badge",
-          "props": {
-            "codes": "Line codes",
-            "height": "Height",
-            "paddingX": "Horizontal padding",
-            "radius": "Corner radius",
-            "textColor": "Text color",
-            "background": "Background"
-          }
-        },
         "ExitBadge": {
           "displayName": "Exit badge",
           "props": {
             "size": "Size",
             "showPictogram": "Show pictogram",
             "showText": "Show text",
+            "showBorder": "Border",
             "textEn": "Latin",
-            "letters": "Exit letters",
-            "letterGap": "Letter gap",
             "fill": "Block colour",
             "textColor": "Text color",
             "background": "Background"
           }
         },
-        "StationName": {
-          "displayName": "Station name plate",
+        "ExitLetter": {
+          "displayName": "Exit letter",
           "props": {
-            "labelZh": "Label (Chinese)",
-            "labelEn": "Label (English)",
-            "nameZh": "Station name (Chinese)",
-            "nameEn": "Station name (pinyin)",
-            "fontSizeZh": "Chinese size",
-            "fontSizeEn": "Latin size",
-            "labelScaleZh": "Label scale (Chinese)",
-            "labelScaleEn": "Label scale (English)",
-            "gap": "Column gap",
-            "align": {
-              "displayName": "Alignment"
-            },
+            "letters": "Letters",
+            "size": "Size",
             "fill": "Text color",
             "background": "Background"
           }
@@ -3257,7 +3227,8 @@
         "100": "Emergency call",
         "101": "No entry",
         "111": "No smoking",
-        "115": "No entry for persons"
+        "115": "No entry for persons",
+        "bus": "Bus"
       }
     }
   }

@@ -4,9 +4,8 @@ import "./fonts/arial.css";
 import LineBadge, { lineBadgeDefaultProps } from "./LineBadge.tsx";
 import Text, { textDefaultProps } from "./Text.tsx";
 import Arrow, { arrowDefaultProps } from "./Arrow.tsx";
-import TransferBadge, { transferBadgeDefaultProps } from "./TransferBadge.tsx";
 import ExitBadge, { exitBadgeDefaultProps } from "./ExitBadge.tsx";
-import StationName, { stationNameDefaultProps } from "./StationName.tsx";
+import ExitLetter, { exitLetterDefaultProps } from "./ExitLetter.tsx";
 import Icon, { iconDefaultProps } from "./Icon.tsx";
 import SpecLine, { specLineDefaultProps } from "./SpecLine.tsx";
 import Spacing, { spacingDefaultProps } from "./Spacing.tsx";
@@ -17,11 +16,11 @@ import colors, { fontFamilyZh } from "./define/colors.ts";
 import type Theme from "../../../interfaces/theme.ts";
 
 /**
- * 深圳地铁主题（第一批：骨架 + 核心组件；第二批：换乘色块 / 出口牌 / 站名牌 / 图标 / 双行容器）。
+ * 深圳地铁主题（骨架 + 核心组件 / 出口牌 / 出口字母 / 图标 / 双行容器）。
  *
- * 「黑牌导向 + 白牌站名 + GB 绿出口」双体系：
- * 吊顶 / 立式导向牌头（近黑 `#171613` 或灰 `#616569` 底白字）+ 官方三段式线路标 + 人字臂箭头；
- * 站名牌是白底深藏青字（底色由画板背景提供）；出口是 GB 绿方块「出 EXIT」。
+ * 单一套实体导向体系（实体导向牌不使用浅色牌面，旧的浅底牌面组件已删除）：
+ * 吊顶 / 立式导向牌头（近黑 `#171613` 或灰牌头 `#616569` 底白字）+ 官方三段式线路标 +
+ * 人字臂箭头 + GB 绿出口牌「出 EXIT」+ 独立的出口字母 + 实体接驳板图标。
  * transparent 体系：板色由画板背景决定，永不进组件（AGENTS.md 底板配色铁律 ②）。
  *
  * 几何常量全部来自 docs/shenzhen/notes/01_主题方案.md
@@ -52,19 +51,14 @@ const theme: Theme = {
       defaultProps: arrowDefaultProps,
     },
     {
-      displayName: "themes.shenzhen.components.TransferBadge",
-      component: TransferBadge,
-      defaultProps: transferBadgeDefaultProps,
-    },
-    {
       displayName: "themes.shenzhen.components.ExitBadge",
       component: ExitBadge,
       defaultProps: exitBadgeDefaultProps,
     },
     {
-      displayName: "themes.shenzhen.components.StationName",
-      component: StationName,
-      defaultProps: stationNameDefaultProps,
+      displayName: "themes.shenzhen.components.ExitLetter",
+      component: ExitLetter,
+      defaultProps: exitLetterDefaultProps,
     },
     {
       displayName: "themes.shenzhen.components.Icon",

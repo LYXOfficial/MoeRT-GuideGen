@@ -13,15 +13,21 @@ import { ROW_H } from "./define/layout";
  * 设施图标（方案 §3.7）。
  *
  * 字形来自 GB/T 10001.1-2012 官方矢量（icons/gb-pictograms.tsx，脚本生成，勿手改坐标；
- * 是广州那份的副本，**不跨主题 import**）。
+ * 是广州那份的副本，**不跨主题 import**），外加上一个非 GB 的巴士（icons/bus.tsx，实拍复刻）。
  *
- * 外框常开、外框粗细与内缩固定（照广州 Icon 的做法，不再暴露成字段）。
+ * 外框常开，几何全部按实体牌实测比例随 size 缩放（不再暴露成字段）。
  */
 
-/** 固定值：外框常开 / 粗细 / 内缩 */
-const FRAME_ON = true;
-const BORDER_WIDTH = 1.5;
-const INNER_PADDING = 2;
+/**
+ * 外框几何 —— 全部是「÷ 外框边长」的比例。
+ * 实拍：荔湾门 A 口接驳板，外框 231.2px（docs/shenzhen/raw/ref/exit-liyumen-A.jpg，逐像素量）。
+ */
+/** 外框圆角（外缘）28px / 231.2 = 0.121 */
+const FRAME_RADIUS_RATIO = 0.121;
+/** 白色描边宽 5.05px / 231.2 = 0.022（贴外缘，画在方框内侧） */
+const FRAME_STROKE_RATIO = 0.022;
+/** 图形墨迹宽 189px / 231.2 = 0.817（正方形盒子，居中） */
+const GLYPH_BOX_RATIO = 0.817;
 /** 左右留白（方案 §3.7） */
 const SIDE_GAP = 4;
 const SIZE_MIN = 20;
@@ -123,10 +129,8 @@ function Icon({
           height: edge,
           // 圆角方块内部 = 填充色；外层那层才是「背景色」
           backgroundColor: plateColor,
-          borderRadius: 6,
-          boxShadow: FRAME_ON
-            ? `inset 0 0 0 ${BORDER_WIDTH}px ${fill}`
-            : undefined,
+          borderRadius: FRAME_RADIUS_RATIO * edge,
+          boxShadow: `inset 0 0 0 ${FRAME_STROKE_RATIO * edge}px ${fill}`,
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -134,8 +138,8 @@ function Icon({
       >
         <div
           style={{
-            width: edge - INNER_PADDING * 2,
-            height: edge - INNER_PADDING * 2,
+            width: GLYPH_BOX_RATIO * edge,
+            height: GLYPH_BOX_RATIO * edge,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",

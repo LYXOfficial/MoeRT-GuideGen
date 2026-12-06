@@ -3022,8 +3022,6 @@
         "transparent": "Transparent",
         "signBlack": "Schildhintergrund (schwarz)",
         "signGray": "Kopfzeilenhintergrund (grau)",
-        "stationPlate": "Stationsschild (weiß)",
-        "stationInk": "Stationsschrift (dunkelblau)",
         "foreground": "Vordergrund (weiß)",
         "white": "Weiß",
         "black": "Schwarz",
@@ -3068,26 +3066,14 @@
           "left": "Links",
           "center": "Mitte",
           "right": "Rechts"
-        },
-        "transferBadge": {
-          "code": "Liniennummer",
-          "color": "Linienfarbe"
         }
       },
       "components": {
         "LineBadge": {
           "displayName": "Linienkennzeichen",
           "props": {
-            "variant": {
-              "displayName": "Stil",
-              "badge": "Dreiteilig",
-              "band": "Einzeiliges Band"
-            },
             "number": "Liniennummer",
-            "textZh": "Chinesisch",
-            "textEn": "Latein",
             "size": "Größe",
-            "borderWidth": "Konturbreite",
             "borderColor": "Konturfarbe",
             "color": "Linienfarbe",
             "textColor": "Textfarbe",
@@ -3099,13 +3085,19 @@
           "props": {
             "zh": "Chinesisch",
             "en": "Latein",
-            "weight": {
-              "displayName": "Stärke"
+            "weightZh": {
+              "displayName": "Chinesische Stärke"
+            },
+            "weightEn": {
+              "displayName": "Lateinstärke"
             },
             "align": {
               "displayName": "Ausrichtung"
             },
-            "letterSpacing": "Laufweite",
+            "letterSpacingZh": "Zeichenabstand (Chinesisch)",
+            "letterSpacingEn": "Zeichenabstand (Latein)",
+            "scaleXZh": "Breitenstauchung (Chinesisch)",
+            "scaleXEn": "Breitenstauchung (Latein)",
             "fontSizeZh": "Chinesische Größe",
             "fontSizeEn": "Lateingröße",
             "gap": "Abstand",
@@ -3133,46 +3125,24 @@
             "background": "Hintergrund"
           }
         },
-        "TransferBadge": {
-          "displayName": "Umsteigekennzeichen",
-          "props": {
-            "codes": "Liniencodes",
-            "height": "Höhe",
-            "paddingX": "Seitlicher Innenabstand",
-            "radius": "Eckenradius",
-            "textColor": "Textfarbe",
-            "background": "Hintergrund"
-          }
-        },
         "ExitBadge": {
           "displayName": "Ausgangskennzeichen",
           "props": {
             "size": "Größe",
             "showPictogram": "Symbol anzeigen",
             "showText": "Text anzeigen",
+            "showBorder": "Rahmen",
             "textEn": "Latein",
-            "letters": "Ausgangsbuchstaben",
-            "letterGap": "Buchstabenabstand",
             "fill": "Blockfarbe",
             "textColor": "Textfarbe",
             "background": "Hintergrund"
           }
         },
-        "StationName": {
-          "displayName": "Stationsschild",
+        "ExitLetter": {
+          "displayName": "Ausgangsbuchstabe",
           "props": {
-            "labelZh": "Beschriftung (chin.)",
-            "labelEn": "Beschriftung (engl.)",
-            "nameZh": "Stationsname (chin.)",
-            "nameEn": "Stationsname (Pinyin)",
-            "fontSizeZh": "Chinesische Größe",
-            "fontSizeEn": "Lateingröße",
-            "labelScaleZh": "Beschriftungsskala (chin.)",
-            "labelScaleEn": "Beschriftungsskala (engl.)",
-            "gap": "Spaltenabstand",
-            "align": {
-              "displayName": "Ausrichtung"
-            },
+            "letters": "Buchstaben",
+            "size": "Größe",
             "fill": "Textfarbe",
             "background": "Hintergrund"
           }
@@ -3257,7 +3227,8 @@
         "100": "Notruf",
         "101": "Kein Durchgang",
         "111": "Rauchen verboten",
-        "115": "Zutritt verboten"
+        "115": "Zutritt verboten",
+        "bus": "Bus"
       }
     }
   }

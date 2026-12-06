@@ -3021,8 +3021,6 @@
         "transparent": "투명",
         "signBlack": "안내판 배경(검정)",
         "signGray": "판두부 배경(회색)",
-        "stationPlate": "역명판 배경(흰색)",
-        "stationInk": "역명판 글자(남색)",
         "foreground": "전경(흰색)",
         "white": "흰색",
         "black": "검정",
@@ -3067,26 +3065,14 @@
           "left": "왼쪽",
           "center": "가운데",
           "right": "오른쪽"
-        },
-        "transferBadge": {
-          "code": "노선 번호",
-          "color": "노선색"
         }
       },
       "components": {
         "LineBadge": {
           "displayName": "노선표",
           "props": {
-            "variant": {
-              "displayName": "스타일",
-              "badge": "3단식",
-              "band": "한 줄 띠"
-            },
             "number": "노선 번호",
-            "textZh": "중문",
-            "textEn": "영문",
             "size": "크기",
-            "borderWidth": "테두리 두께",
             "borderColor": "테두리 색",
             "color": "노선색",
             "textColor": "글자색",
@@ -3098,13 +3084,19 @@
           "props": {
             "zh": "중문",
             "en": "영문",
-            "weight": {
-              "displayName": "굵기"
+            "weightZh": {
+              "displayName": "중문 굵기"
+            },
+            "weightEn": {
+              "displayName": "영문 굵기"
             },
             "align": {
               "displayName": "가로 정렬"
             },
-            "letterSpacing": "자간",
+            "letterSpacingZh": "중국어 자간",
+            "letterSpacingEn": "영문 자간",
+            "scaleXZh": "중국어 가로 압축",
+            "scaleXEn": "영문 가로 압축",
             "fontSizeZh": "중문 크기",
             "fontSizeEn": "영문 크기",
             "gap": "중영 간격",
@@ -3132,46 +3124,24 @@
             "background": "배경색"
           }
         },
-        "TransferBadge": {
-          "displayName": "환승 배지",
-          "props": {
-            "codes": "노선 코드",
-            "height": "높이",
-            "paddingX": "좌우 여백",
-            "radius": "모서리 반경",
-            "textColor": "글자색",
-            "background": "배경색"
-          }
-        },
         "ExitBadge": {
           "displayName": "출구 표지",
           "props": {
             "size": "크기",
             "showPictogram": "그림 표시",
             "showText": "문자 표시",
+            "showBorder": "테두리",
             "textEn": "영문",
-            "letters": "출구 문자",
-            "letterGap": "문자 간격",
             "fill": "블록 색",
             "textColor": "글자색",
             "background": "배경색"
           }
         },
-        "StationName": {
-          "displayName": "역명판",
+        "ExitLetter": {
+          "displayName": "출구 문자",
           "props": {
-            "labelZh": "라벨(중문)",
-            "labelEn": "라벨(영문)",
-            "nameZh": "역명(중문)",
-            "nameEn": "역명(병음)",
-            "fontSizeZh": "중문 크기",
-            "fontSizeEn": "영문 크기",
-            "labelScaleZh": "라벨 배율(중문)",
-            "labelScaleEn": "라벨 배율(영문)",
-            "gap": "열 간격",
-            "align": {
-              "displayName": "가로 정렬"
-            },
+            "letters": "문자",
+            "size": "크기",
             "fill": "글자색",
             "background": "배경색"
           }
@@ -3256,7 +3226,8 @@
         "100": "비상 호출",
         "101": "통행 금지",
         "111": "금연",
-        "115": "출입 금지"
+        "115": "출입 금지",
+        "bus": "버스"
       }
     }
   }

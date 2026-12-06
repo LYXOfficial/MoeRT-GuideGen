@@ -204,6 +204,39 @@ function migrateBeijingLineColor(data: VersionedData): VersionedData {
   };
 }
 
+/**
+ * 深圳「文字」的中英字重（后加的字段）。
+ *
+ * 实体牌实测：中文是细体、英文是粗体，所以中文与英文分开设字重。老档缺这两个键时按
+ * **当时的**默认补（中文 normal / 英文 bold），渲染层本来有默认值兜底，但编辑弹窗读的是
+ * props，不补就是空下拉框。纯追加式改动，不升版本号：放在 `migrateSaveData` 末尾幂等跑。
+ */
+const SHENZHEN_TEXT_TYPE = "themes.shenzhen.components.Text";
+const SHENZHEN_TEXT_WEIGHT_DEFAULTS: Record<string, string> = {
+  weightZh: "normal",
+  weightEn: "bold",
+};
+
+/** 给深圳「文字」补齐中英字重（幂等，空串也当「没设」） */
+function fillShenzhenTextWeights(data: VersionedData): VersionedData {
+  if (!Array.isArray(data.rows)) return data;
+  return {
+    ...data,
+    rows: mapRowItems(data.rows, item => {
+      if (item.type !== SHENZHEN_TEXT_TYPE) return item;
+      const props: Record<string, any> = { ...item.props };
+      let changed = false;
+      for (const [key, value] of Object.entries(SHENZHEN_TEXT_WEIGHT_DEFAULTS)) {
+        if (props[key] === undefined || props[key] === "") {
+          props[key] = value;
+          changed = true;
+        }
+      }
+      return changed ? { ...item, props } : item;
+    }),
+  };
+}
+
 /** MIGRATIONS[1] 表示把 version 1 的存档迁到 2，以此类推 */
 const MIGRATIONS: Record<number, Migration> = {
   // v1 → v2：北京旧版「文字」的单一「字距」拆成「中文字距 / 英文字距」
@@ -272,6 +305,10 @@ export function migrateSaveData(parsed: unknown): unknown {
   // 同理：文字线路标是 v6 之后才加的风格档，早期 v6 存档缺这个键，补成「经典」
   if (typeof data.version === "number" && data.version >= 6) {
     data = fillChengduLineVariant(data);
+  }
+  // 深圳「文字」的中英字重是 v7 之后才加的字段（追加式，不升版本号），老档在这里补默认
+  if (typeof data.version === "number" && data.version >= 7) {
+    data = fillShenzhenTextWeights(data);
   }
   return data;
 }

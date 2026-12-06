@@ -3021,8 +3021,6 @@
         "transparent": "透明",
         "signBlack": "導向牌底（黑）",
         "signGray": "牌頭底（灰）",
-        "stationPlate": "站名牌底（白）",
-        "stationInk": "站名牌字（深藏青）",
         "foreground": "前景（白）",
         "white": "純白",
         "black": "純黑",
@@ -3067,26 +3065,14 @@
           "left": "左對齊",
           "center": "居中",
           "right": "右對齊"
-        },
-        "transferBadge": {
-          "code": "綫路號",
-          "color": "綫路色"
         }
       },
       "components": {
         "LineBadge": {
           "displayName": "路綫標",
           "props": {
-            "variant": {
-              "displayName": "樣式",
-              "badge": "三段式",
-              "band": "單行色帶"
-            },
             "number": "路綫號",
-            "textZh": "中文",
-            "textEn": "英文",
             "size": "尺寸",
-            "borderWidth": "描邊寬度",
             "borderColor": "描邊顏色",
             "color": "路綫色",
             "textColor": "文字顏色",
@@ -3098,13 +3084,19 @@
           "props": {
             "zh": "中文",
             "en": "英文",
-            "weight": {
-              "displayName": "字重"
+            "weightZh": {
+              "displayName": "中文字重"
+            },
+            "weightEn": {
+              "displayName": "英文字重"
             },
             "align": {
               "displayName": "橫向對齊"
             },
-            "letterSpacing": "字距",
+            "letterSpacingZh": "中文字距",
+            "letterSpacingEn": "英文字距",
+            "scaleXZh": "中文橫向壓縮",
+            "scaleXEn": "英文橫向壓縮",
             "fontSizeZh": "中文字號",
             "fontSizeEn": "英文字號",
             "gap": "中英間距",
@@ -3132,46 +3124,24 @@
             "background": "背景色"
           }
         },
-        "TransferBadge": {
-          "displayName": "換乘色塊",
-          "props": {
-            "codes": "綫路碼",
-            "height": "高度",
-            "paddingX": "左右內邊距",
-            "radius": "圓角",
-            "textColor": "文字顏色",
-            "background": "背景色"
-          }
-        },
         "ExitBadge": {
           "displayName": "出口牌",
           "props": {
             "size": "尺寸",
             "showPictogram": "顯示圖形",
             "showText": "顯示文字",
+            "showBorder": "描邊",
             "textEn": "英文",
-            "letters": "出口字母",
-            "letterGap": "字母間距",
             "fill": "方塊顏色",
             "textColor": "文字顏色",
             "background": "背景色"
           }
         },
-        "StationName": {
-          "displayName": "站名牌",
+        "ExitLetter": {
+          "displayName": "出口字母",
           "props": {
-            "labelZh": "標籤中文",
-            "labelEn": "標籤英文",
-            "nameZh": "站名中文",
-            "nameEn": "站名英文（拼音）",
-            "fontSizeZh": "中文字號",
-            "fontSizeEn": "英文字號",
-            "labelScaleZh": "標籤中文比例",
-            "labelScaleEn": "標籤英文比例",
-            "gap": "兩列間距",
-            "align": {
-              "displayName": "橫向對齊"
-            },
+            "letters": "字母",
+            "size": "尺寸",
             "fill": "文字顏色",
             "background": "背景色"
           }
@@ -3256,7 +3226,8 @@
         "100": "緊急求助",
         "101": "禁止通行",
         "111": "禁止吸煙",
-        "115": "禁止進入"
+        "115": "禁止進入",
+        "bus": "巴士"
       }
     }
   }

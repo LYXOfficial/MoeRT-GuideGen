@@ -3021,8 +3021,6 @@
         "transparent": "透明",
         "signBlack": "案内板の地（黒）",
         "signGray": "板頭の地（グレー）",
-        "stationPlate": "駅名板の地（白）",
-        "stationInk": "駅名板の文字（濃紺）",
         "foreground": "前景（白）",
         "white": "白",
         "black": "黒",
@@ -3067,26 +3065,14 @@
           "left": "左揃え",
           "center": "中央",
           "right": "右揃え"
-        },
-        "transferBadge": {
-          "code": "路線番号",
-          "color": "路線色"
         }
       },
       "components": {
         "LineBadge": {
           "displayName": "路線標",
           "props": {
-            "variant": {
-              "displayName": "スタイル",
-              "badge": "三段式",
-              "band": "一行帯"
-            },
             "number": "路線番号",
-            "textZh": "中国語",
-            "textEn": "欧文",
             "size": "サイズ",
-            "borderWidth": "縁取り幅",
             "borderColor": "縁取り色",
             "color": "路線色",
             "textColor": "文字色",
@@ -3098,13 +3084,19 @@
           "props": {
             "zh": "中国語",
             "en": "欧文",
-            "weight": {
-              "displayName": "ウェイト"
+            "weightZh": {
+              "displayName": "中国語のウェイト"
+            },
+            "weightEn": {
+              "displayName": "欧文のウェイト"
             },
             "align": {
               "displayName": "左右位置"
             },
-            "letterSpacing": "字間",
+            "letterSpacingZh": "中国語の字送り",
+            "letterSpacingEn": "英数字の字送り",
+            "scaleXZh": "中国語の横圧縮",
+            "scaleXEn": "英数字の横圧縮",
             "fontSizeZh": "中国語サイズ",
             "fontSizeEn": "欧文サイズ",
             "gap": "中英間隔",
@@ -3132,46 +3124,24 @@
             "background": "背景色"
           }
         },
-        "TransferBadge": {
-          "displayName": "乗換バッジ",
-          "props": {
-            "codes": "路線コード",
-            "height": "高さ",
-            "paddingX": "左右余白",
-            "radius": "角丸",
-            "textColor": "文字色",
-            "background": "背景色"
-          }
-        },
         "ExitBadge": {
           "displayName": "出口サイン",
           "props": {
             "size": "サイズ",
             "showPictogram": "図形を表示",
             "showText": "文字を表示",
+            "showBorder": "縁取り",
             "textEn": "欧文",
-            "letters": "出口の文字",
-            "letterGap": "文字間隔",
             "fill": "ブロックの色",
             "textColor": "文字色",
             "background": "背景色"
           }
         },
-        "StationName": {
-          "displayName": "駅名板",
+        "ExitLetter": {
+          "displayName": "出口記号",
           "props": {
-            "labelZh": "ラベル（中国語）",
-            "labelEn": "ラベル（英語）",
-            "nameZh": "駅名（中国語）",
-            "nameEn": "駅名（ピンイン）",
-            "fontSizeZh": "中国語サイズ",
-            "fontSizeEn": "欧文サイズ",
-            "labelScaleZh": "ラベル比率（中国語）",
-            "labelScaleEn": "ラベル比率（英語）",
-            "gap": "列間隔",
-            "align": {
-              "displayName": "左右位置"
-            },
+            "letters": "文字",
+            "size": "サイズ",
             "fill": "文字色",
             "background": "背景色"
           }
@@ -3256,7 +3226,8 @@
         "100": "非常電話",
         "101": "通行禁止",
         "111": "禁煙",
-        "115": "立入禁止"
+        "115": "立入禁止",
+        "bus": "バス"
       }
     }
   }

@@ -3022,8 +3022,6 @@
         "transparent": "Transparente",
         "signBlack": "Fondo de panel (negro)",
         "signGray": "Fondo de cabecera (gris)",
-        "stationPlate": "Placa de estación (blanco)",
-        "stationInk": "Texto de estación (azul marino)",
         "foreground": "Primer plano (blanco)",
         "white": "Blanco",
         "black": "Negro",
@@ -3068,26 +3066,14 @@
           "left": "Izquierda",
           "center": "Centro",
           "right": "Derecha"
-        },
-        "transferBadge": {
-          "code": "Número de línea",
-          "color": "Color de línea"
         }
       },
       "components": {
         "LineBadge": {
           "displayName": "Distintivo de línea",
           "props": {
-            "variant": {
-              "displayName": "Estilo",
-              "badge": "Tres segmentos",
-              "band": "Banda de una línea"
-            },
             "number": "Número de línea",
-            "textZh": "Chino",
-            "textEn": "Latino",
             "size": "Tamaño",
-            "borderWidth": "Grosor del contorno",
             "borderColor": "Color del contorno",
             "color": "Color de línea",
             "textColor": "Color del texto",
@@ -3099,13 +3085,19 @@
           "props": {
             "zh": "Chino",
             "en": "Latino",
-            "weight": {
-              "displayName": "Grosor"
+            "weightZh": {
+              "displayName": "Grosor chino"
+            },
+            "weightEn": {
+              "displayName": "Grosor latino"
             },
             "align": {
               "displayName": "Alineación"
             },
-            "letterSpacing": "Espaciado",
+            "letterSpacingZh": "Espaciado chino",
+            "letterSpacingEn": "Espaciado latino",
+            "scaleXZh": "Compresión horizontal (chino)",
+            "scaleXEn": "Compresión horizontal (latino)",
             "fontSizeZh": "Tamaño chino",
             "fontSizeEn": "Tamaño latino",
             "gap": "Separación",
@@ -3133,46 +3125,24 @@
             "background": "Fondo"
           }
         },
-        "TransferBadge": {
-          "displayName": "Distintivo de transbordo",
-          "props": {
-            "codes": "Códigos de línea",
-            "height": "Altura",
-            "paddingX": "Relleno horizontal",
-            "radius": "Radio de esquina",
-            "textColor": "Color del texto",
-            "background": "Fondo"
-          }
-        },
         "ExitBadge": {
           "displayName": "Distintivo de salida",
           "props": {
             "size": "Tamaño",
             "showPictogram": "Mostrar pictograma",
             "showText": "Mostrar texto",
+            "showBorder": "Borde",
             "textEn": "Latino",
-            "letters": "Letras de salida",
-            "letterGap": "Separación de letras",
             "fill": "Color del bloque",
             "textColor": "Color del texto",
             "background": "Fondo"
           }
         },
-        "StationName": {
-          "displayName": "Placa de estación",
+        "ExitLetter": {
+          "displayName": "Letra de salida",
           "props": {
-            "labelZh": "Etiqueta (chino)",
-            "labelEn": "Etiqueta (inglés)",
-            "nameZh": "Nombre de estación (chino)",
-            "nameEn": "Nombre de estación (pinyin)",
-            "fontSizeZh": "Tamaño chino",
-            "fontSizeEn": "Tamaño latino",
-            "labelScaleZh": "Escala de etiqueta (chino)",
-            "labelScaleEn": "Escala de etiqueta (inglés)",
-            "gap": "Separación de columnas",
-            "align": {
-              "displayName": "Alineación"
-            },
+            "letters": "Letras",
+            "size": "Tamaño",
             "fill": "Color del texto",
             "background": "Fondo"
           }
@@ -3257,7 +3227,8 @@
         "100": "Llamada de emergencia",
         "101": "Prohibido el paso",
         "111": "Prohibido fumar",
-        "115": "Prohibido el acceso"
+        "115": "Prohibido el acceso",
+        "bus": "Autobús"
       }
     }
   }

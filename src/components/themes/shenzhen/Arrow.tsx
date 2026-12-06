@@ -14,7 +14,7 @@ export type ArrowType = ArrowDirection;
 /** 箭头（方案 §3.3）：人字臂 + 矩形杆，8 方向 */
 export interface ArrowProps {
   type: ArrowType;
-  /** 箭头高（= 64 × 0.5625）；实测 0.47（岗头牌头）– 0.69（黄贝岭立式牌头）牌高 */
+  /** 箭头高（默认 40；实测 0.47（岗头牌头）– 0.69（黄贝岭立式牌头）牌高） */
   size?: number;
   fill?: string;
   background?: string;
@@ -22,7 +22,7 @@ export interface ArrowProps {
 
 export const arrowDefaultProps: ArrowProps = {
   type: "right",
-  size: 36,
+  size: 40,
   fill: colors.foreground,
   background: colors.transparent,
 };
@@ -73,7 +73,7 @@ function Arrow({
   fill = arrowDefaultProps.fill ?? colors.foreground,
   background = arrowDefaultProps.background ?? colors.transparent,
 }: ArrowProps) {
-  const glyph = Math.max(16, Math.min(64, size ?? 36));
+  const glyph = Math.max(16, Math.min(64, size ?? 40));
   return (
     <BackgroundBox
       background={background}
