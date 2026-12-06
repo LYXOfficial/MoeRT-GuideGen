@@ -129,3 +129,5 @@ https://www.kqqw.com/db50/452899.html
 以及工具 Claude Code、DeepSeek Harness、ZCode
 
 感谢Z/和k1s2y让我蹬到了虽然不太好用还有点慢但能用的GLM5.3F（悲：集群坠机三天了），感谢梁子开源的超便宜模型和 dsh，感谢OpenCode的超大碗订阅，10刀撬了60刀的MuseSpark和80刀（现在是100刀了）的DeepSeek。
+
+感谢Android手绘的CRT图标资料！
