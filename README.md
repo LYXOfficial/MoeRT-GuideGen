@@ -6,7 +6,7 @@
 
 轨道交通导视牌（导向标识牌）Web 编辑器，所见即所得。
 
-- 内置重庆轨道交通、成都地铁、MTR、北京地铁（新版 / 旧样式）、东京地下铁、上海地铁、广州地铁、新加坡 MRT、深圳地铁十套主题风格，可随时切换；
+- 内置重庆轨道交通、成都地铁、MTR、北京地铁（新版 / 旧样式）、东京地下铁、上海地铁、广州地铁、新加坡 MRT、深圳地铁、中国铁路十一套主题风格，可随时切换；
 - 以「行 + 组件」自由拼搭：线路号、线路名、车站名、出口、方向箭头、服务设施图标（电梯 / 楼梯 / 洗手间等）以及双行容器；
 - 点击组件即可编辑属性，行可增删与拖拽调序，牌面宽度、分隔线、组件虚线框均可调节；
 - 撤销 / 重做、localStorage 多存档管理与自动保存、工程 JSON 导入 / 单存档下载导出、导出高清 PNG；
@@ -91,6 +91,8 @@ MTR字体来源于MTR Sung和思源宋体调整对齐拼接后的字体，对于
 新加坡 MRT 参考：LTA《Transit Signage Manual》Vol 1（2025-08，https://itsvareck.wordpress.com/wp-content/uploads/2025/12/lta-transit-signage-manual-volume-1.pdf ）、LTA《RE:think — Designing for Wayfinding》（2018，https://www.lta.gov.sg/content/dam/ltagov/who_we_are/statistics_and_publications/books/pdf/REthink_190918web.pdf ）、官方线网图 PDF（https://www.lta.gov.sg/content/dam/ltagov/getting_around/public_transport/rail_network/pdf/SM_20250704_BI.pdf ）、LTA CCL Wayfinding Web App（https://www.lta.gov.sg/cclwayfinding/ ）以及 2024-11-30 官方媒体答复（方向编号定义，https://www.lta.gov.sg/content/ltagov/en/newsroom/2024/11/media-replies/multiple-directional-signs-have-been-installed-at-promenade-mrt-.html ），并结合 Wikimedia Commons 现场实拍校准站名牌配色与屏蔽门多语言站名条；箭头、Caplet、出口门框、MRT 标志与 25 项设施图记均提取自官方矢量。字体为 LTA Identity（提取自官方 PDF，版权归 LTA / URW++）+ Segoe UI + 思源黑体（Noto Sans SC）+ Noto Sans Tamil
 
 深圳地铁参考：官方没有公开的 VI / 导视手册，版式比例、圆角、描边与字重逐像素实测自现场实拍（黄贝岭、岗头、荔湾门等站，来自 Wikimedia Commons），并参考国标 GB/T 15566.4—2020《公共信息导向系统 设置原则与要求》与 GB/T 18574—2008《城市轨道交通客运服务标志》；三段式线路标几何与矢量取自 Wikimedia Commons 官方线路标 SVG（https://commons.wikimedia.org/wiki/File:ShenzhenMetroLine1.svg 等），27 条线路色取自维基百科数据模块（https://zh.wikipedia.org/wiki/Module:Adjacent_stations/深圳地铁 ）；出口牌「出 EXIT」采用 GB 导向绿与官方矢量，设施图标以国标 GB/T 10001.1 图形符号（39 项）为基础并按实拍复刻巴士图标。字体为思源黑体（Noto Sans SC）+ Arial
+
+中国铁路参考：国铁集团《铁路客运车站标识系统暂行技术条件》（铁总运〔2017〕7 号 / TJ/KH 023—2017，125 页），全部版式比例逐像素实测自标准图例（方向符号 p18、图形符号 p20、车厢位置牌 p11–12、站台编号 §5.4 / §8.6.5(4)）并用现场实拍交叉验证（北京北、珠海机场、郑州东、衡店等站，来自 Wikimedia Commons）；配色取自标准 §4.1 的 CMYK（FOGRA39 转 sRGB）；方向符号 8 向与标准图例逐张求 IoU 校验（0.94–0.95）；图形符号为国铁附录 9.1 的 18 项（位图描摹）+ GB/T 10001.1 通用 39 项；路徽取自国铁官网 VI 原图矢量化（官方色 `#165D9C`）。**范围仅限悬挂吊牌与站名牌** —— 站名大字（建筑立面立体字）、LED 动态屏内容、竖排方向牌均不做。字体为思源黑体 500（替代标准指定的商业字体「汉仪中黑简体」）+ Arial
 
 
 ## 碎碎念
