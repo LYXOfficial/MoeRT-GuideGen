@@ -26,6 +26,14 @@ const theme: Theme = {
     colors,
   },
   fontFamily: fontFamilyEn,
+  // 重庆：1px 细灰线，两侧缩进 10px，上下合计 4px 行距（沿用原版风格）
+  dividerDefaults: {
+    thickness: 1,
+    insetX: 10,
+    gapWithDivider: 4,
+    gapWithoutDivider: 0,
+    color: colors.border,
+  },
   components: [
     {
       displayName: "themes.chongqing.components.LineNum",

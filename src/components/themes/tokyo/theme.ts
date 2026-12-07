@@ -36,6 +36,14 @@ const theme: Theme = {
     colors,
   },
   fontFamily: "Helvetica, sans-serif",
+  // 东京地铁：1px 细灰线，两侧轻微缩进 8px，无额外行距
+  dividerDefaults: {
+    thickness: 1,
+    insetX: 8,
+    gapWithDivider: 0,
+    gapWithoutDivider: 0,
+    color: colors.border,
+  },
   components: [
     {
       displayName: "themes.tokyo-metro.components.LineBadge",

@@ -41,7 +41,59 @@
       "confirm": "Delete this row? The components in it will be removed.",
       "ok": "Delete",
       "cancel": "Cancel"
-    }
+    },
+    "toggleRowDivider": "Toggle divider between these rows",
+    "rowSettings": {
+      "title": "Row style",
+      "rowTitle": "Row {{index}}",
+      "summary": "H {{height}}px · Pad {{px}}/{{py}}",
+      "height": "Height",
+      "padding": "Padding",
+      "paddingX": "Left / Right",
+      "paddingY": "Top / Bottom",
+      "paddingPresets": {
+        "none": "None",
+        "compact": "Compact",
+        "comfortable": "Wide"
+      },
+      "reset": "Reset",
+      "resetAll": "Reset rows",
+      "applyAll": "Apply to all rows"
+    },
+    "style": {
+      "toggle": "Board & Rows",
+      "panelTitle": "Board & Row Settings",
+      "title": "Board style (dividers / spacing / frame)",
+      "close": "Close",
+      "reset": "Reset default",
+      "tabAppearance": "Appearance",
+      "tabRows": "Rows",
+      "rowsTabHint": "Expand a row to adjust height and padding; use switches between rows to toggle individual dividers.",
+      "betweenRowsDivider": "Row {{from}}–{{to}} divider",
+      "sectionFrame": "Corners & Border",
+      "sectionDivider": "Row Divider",
+      "sectionRowGap": "Row Spacing",
+      "themeDefaultFull": "Theme default: Full width · {{thickness}}px · Gap {{gap}}px",
+      "themeDefaultInset": "Theme default: Inset {{inset}}px · {{thickness}}px · Gap {{gap}}px",
+      "dividerFullWidth": "Full width",
+      "dividerInset": "Inset",
+      "sharpCorner": "Sharp",
+      "none": "None",
+      "presetStandard": "Std",
+      "tightGap": "Tight",
+      "gapWithDivider": "With divider",
+      "gapWithDividerHint": "Total vertical space around line",
+      "gapWithoutDivider": "Without divider",
+      "gapWithoutDividerHint": "Gap when divider is off",
+      "dividerThickness": "Thickness",
+      "dividerInsetX": "Side inset",
+      "dividerColor": "Line color",
+      "boardRadius": "Corner radius",
+      "boardBorderWidth": "Outer border",
+      "boardBorderColor": "Border color"
+    },
+    "dividerChip": "Divider",
+    "addRowBelow": "Add row below"
   },
   "exportDialog": {
     "title": "Export Sign",
@@ -3157,6 +3209,14 @@
             "background": "Background"
           }
         },
+        "OperatorLogo": {
+          "displayName": "Shenzhen Metro logo",
+          "props": {
+            "size": "Size",
+            "foreground": "Logo color",
+            "background": "Background"
+          }
+        },
         "SpecLine": {
           "displayName": "Divider",
           "props": {
@@ -3229,6 +3289,336 @@
         "111": "No smoking",
         "115": "No entry for persons",
         "bus": "Bus"
+      }
+    },
+    "cr": {
+      "displayName": "China Railway Style",
+      "colors": {
+        "transparent": "Transparent",
+        "foreground": "Foreground (White)",
+        "foregroundBlack": "Foreground (Black)",
+        "foregroundYellow": "Foreground (Yellow)",
+        "backgroundWhite": "White Board",
+        "white": "White",
+        "black": "Black",
+        "ink": "Standard Black",
+        "inboundBlue": "Inbound Flow Blue",
+        "outboundGreen": "Outbound Flow Green",
+        "serviceGray": "Service Facility Gray",
+        "platformGold": "Platform Gold",
+        "signRed": "Warning Red",
+        "warnYellow": "Warning Yellow",
+        "aluminum": "Aluminum",
+        "railBlue": "Emblem Blue",
+        "web12306Blue": "12306 Blue",
+        "specline": "Divider",
+        "ledRed": "LED Red",
+        "ledYellow": "LED Yellow",
+        "ledGreen": "LED Green",
+        "ledOrange": "LED Orange"
+      },
+      "common": {
+        "weight": {
+          "normal": "Regular",
+          "medium": "Medium",
+          "bold": "Bold"
+        },
+        "align": {
+          "left": "Left",
+          "center": "Center",
+          "right": "Right"
+        },
+        "digitSubStyle": {
+          "none": "None",
+          "text": "Small Note (e.g. (South))",
+          "letter": "Gate Letter (e.g. A/B)",
+          "custom": "Custom"
+        },
+        "clockMode": {
+          "live": "Live Time",
+          "custom": "Fixed Time"
+        },
+        "clockDial": {
+          "quarter": "Platform Classic (12/3/6/9)",
+          "numbers": "All Numbers (1–12)",
+          "bars": "Bar Markers"
+        },
+        "ledMode": {
+          "train": "Gate Train Table",
+          "platform": "Platform Train Screen",
+          "text": "Free Text"
+        },
+        "ledFont": {
+          "simhei": "SimHei",
+          "kaiti": "KaiTi",
+          "simsun": "SimSun",
+          "fangsong": "FangSong"
+        },
+        "digitWidthMode": {
+          "fit": "Fit",
+          "block": "Block"
+        },
+        "ledPlatformStyle": {
+          "classic": "Classic 3-row",
+          "coachColumn": "Left coach column"
+        },
+        "ledArrowSide": {
+          "left": "Left",
+          "right": "Right"
+        }
+      },
+      "components": {
+        "Digit": {
+          "displayName": "Digit",
+          "props": {
+            "number": "Number",
+            "widthMode": {
+              "displayName": "Width Mode"
+            },
+            "size": "Digit Height",
+            "subStyle": {
+              "displayName": "Subscript"
+            },
+            "subText": "Subscript Text",
+            "subSize": "Subscript Size",
+            "subGap": "Subscript Gap",
+            "subOffsetY": "Subscript Y Offset",
+            "fill": "Color",
+            "background": "Background"
+          }
+        },
+        "Clock": {
+          "displayName": "Clock",
+          "props": {
+            "mode": {
+              "displayName": "Time Mode"
+            },
+            "hour": "Hour",
+            "minute": "Minute",
+            "second": "Second",
+            "showSecond": "Show Second Hand",
+            "dialStyle": {
+              "displayName": "Dial Style"
+            },
+            "size": "Diameter",
+            "faceColor": "Dial Color",
+            "frameColor": "Frame Color",
+            "handColor": "Hands & Ticks Color",
+            "secondColor": "Second Hand Color",
+            "background": "Background"
+          }
+        },
+        "LedScreen": {
+          "displayName": "LED Screen",
+          "props": {
+            "mode": {
+              "displayName": "Display Mode"
+            },
+            "font": {
+              "displayName": "LED Font"
+            },
+            "width": "Screen Width",
+            "showHeader": "Show Header",
+            "trainNo": "Train No.",
+            "destination": "Destination",
+            "departTime": "Departure",
+            "coaches": "Coaches",
+            "platform": "Platform",
+            "status": "Status",
+            "notice": "Bottom Notice",
+            "coachTop": "Top Coach Hint",
+            "coachCurrent": "Current Coach",
+            "coachBottom": "Bottom Coach Hint",
+            "routeInfo": "Route Info",
+            "landmark": "Landmark Hint",
+            "landmarkColor": "Landmark Color",
+            "platformArrow": "Platform Arrow",
+            "headerColor": "Header Color",
+            "dataColor": "Data Color",
+            "statusColor": "Highlight / Status Color",
+            "noticeColor": "Notice Color",
+            "line1": "Free Text Line 1",
+            "line1Color": "Line 1 Color",
+            "line2": "Free Text Line 2",
+            "line2Color": "Line 2 Color",
+            "line3": "Free Text Line 3",
+            "line3Color": "Line 3 Color",
+            "screenBg": "Screen Background",
+            "showBorder": "Silver Border",
+            "dotMatrix": "Dot Matrix Effect",
+            "background": "Background",
+            "glow": "Glow effect",
+            "trains": "Trains",
+            "textRows": "Text lines",
+            "rowFontSize": "Size",
+            "rowColor": "Color",
+            "platformStyle": {
+              "displayName": "Platform layout"
+            },
+            "origin": "Origin",
+            "arrowSide": {
+              "displayName": "Arrow side"
+            },
+            "arrowColor": "Arrow color",
+            "rowFont": "Font",
+            "routeConnector": "Route connector",
+            "noticeRight": "Bottom right text",
+            "platformPreset": "Bureau preset",
+            "platformPresetPlaceholder": "Select or search a bureau/station preset...",
+            "extraLine": "Extra line (bilingual/coaches)",
+            "extraLineColor": "Extra line color",
+            "innerBorderColor": "Inner frame color"
+          }
+        },
+        "Arrow": {
+          "displayName": "Arrow",
+          "props": {
+            "type": {
+              "displayName": "Direction",
+              "up": "Up",
+              "up-left": "Up Left",
+              "left": "Left",
+              "down-left": "Down Left",
+              "up-right": "Up Right",
+              "right": "Right",
+              "down-right": "Down Right",
+              "down": "Down"
+            },
+            "size": "Size",
+            "fill": "Color",
+            "background": "Background"
+          }
+        },
+        "Text": {
+          "displayName": "Text",
+          "props": {
+            "zh": "Chinese",
+            "en": "English",
+            "weightZh": {
+              "displayName": "Chinese Weight"
+            },
+            "weightEn": {
+              "displayName": "English Weight"
+            },
+            "align": {
+              "displayName": "Align"
+            },
+            "letterSpacingZh": "Chinese Letter Spacing",
+            "letterSpacingEn": "English Letter Spacing",
+            "scaleXZh": "Chinese Horizontal Scale",
+            "scaleXEn": "English Horizontal Scale",
+            "fontSizeZh": "Chinese Size",
+            "fontSizeEn": "English Size",
+            "gap": "CJK–Latin Gap",
+            "offsetY": "Vertical Offset",
+            "fill": "Color",
+            "background": "Background"
+          }
+        },
+        "Icon": {
+          "displayName": "Symbol",
+          "props": {
+            "icon": "Symbol",
+            "size": "Size",
+            "fill": "Symbol Color",
+            "innerFill": "Inner Fill",
+            "plateColor": "Plate Fill",
+            "showFrame": "Show Frame",
+            "frameColor": "Frame Color",
+            "background": "Background"
+          }
+        },
+        "SpecLine": {
+          "displayName": "Divider",
+          "props": {
+            "width": "Width",
+            "insetY": "Vertical Inset",
+            "color": "Color",
+            "background": "Background"
+          }
+        },
+        "Spacing": {
+          "displayName": "Spacing",
+          "props": {
+            "background": "Background"
+          }
+        },
+        "Blank": {
+          "displayName": "Blank",
+          "props": {
+            "width": "Width",
+            "background": "Background"
+          }
+        },
+        "TwoRowContainer": {
+          "displayName": "Two-Row Container",
+          "props": {
+            "minWidth": "Min Width",
+            "paddingY": "Vertical Padding",
+            "background": "Background"
+          }
+        }
+      },
+      "pictograms": {
+        "01": "Tickets",
+        "02": "Pay Upon Arrival",
+        "03": "Check in",
+        "04": "Information Service",
+        "05": "Men",
+        "06": "Women",
+        "07": "Restrooms",
+        "08": "Restrooms",
+        "09": "Baggage Checkin and Claim",
+        "10": "Baggage",
+        "11": "Drinking Water",
+        "12": "VIP Waiting Room",
+        "13": "Passenger Transport Office",
+        "14": "Security",
+        "15": "Transfer",
+        "16": "Caution, Gap",
+        "17": "No Thoroughfare",
+        "18": "No Thoroughfare",
+        "002": "Entrance",
+        "003": "Exit",
+        "004": "Entrance / Exit",
+        "005": "Stairs, going up",
+        "010": "Escalator, up",
+        "011": "Escalator, down",
+        "013": "Passenger lift",
+        "015": "Men's restroom",
+        "016": "Women's restroom",
+        "017": "Restroom",
+        "029": "Park",
+        "032": "Shopping",
+        "033": "Supermarket",
+        "034": "Hotel",
+        "035": "Hospital",
+        "043": "Post office",
+        "046": "ATM",
+        "047": "Bank",
+        "051": "Left luggage",
+        "055": "Baby care table",
+        "057": "Waiting room",
+        "058": "Meeting point",
+        "059": "Police",
+        "060": "Ticket office",
+        "062": "Information desk",
+        "064": "Chinese restaurant",
+        "065": "Fast food",
+        "067": "Cafe",
+        "074": "Information",
+        "076": "Lost and found",
+        "078": "Parking",
+        "079": "Indoor parking",
+        "080": "Bicycle parking",
+        "082": "Telephone",
+        "094": "Seating",
+        "100": "Emergency call",
+        "101": "No entry",
+        "111": "No smoking",
+        "115": "No entry for persons",
+        "rail-logo": "China Railway Emblem",
+        "crh-logo": "China Railway High-speed"
       }
     }
   }

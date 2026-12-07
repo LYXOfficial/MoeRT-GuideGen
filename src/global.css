@@ -231,6 +231,75 @@ body {
   cursor: grabbing;
 }
 
+/* 画板行右侧 Semi 原生操作条（行样式 / 加行 / 删行）：跟随 Semi token，导出自动过滤 */
+.row-action-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 6px;
+  background: var(--semi-color-bg-2, #ffffff);
+  border: 1px solid var(--semi-color-border, rgba(0, 0, 0, 0.08));
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+}
+html.dark .row-action-pill {
+  background: #232429;
+  border-color: #2e2e35;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* 行间独立分隔线快捷标签：沿用 Semi token，挂在两行接缝右侧，悬浮时显示预览线，导出自动过滤 */
+.row-seam-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 7px;
+  appearance: none;
+  border-radius: 4px;
+  background: var(--semi-color-bg-2, #ffffff);
+  border: 1px solid var(--semi-color-border, rgba(0, 0, 0, 0.1));
+  color: var(--semi-color-text-2, #6b7280);
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  z-index: 26;
+  opacity: 0.52;
+  transition:
+    opacity 0.15s ease,
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+html.dark .row-seam-toggle {
+  background: #232429;
+  border-color: #2e2e35;
+}
+.row-seam-toggle[data-active="true"] {
+  opacity: 0.95;
+  background: var(--semi-color-primary-light-default, rgba(0, 100, 250, 0.1));
+  border-color: var(--semi-color-primary, #0064fa);
+  color: var(--semi-color-primary, #0064fa);
+}
+.row-seam-toggle-line {
+  display: block;
+  width: 10px;
+  height: 0;
+  border-top: 1.5px dashed currentColor;
+}
+.row-seam-toggle[data-active="true"] .row-seam-toggle-line {
+  border-top: 2px solid currentColor;
+}
+@media (hover: hover) {
+  .row-seam-toggle:hover {
+    opacity: 1;
+    border-color: var(--semi-color-primary, #0064fa);
+    color: var(--semi-color-primary, #0064fa);
+    background: var(--semi-color-primary-light-hover, rgba(0, 100, 250, 0.15));
+  }
+}
+
 /* Blueaka 是 GBK 字体：é/è 这类带音标字母和整个西里尔字母在 GBK 里都是**全角**字形，
    于是俄语界面整片字距被撑开、法语 Thème 变成「Th è me」，很难看。
    非中日韩语言（以及不做中文字形替换的拉丁/西里尔语言）改用系统比例字体，

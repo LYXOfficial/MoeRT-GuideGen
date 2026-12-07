@@ -7,6 +7,7 @@ import Arrow, { arrowDefaultProps } from "./Arrow.tsx";
 import ExitBadge, { exitBadgeDefaultProps } from "./ExitBadge.tsx";
 import ExitLetter, { exitLetterDefaultProps } from "./ExitLetter.tsx";
 import Icon, { iconDefaultProps } from "./Icon.tsx";
+import OperatorLogo, { operatorLogoDefaultProps } from "./OperatorLogo.tsx";
 import SpecLine, { specLineDefaultProps } from "./SpecLine.tsx";
 import Spacing, { spacingDefaultProps } from "./Spacing.tsx";
 import Blank, { blankDefaultProps } from "./Blank.tsx";
@@ -16,7 +17,7 @@ import colors, { fontFamilyZh } from "./define/colors.ts";
 import type Theme from "../../../interfaces/theme.ts";
 
 /**
- * 深圳地铁主题（骨架 + 核心组件 / 出口牌 / 出口字母 / 图标 / 双行容器）。
+ * 深圳地铁主题（骨架 + 核心组件 / 出口牌 / 出口字母 / 图标 / 运营者标志 / 双行容器）。
  *
  * 单一套实体导向体系（实体导向牌不使用浅色牌面，旧的浅底牌面组件已删除）：
  * 吊顶 / 立式导向牌头（近黑 `#171613` 或灰牌头 `#616569` 底白字）+ 官方三段式线路标 +
@@ -34,6 +35,14 @@ const theme: Theme = {
     colors: { ...colors },
   },
   fontFamily: fontFamilyZh,
+  // 深圳地铁：全宽 1px 白色细线，无额外行距（顺带修复此前 colors.border 缺失导致隐形的问题）
+  dividerDefaults: {
+    thickness: 1,
+    insetX: 0,
+    gapWithDivider: 0,
+    gapWithoutDivider: 0,
+    color: colors.foreground,
+  },
   components: [
     {
       displayName: "themes.shenzhen.components.LineBadge",
@@ -64,6 +73,11 @@ const theme: Theme = {
       displayName: "themes.shenzhen.components.Icon",
       component: Icon,
       defaultProps: iconDefaultProps,
+    },
+    {
+      displayName: "themes.shenzhen.components.OperatorLogo",
+      component: OperatorLogo,
+      defaultProps: operatorLogoDefaultProps,
     },
     {
       displayName: "themes.shenzhen.components.SpecLine",

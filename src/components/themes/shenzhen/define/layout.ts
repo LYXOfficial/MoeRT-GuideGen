@@ -8,5 +8,8 @@ export const ROW_H = 64;
 /** 所有单行组件左右各 3px */
 export const EDGE_PAD = 3;
 
+/** 出口字母左右各 5px（比通用 EDGE_PAD 略宽一丢丢，用户 2026-12-07 要求） */
+export const LETTER_EDGE_PAD = 5;
+
 /** 箭头左右各 6px */
 export const ARROW_EDGE_PAD = 6;

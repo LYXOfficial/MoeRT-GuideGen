@@ -41,7 +41,59 @@
       "confirm": "이 행을 삭제할까요? 행 안의 구성 요소가 지워집니다.",
       "ok": "삭제",
       "cancel": "취소"
-    }
+    },
+    "toggleRowDivider": "이 행 사이의 구분선 전환",
+    "rowSettings": {
+      "title": "행 스타일",
+      "rowTitle": "{{index}}행",
+      "summary": "높이 {{height}}px · 여백 {{px}}/{{py}}",
+      "height": "행 높이",
+      "padding": "안쪽 여백",
+      "paddingX": "좌우",
+      "paddingY": "상하",
+      "paddingPresets": {
+        "none": "없음",
+        "compact": "좁게",
+        "comfortable": "넓게"
+      },
+      "reset": "초기화",
+      "resetAll": "모든 행 초기화",
+      "applyAll": "모든 행에 적용"
+    },
+    "style": {
+      "toggle": "표지판 및 행",
+      "panelTitle": "표지판 및 행 설정",
+      "title": "표지판 스타일 (구분선 / 행간 / 테두리)",
+      "close": "닫기",
+      "reset": "기본값 복원",
+      "tabAppearance": "표지판 외관",
+      "tabRows": "행 레이아웃",
+      "rowsTabHint": "각 행을 펼쳐 높이와 여백을 조절하고, 행 사이 스위치로 구분선을 개별 설정하세요.",
+      "betweenRowsDivider": "{{from}}–{{to}}행 구분선",
+      "sectionFrame": "모서리 및 테두리",
+      "sectionDivider": "행 구분선 스타일",
+      "sectionRowGap": "행 간격",
+      "themeDefaultFull": "테마 기본값: 전체 너비 · {{thickness}}px · 간격 {{gap}}px",
+      "themeDefaultInset": "테마 기본값: 들여쓰기 {{inset}}px · {{thickness}}px · 간격 {{gap}}px",
+      "dividerFullWidth": "전체 너비",
+      "dividerInset": "양쪽 들여쓰기",
+      "sharpCorner": "직각",
+      "none": "없음",
+      "presetStandard": "표준",
+      "tightGap": "밀착",
+      "gapWithDivider": "구분선 있을 때",
+      "gapWithDividerHint": "선 위아래 합계 여백",
+      "gapWithoutDivider": "구분선 없을 때",
+      "gapWithoutDividerHint": "구분선이 꺼진 행 간격",
+      "dividerThickness": "선 굵기",
+      "dividerInsetX": "좌우 들여쓰기",
+      "dividerColor": "선 색상",
+      "boardRadius": "모서리 둥글기",
+      "boardBorderWidth": "외곽 테두리",
+      "boardBorderColor": "테두리 색상"
+    },
+    "dividerChip": "구분선",
+    "addRowBelow": "아래에 행 추가"
   },
   "exportDialog": {
     "title": "표지판 내보내기",
@@ -3156,6 +3208,14 @@
             "background": "배경색"
           }
         },
+        "OperatorLogo": {
+          "displayName": "선전 지하철 로고",
+          "props": {
+            "size": "크기",
+            "foreground": "로고 색상",
+            "background": "배경색"
+          }
+        },
         "SpecLine": {
           "displayName": "구분선",
           "props": {
@@ -3228,6 +3288,336 @@
         "111": "금연",
         "115": "출입 금지",
         "bus": "버스"
+      }
+    },
+    "cr": {
+      "displayName": "중국 철도 스타일",
+      "colors": {
+        "transparent": "투명",
+        "foreground": "전경(흰색)",
+        "foregroundBlack": "전경(검정)",
+        "foregroundYellow": "전경(노랑)",
+        "backgroundWhite": "흰색 배경판",
+        "white": "흰색",
+        "black": "검정",
+        "ink": "표준 검정",
+        "inboundBlue": "진입 동선 파랑",
+        "outboundGreen": "진출 동선 녹색",
+        "serviceGray": "서비스 시설 회색",
+        "platformGold": "승강장 금색",
+        "signRed": "경고 빨강",
+        "warnYellow": "경고 노랑",
+        "aluminum": "알루미늄 원색",
+        "railBlue": "철도 엠블럼 파랑",
+        "web12306Blue": "12306 파랑",
+        "specline": "구분선",
+        "ledRed": "LED 빨강",
+        "ledYellow": "LED 노랑",
+        "ledGreen": "LED 초록",
+        "ledOrange": "LED 주황"
+      },
+      "common": {
+        "weight": {
+          "normal": "표준",
+          "medium": "중간",
+          "bold": "굵게"
+        },
+        "align": {
+          "left": "왼쪽",
+          "center": "가운데",
+          "right": "오른쪽"
+        },
+        "digitSubStyle": {
+          "none": "없음",
+          "text": "우하단 소문자 (예: (남))",
+          "letter": "개찰구 문자 (예: A/B)",
+          "custom": "사용자 지정"
+        },
+        "clockMode": {
+          "live": "실시간",
+          "custom": "고정 시간"
+        },
+        "clockDial": {
+          "quarter": "승강장 기본 (12/3/6/9)",
+          "numbers": "전체 숫자 (1–12)",
+          "bars": "막대 눈금"
+        },
+        "ledMode": {
+          "train": "개찰구 열차표",
+          "platform": "승강장 열차판",
+          "text": "자유 텍스트"
+        },
+        "ledFont": {
+          "simhei": "헤이티 (SimHei)",
+          "kaiti": "카이티 (KaiTi)",
+          "simsun": "송티 (SimSun)",
+          "fangsong": "방송체"
+        },
+        "digitWidthMode": {
+          "fit": "최소 너비",
+          "block": "블록"
+        },
+        "ledPlatformStyle": {
+          "classic": "기본 3행",
+          "coachColumn": "좌측 객차란"
+        },
+        "ledArrowSide": {
+          "left": "왼쪽",
+          "right": "오른쪽"
+        }
+      },
+      "components": {
+        "Digit": {
+          "displayName": "숫자",
+          "props": {
+            "number": "숫자",
+            "widthMode": {
+              "displayName": "너비 모드"
+            },
+            "size": "숫자 높이",
+            "subStyle": {
+              "displayName": "우하단"
+            },
+            "subText": "우하단 텍스트",
+            "subSize": "우하단 크기",
+            "subGap": "우하단 간격",
+            "subOffsetY": "우하단 상하 오프셋",
+            "fill": "색",
+            "background": "배경색"
+          }
+        },
+        "Clock": {
+          "displayName": "시계",
+          "props": {
+            "mode": {
+              "displayName": "시간 모드"
+            },
+            "hour": "시",
+            "minute": "분",
+            "second": "초",
+            "showSecond": "초침 표시",
+            "dialStyle": {
+              "displayName": "문자판 스타일"
+            },
+            "size": "지름",
+            "faceColor": "문자판 색상",
+            "frameColor": "테두리 색상",
+            "handColor": "바늘·눈금 색상",
+            "secondColor": "초침 색상",
+            "background": "배경색"
+          }
+        },
+        "LedScreen": {
+          "displayName": "LED 전광판",
+          "props": {
+            "mode": {
+              "displayName": "표시 모드"
+            },
+            "font": {
+              "displayName": "LED 글꼴"
+            },
+            "width": "너비",
+            "showHeader": "헤더 표시",
+            "trainNo": "열차번호",
+            "destination": "행선지",
+            "departTime": "출발시각",
+            "coaches": "객차",
+            "platform": "승강장",
+            "status": "상태",
+            "notice": "하단 안내",
+            "coachTop": "승강장 위쪽 객차",
+            "coachCurrent": "승강장 현재 객차",
+            "coachBottom": "승강장 아래쪽 객차",
+            "routeInfo": "승강장 운행 구간",
+            "landmark": "승강장 지표 안내",
+            "landmarkColor": "지표 색",
+            "platformArrow": "승강장 방향 화살표",
+            "headerColor": "헤더 색",
+            "dataColor": "일반 텍스트 색",
+            "statusColor": "강조/상태 색",
+            "noticeColor": "안내 텍스트 색",
+            "line1": "자유 텍스트 1행",
+            "line1Color": "1행 색",
+            "line2": "자유 텍스트 2행",
+            "line2Color": "2행 색",
+            "line3": "자유 텍스트 3행",
+            "line3Color": "3행 색",
+            "screenBg": "화면 바탕색",
+            "showBorder": "은색 테두리",
+            "dotMatrix": "도트 매트릭스",
+            "background": "배경색",
+            "glow": "발광 효과",
+            "trains": "열차 목록",
+            "textRows": "텍스트 줄",
+            "rowFontSize": "크기",
+            "rowColor": "색상",
+            "platformStyle": {
+              "displayName": "승강장 레이아웃"
+            },
+            "origin": "출발역",
+            "arrowSide": {
+              "displayName": "화살표 위치"
+            },
+            "arrowColor": "화살표 색상",
+            "rowFont": "글꼴",
+            "routeConnector": "구간 연결어",
+            "noticeRight": "하단 우측 문구",
+            "platformPreset": "철도국 프리셋",
+            "platformPresetPlaceholder": "철도국/역 프리셋 선택 또는 검색...",
+            "extraLine": "추가 줄 (영문/객차)",
+            "extraLineColor": "추가 줄 색상",
+            "innerBorderColor": "내부 테두리 색상"
+          }
+        },
+        "Arrow": {
+          "displayName": "화살표",
+          "props": {
+            "type": {
+              "displayName": "방향",
+              "up": "위",
+              "up-left": "좌상",
+              "left": "왼쪽",
+              "down-left": "좌하",
+              "up-right": "우상",
+              "right": "오른쪽",
+              "down-right": "우하",
+              "down": "아래"
+            },
+            "size": "크기",
+            "fill": "색",
+            "background": "배경색"
+          }
+        },
+        "Text": {
+          "displayName": "텍스트",
+          "props": {
+            "zh": "중문",
+            "en": "영문",
+            "weightZh": {
+              "displayName": "중문 굵기"
+            },
+            "weightEn": {
+              "displayName": "영문 굵기"
+            },
+            "align": {
+              "displayName": "가로 정렬"
+            },
+            "letterSpacingZh": "중국어 자간",
+            "letterSpacingEn": "영문 자간",
+            "scaleXZh": "중국어 가로 압축",
+            "scaleXEn": "영문 가로 압축",
+            "fontSizeZh": "중문 크기",
+            "fontSizeEn": "영문 크기",
+            "gap": "중영 간격",
+            "offsetY": "상하 오프셋",
+            "fill": "색",
+            "background": "배경색"
+          }
+        },
+        "Icon": {
+          "displayName": "픽토그램",
+          "props": {
+            "icon": "픽토그램",
+            "size": "크기",
+            "fill": "그림 색",
+            "innerFill": "내부 채움색",
+            "plateColor": "블록 채움색",
+            "showFrame": "외곽선 표시",
+            "frameColor": "외곽선 색",
+            "background": "배경색"
+          }
+        },
+        "SpecLine": {
+          "displayName": "구분선",
+          "props": {
+            "width": "선 두께",
+            "insetY": "상하 안쪽 여백",
+            "color": "색",
+            "background": "배경색"
+          }
+        },
+        "Spacing": {
+          "displayName": "간격",
+          "props": {
+            "background": "배경색"
+          }
+        },
+        "Blank": {
+          "displayName": "여백",
+          "props": {
+            "width": "너비",
+            "background": "배경색"
+          }
+        },
+        "TwoRowContainer": {
+          "displayName": "2행 컨테이너",
+          "props": {
+            "minWidth": "최소 너비",
+            "paddingY": "상하 안쪽 여백",
+            "background": "배경색"
+          }
+        }
+      },
+      "pictograms": {
+        "01": "승차권",
+        "02": "정산소",
+        "03": "개찰구",
+        "04": "안내소",
+        "05": "남자 화장실",
+        "06": "여자 화장실",
+        "07": "화장실(남녀 분리·무장애)",
+        "08": "화장실(독립 무장애)",
+        "09": "수하물 위탁·수취",
+        "10": "수하물실",
+        "11": "식수",
+        "12": "VIP 대합실",
+        "13": "여객 담당실",
+        "14": "경비실",
+        "15": "환승",
+        "16": "승강장 틈새 주의",
+        "17": "여객 통행 금지",
+        "18": "통행 금지",
+        "002": "입구",
+        "003": "출구",
+        "004": "출입구",
+        "005": "계단(위로)",
+        "010": "에스컬레이터(상행)",
+        "011": "에스컬레이터(하행)",
+        "013": "엘리베이터(승객용)",
+        "015": "남자 화장실",
+        "016": "여자 화장실",
+        "017": "화장실",
+        "029": "공원",
+        "032": "쇼핑",
+        "033": "슈퍼마켓",
+        "034": "호텔",
+        "035": "병원",
+        "043": "우체국",
+        "046": "ATM",
+        "047": "은행",
+        "051": "물품 보관소",
+        "055": "기저귀 교환대",
+        "057": "대합실",
+        "058": "만남의 장소",
+        "059": "경찰",
+        "060": "매표소",
+        "062": "안내소",
+        "064": "중식당",
+        "065": "패스트푸드",
+        "067": "카페",
+        "074": "안내",
+        "076": "유실물 센터",
+        "078": "주차장",
+        "079": "실내 주차장",
+        "080": "자전거 보관소",
+        "082": "전화",
+        "094": "좌석",
+        "100": "비상 호출",
+        "101": "통행 금지",
+        "111": "금연",
+        "115": "출입 금지",
+        "rail-logo": "중국 철도 휘장",
+        "crh-logo": "허셰하오(CRH 로고)"
       }
     }
   }

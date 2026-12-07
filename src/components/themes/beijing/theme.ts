@@ -34,6 +34,14 @@ const theme: Theme = {
     colors,
   },
   fontFamily: fontFamilyZh,
+  // 北京地铁新版：全宽 1px 细分隔线，无额外行距
+  dividerDefaults: {
+    thickness: 1,
+    insetX: 0,
+    gapWithDivider: 0,
+    gapWithoutDivider: 0,
+    color: colors.border,
+  },
   components: [
     {
       displayName: "themes.beijing.components.LineNum",

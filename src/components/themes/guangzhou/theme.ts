@@ -37,6 +37,14 @@ const theme: Theme = {
     colors,
   },
   fontFamily: fontFamilyZh,
+  // 广州地铁：全宽 2px 白色横线，无额外行距
+  dividerDefaults: {
+    thickness: 2,
+    insetX: 0,
+    gapWithDivider: 0,
+    gapWithoutDivider: 0,
+    color: colors.border,
+  },
   components: [
     {
       displayName: "themes.guangzhou.components.LineBadge",

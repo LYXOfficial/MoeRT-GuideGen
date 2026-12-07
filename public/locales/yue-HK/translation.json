@@ -41,7 +41,59 @@
       "confirm": "真係要？呢行入面啲元件會一齊冇埋。",
       "ok": "刪除",
       "cancel": "取消"
-    }
+    },
+    "toggleRowDivider": "切換呢兩行之間嘅分隔綫",
+    "rowSettings": {
+      "title": "行樣式",
+      "rowTitle": "第 {{index}} 行",
+      "summary": "高 {{height}}px · 內邊距 {{px}}/{{py}}",
+      "height": "行高",
+      "padding": "內邊距",
+      "paddingX": "左右",
+      "paddingY": "上下",
+      "paddingPresets": {
+        "none": "冇",
+        "compact": "貼啲",
+        "comfortable": "鬆啲"
+      },
+      "reset": "重設",
+      "resetAll": "重設全部行",
+      "applyAll": "套用到全部行"
+    },
+    "style": {
+      "toggle": "牌面同埋行",
+      "panelTitle": "牌面同行設定",
+      "title": "牌面樣式（分隔綫 / 行距 / 邊框圓角）",
+      "close": "閂埋",
+      "reset": "還原預設",
+      "tabAppearance": "牌面外觀",
+      "tabRows": "行佈局",
+      "rowsTabHint": "撳一行可以較行高同內邊距；用兩行中間個掣逐條開關分隔綫。",
+      "betweenRowsDivider": "{{from}}–{{to}} 行分隔綫",
+      "sectionFrame": "圓角同邊框",
+      "sectionDivider": "行分隔綫樣式",
+      "sectionRowGap": "行間距離",
+      "themeDefaultFull": "主題預設：全闊 · {{thickness}}px · 行距 {{gap}}px",
+      "themeDefaultInset": "主題預設：縮入 {{inset}}px · {{thickness}}px · 行距 {{gap}}px",
+      "dividerFullWidth": "全闊",
+      "dividerInset": "兩邊縮入",
+      "sharpCorner": "直角",
+      "none": "冇",
+      "presetStandard": "標準",
+      "tightGap": "貼實",
+      "gapWithDivider": "有分隔綫嗰陣",
+      "gapWithDividerHint": "條綫上下加埋嘅留白",
+      "gapWithoutDivider": "冇分隔綫嗰陣",
+      "gapWithoutDividerHint": "冇開分隔綫嘅空位",
+      "dividerThickness": "綫條粗幼",
+      "dividerInsetX": "左右縮入",
+      "dividerColor": "綫條顏色",
+      "boardRadius": "全牌圓角",
+      "boardBorderWidth": "全牌邊框",
+      "boardBorderColor": "邊框顏色"
+    },
+    "dividerChip": "分隔綫",
+    "addRowBelow": "下面加一行"
   },
   "exportDialog": {
     "title": "匯出指示牌",
@@ -3156,6 +3208,14 @@
             "background": "背景色"
           }
         },
+        "OperatorLogo": {
+          "displayName": "深圳地鐵標誌",
+          "props": {
+            "size": "尺寸",
+            "foreground": "標誌顏色",
+            "background": "背景色"
+          }
+        },
         "SpecLine": {
           "displayName": "分隔綫",
           "props": {
@@ -3228,6 +3288,336 @@
         "111": "禁止吸煙",
         "115": "禁止進入",
         "bus": "巴士"
+      }
+    },
+    "cr": {
+      "displayName": "中國鐵路風格",
+      "colors": {
+        "transparent": "透明",
+        "foreground": "前景（白）",
+        "foregroundBlack": "前景（黑）",
+        "foregroundYellow": "前景（黃）",
+        "backgroundWhite": "白色底板",
+        "white": "純白",
+        "black": "純黑",
+        "ink": "標準黑",
+        "inboundBlue": "進站流綫藍",
+        "outboundGreen": "出站流綫綠",
+        "serviceGray": "服務設施灰",
+        "platformGold": "站台金",
+        "signRed": "警示紅",
+        "warnYellow": "警示黃",
+        "aluminum": "鋁板原色",
+        "railBlue": "路徽藍",
+        "web12306Blue": "12306 藍",
+        "specline": "分隔綫",
+        "ledRed": "LED 紅",
+        "ledYellow": "LED 黃",
+        "ledGreen": "LED 綠",
+        "ledOrange": "LED 橙"
+      },
+      "common": {
+        "weight": {
+          "normal": "標準",
+          "medium": "中黑",
+          "bold": "粗黑"
+        },
+        "align": {
+          "left": "靠左",
+          "center": "居中",
+          "right": "靠右"
+        },
+        "digitSubStyle": {
+          "none": "無",
+          "text": "附細字（如南/北）",
+          "letter": "檢票口字母（如A/B）",
+          "custom": "自訂"
+        },
+        "clockMode": {
+          "live": "即時時間",
+          "custom": "固定時間"
+        },
+        "clockDial": {
+          "quarter": "月台經典（12/3/6/9）",
+          "numbers": "全數字（1–12）",
+          "bars": "條形刻度"
+        },
+        "ledMode": {
+          "train": "檢票口車次表",
+          "platform": "月台車次屏",
+          "text": "自由文字"
+        },
+        "ledFont": {
+          "simhei": "黑體 (SimHei)",
+          "kaiti": "楷體 (KaiTi)",
+          "simsun": "宋體 (SimSun)",
+          "fangsong": "仿宋"
+        },
+        "digitWidthMode": {
+          "fit": "最窄",
+          "block": "塊"
+        },
+        "ledPlatformStyle": {
+          "classic": "經典三行",
+          "coachColumn": "左邊車廂欄"
+        },
+        "ledArrowSide": {
+          "left": "左邊",
+          "right": "右邊"
+        }
+      },
+      "components": {
+        "Digit": {
+          "displayName": "數字",
+          "props": {
+            "number": "數字",
+            "widthMode": {
+              "displayName": "寬度模式"
+            },
+            "size": "數字高度",
+            "subStyle": {
+              "displayName": "右下角"
+            },
+            "subText": "右下角文字",
+            "subSize": "附字大細",
+            "subGap": "附字間距",
+            "subOffsetY": "附字上下偏移",
+            "fill": "顏色",
+            "background": "背景色"
+          }
+        },
+        "Clock": {
+          "displayName": "時鐘",
+          "props": {
+            "mode": {
+              "displayName": "時間模式"
+            },
+            "hour": "小時",
+            "minute": "分鐘",
+            "second": "秒",
+            "showSecond": "顯示秒針",
+            "dialStyle": {
+              "displayName": "錶面樣式"
+            },
+            "size": "錶面直徑",
+            "faceColor": "錶面顏色",
+            "frameColor": "外框顏色",
+            "handColor": "指針同刻度顏色",
+            "secondColor": "秒針顏色",
+            "background": "背景色"
+          }
+        },
+        "LedScreen": {
+          "displayName": "LED 屏",
+          "props": {
+            "mode": {
+              "displayName": "顯示模式"
+            },
+            "font": {
+              "displayName": "LED 字體"
+            },
+            "width": "屏幕寬度",
+            "showHeader": "顯示表頭",
+            "trainNo": "車次",
+            "destination": "終到站",
+            "departTime": "開點",
+            "coaches": "車廂",
+            "platform": "月台",
+            "status": "狀態",
+            "notice": "底部提示",
+            "coachTop": "月台上方車廂",
+            "coachCurrent": "月台當前車廂",
+            "coachBottom": "月台下方車廂",
+            "routeInfo": "月台運行區段",
+            "landmark": "月台地標提示",
+            "landmarkColor": "地標顏色",
+            "platformArrow": "月台方向箭頭",
+            "headerColor": "表頭顏色",
+            "dataColor": "常規文字顏色",
+            "statusColor": "高亮/狀態顏色",
+            "noticeColor": "提示文字顏色",
+            "line1": "自由文字第 1 行",
+            "line1Color": "第 1 行顏色",
+            "line2": "自由文字第 2 行",
+            "line2Color": "第 2 行顏色",
+            "line3": "自由文字第 3 行",
+            "line3Color": "第 3 行顏色",
+            "screenBg": "屏底顏色",
+            "showBorder": "銀色邊框",
+            "dotMatrix": "點陣質感",
+            "background": "背景色",
+            "glow": "發光效果",
+            "trains": "車次列表",
+            "textRows": "文字行",
+            "rowFontSize": "字號",
+            "rowColor": "顏色",
+            "platformStyle": {
+              "displayName": "月台屏版式"
+            },
+            "origin": "始發站",
+            "arrowSide": {
+              "displayName": "箭咀位置"
+            },
+            "arrowColor": "箭咀顏色",
+            "rowFont": "字體",
+            "routeConnector": "中間連接詞",
+            "noticeRight": "底行右邊文字",
+            "platformPreset": "路局經典預設",
+            "platformPresetPlaceholder": "揀選或者搜尋路局/站名預設...",
+            "extraLine": "擴展行（雙語/車廂）",
+            "extraLineColor": "擴展行顏色",
+            "innerBorderColor": "屏內細框顏色"
+          }
+        },
+        "Arrow": {
+          "displayName": "箭嘴",
+          "props": {
+            "type": {
+              "displayName": "方向",
+              "up": "上",
+              "up-left": "左上",
+              "left": "左",
+              "down-left": "左下",
+              "up-right": "右上",
+              "right": "右",
+              "down-right": "右下",
+              "down": "下"
+            },
+            "size": "尺寸",
+            "fill": "顏色",
+            "background": "背景色"
+          }
+        },
+        "Text": {
+          "displayName": "文字",
+          "props": {
+            "zh": "中文",
+            "en": "英文",
+            "weightZh": {
+              "displayName": "中文字重"
+            },
+            "weightEn": {
+              "displayName": "英文字重"
+            },
+            "align": {
+              "displayName": "橫向對齊"
+            },
+            "letterSpacingZh": "中文字距",
+            "letterSpacingEn": "英文字距",
+            "scaleXZh": "中文橫向壓縮",
+            "scaleXEn": "英文橫向壓縮",
+            "fontSizeZh": "中文字號",
+            "fontSizeEn": "英文字號",
+            "gap": "中英間距",
+            "offsetY": "上下偏移",
+            "fill": "顏色",
+            "background": "背景色"
+          }
+        },
+        "Icon": {
+          "displayName": "圖形符號",
+          "props": {
+            "icon": "圖標",
+            "size": "尺寸",
+            "fill": "圖形顏色",
+            "innerFill": "內部填充色",
+            "plateColor": "方塊填充色",
+            "showFrame": "顯示外框",
+            "frameColor": "外框顏色",
+            "background": "背景色"
+          }
+        },
+        "SpecLine": {
+          "displayName": "分隔綫",
+          "props": {
+            "width": "綫寬",
+            "insetY": "上下內縮",
+            "color": "顏色",
+            "background": "背景色"
+          }
+        },
+        "Spacing": {
+          "displayName": "間距",
+          "props": {
+            "background": "背景色"
+          }
+        },
+        "Blank": {
+          "displayName": "空格",
+          "props": {
+            "width": "寬度",
+            "background": "背景色"
+          }
+        },
+        "TwoRowContainer": {
+          "displayName": "雙行容器",
+          "props": {
+            "minWidth": "最小寬度",
+            "paddingY": "上下內邊距",
+            "background": "背景色"
+          }
+        }
+      },
+      "pictograms": {
+        "01": "售票處",
+        "02": "補票處",
+        "03": "檢票口",
+        "04": "資訊服務",
+        "05": "男洗手間",
+        "06": "女洗手間",
+        "07": "洗手間（男女分設無障礙）",
+        "08": "洗手間（獨立無障礙）",
+        "09": "行運托運、提取",
+        "10": "行李房",
+        "11": "飲用水",
+        "12": "VIP 候車室",
+        "13": "客運值班室",
+        "14": "公安值班室",
+        "15": "便捷換乘",
+        "16": "小心站台間隙",
+        "17": "旅客止步",
+        "18": "禁止通行",
+        "002": "入口",
+        "003": "出口",
+        "004": "出入口",
+        "005": "樓梯（上行）",
+        "010": "自動扶梯（上行）",
+        "011": "自動扶梯（下行）",
+        "013": "電梯（客用）",
+        "015": "男洗手間",
+        "016": "女洗手間",
+        "017": "洗手間",
+        "029": "公園",
+        "032": "購物",
+        "033": "超級市場",
+        "034": "酒店",
+        "035": "醫院",
+        "043": "郵局",
+        "046": "自動櫃員機",
+        "047": "銀行",
+        "051": "行李寄存",
+        "055": "育嬰台",
+        "057": "候車室",
+        "058": "集合點",
+        "059": "警務",
+        "060": "售票處",
+        "062": "詢問處",
+        "064": "中菜",
+        "065": "快餐",
+        "067": "咖啡廳",
+        "074": "資訊",
+        "076": "失物認領",
+        "078": "停車場",
+        "079": "室內停車場",
+        "080": "單車停放",
+        "082": "電話",
+        "094": "座椅",
+        "100": "緊急求助",
+        "101": "禁止通行",
+        "111": "禁止吸煙",
+        "115": "禁止進入",
+        "rail-logo": "中國鐵路路徽",
+        "crh-logo": "和諧號（CRH 標誌）"
       }
     }
   }

@@ -41,7 +41,59 @@
       "confirm": "この行を削除しますか？行内のコンポーネントは消去されます。",
       "ok": "削除",
       "cancel": "キャンセル"
-    }
+    },
+    "toggleRowDivider": "この行間の区切り線を切替",
+    "rowSettings": {
+      "title": "行スタイル",
+      "rowTitle": "{{index}} 行目",
+      "summary": "高さ {{height}}px · 余白 {{px}}/{{py}}",
+      "height": "行の高さ",
+      "padding": "内側余白",
+      "paddingX": "左右",
+      "paddingY": "上下",
+      "paddingPresets": {
+        "none": "なし",
+        "compact": "狭め",
+        "comfortable": "広め"
+      },
+      "reset": "リセット",
+      "resetAll": "全行をリセット",
+      "applyAll": "すべての行に適用"
+    },
+    "style": {
+      "toggle": "盤面と行",
+      "panelTitle": "盤面と行の設定",
+      "title": "盤面スタイル（区切り線・行間・枠）",
+      "close": "閉じる",
+      "reset": "既定に戻す",
+      "tabAppearance": "盤面の外観",
+      "tabRows": "行レイアウト",
+      "rowsTabHint": "各行を開いて高さや余白を調整し、行間のスイッチで区切り線を個別に切り替えられます。",
+      "betweenRowsDivider": "{{from}}–{{to}} 行目の区切り線",
+      "sectionFrame": "角丸と外枠",
+      "sectionDivider": "行区切り線",
+      "sectionRowGap": "行間",
+      "themeDefaultFull": "テーマ既定：全幅・{{thickness}}px・行間 {{gap}}px",
+      "themeDefaultInset": "テーマ既定：余白 {{inset}}px・{{thickness}}px・行間 {{gap}}px",
+      "dividerFullWidth": "全幅",
+      "dividerInset": "左右余白あり",
+      "sharpCorner": "角なし",
+      "none": "なし",
+      "presetStandard": "標準",
+      "tightGap": "密着",
+      "gapWithDivider": "区切り線あり",
+      "gapWithDividerHint": "線の上下合計の余白",
+      "gapWithoutDivider": "区切り線なし",
+      "gapWithoutDividerHint": "線がない時の行間",
+      "dividerThickness": "線の太さ",
+      "dividerInsetX": "左右インセット",
+      "dividerColor": "線の色",
+      "boardRadius": "盤面の角丸",
+      "boardBorderWidth": "外枠の太さ",
+      "boardBorderColor": "外枠の色"
+    },
+    "dividerChip": "区切り線",
+    "addRowBelow": "下に行を追加"
   },
   "exportDialog": {
     "title": "標識をエクスポート",
@@ -3156,6 +3208,14 @@
             "background": "背景色"
           }
         },
+        "OperatorLogo": {
+          "displayName": "深セン地下鉄ロゴ",
+          "props": {
+            "size": "サイズ",
+            "foreground": "ロゴの色",
+            "background": "背景色"
+          }
+        },
         "SpecLine": {
           "displayName": "区切り線",
           "props": {
@@ -3228,6 +3288,336 @@
         "111": "禁煙",
         "115": "立入禁止",
         "bus": "バス"
+      }
+    },
+    "cr": {
+      "displayName": "中国鉄道スタイル",
+      "colors": {
+        "transparent": "透明",
+        "foreground": "前景（白）",
+        "foregroundBlack": "前景（黒）",
+        "foregroundYellow": "前景（黄）",
+        "backgroundWhite": "白ボード",
+        "white": "白",
+        "black": "黒",
+        "ink": "標準黒",
+        "inboundBlue": "入場動線の青",
+        "outboundGreen": "出場動線の緑",
+        "serviceGray": "サービス施設のグレー",
+        "platformGold": "ホームの金",
+        "signRed": "警告の赤",
+        "warnYellow": "警告の黄",
+        "aluminum": "アルミ地金の色",
+        "railBlue": "鉄道エンブレムの青",
+        "web12306Blue": "12306 の青",
+        "specline": "区切り線",
+        "ledRed": "LED 赤",
+        "ledYellow": "LED 黄",
+        "ledGreen": "LED 緑",
+        "ledOrange": "LED 橙"
+      },
+      "common": {
+        "weight": {
+          "normal": "標準",
+          "medium": "中太",
+          "bold": "太字"
+        },
+        "align": {
+          "left": "左揃え",
+          "center": "中央",
+          "right": "右揃え"
+        },
+        "digitSubStyle": {
+          "none": "なし",
+          "text": "右下小文字（例：（南））",
+          "letter": "改札口アルファベット（例：A/B）",
+          "custom": "カスタム"
+        },
+        "clockMode": {
+          "live": "現在時刻",
+          "custom": "固定時刻"
+        },
+        "clockDial": {
+          "quarter": "ホーム標準（12/3/6/9）",
+          "numbers": "全数字（1–12）",
+          "bars": "バー目盛"
+        },
+        "ledMode": {
+          "train": "改札口列車表",
+          "platform": "ホーム列車表示",
+          "text": "自由テキスト"
+        },
+        "ledFont": {
+          "simhei": "黒体 (SimHei)",
+          "kaiti": "楷書体 (KaiTi)",
+          "simsun": "宋体 (SimSun)",
+          "fangsong": "仿宋"
+        },
+        "digitWidthMode": {
+          "fit": "最小幅",
+          "block": "ブロック"
+        },
+        "ledPlatformStyle": {
+          "classic": "定番3行",
+          "coachColumn": "左側号車欄"
+        },
+        "ledArrowSide": {
+          "left": "左",
+          "right": "右"
+        }
+      },
+      "components": {
+        "Digit": {
+          "displayName": "数字",
+          "props": {
+            "number": "数字",
+            "widthMode": {
+              "displayName": "幅モード"
+            },
+            "size": "数字の高さ",
+            "subStyle": {
+              "displayName": "右下"
+            },
+            "subText": "右下テキスト",
+            "subSize": "右下サイズ",
+            "subGap": "右下の間隔",
+            "subOffsetY": "右下の上下オフセット",
+            "fill": "色",
+            "background": "背景色"
+          }
+        },
+        "Clock": {
+          "displayName": "時計",
+          "props": {
+            "mode": {
+              "displayName": "時刻モード"
+            },
+            "hour": "時",
+            "minute": "分",
+            "second": "秒",
+            "showSecond": "秒針を表示",
+            "dialStyle": {
+              "displayName": "文字盤スタイル"
+            },
+            "size": "直径",
+            "faceColor": "文字盤の色",
+            "frameColor": "外枠の色",
+            "handColor": "針・目盛の色",
+            "secondColor": "秒針の色",
+            "background": "背景色"
+          }
+        },
+        "LedScreen": {
+          "displayName": "LED 表示器",
+          "props": {
+            "mode": {
+              "displayName": "表示モード"
+            },
+            "font": {
+              "displayName": "LED フォント"
+            },
+            "width": "幅",
+            "showHeader": "ヘッダー表示",
+            "trainNo": "列車番号",
+            "destination": "行先",
+            "departTime": "発車時刻",
+            "coaches": "号車",
+            "platform": "番線",
+            "status": "状態",
+            "notice": "下部案内",
+            "coachTop": "ホーム上側の号車",
+            "coachCurrent": "ホームの現在号車",
+            "coachBottom": "ホーム下側の号車",
+            "routeInfo": "ホームの運転区間",
+            "landmark": "ホームの目印案内",
+            "landmarkColor": "目印の色",
+            "platformArrow": "ホームの方向矢印",
+            "headerColor": "ヘッダーの色",
+            "dataColor": "通常文字の色",
+            "statusColor": "強調／状態の色",
+            "noticeColor": "案内文字の色",
+            "line1": "自由テキスト 1 行目",
+            "line1Color": "1 行目の色",
+            "line2": "自由テキスト 2 行目",
+            "line2Color": "2 行目の色",
+            "line3": "自由テキスト 3 行目",
+            "line3Color": "3 行目の色",
+            "screenBg": "画面の地色",
+            "showBorder": "シルバー枠",
+            "dotMatrix": "ドットマトリクス",
+            "background": "背景色",
+            "glow": "発光効果",
+            "trains": "列車一覧",
+            "textRows": "テキスト行",
+            "rowFontSize": "サイズ",
+            "rowColor": "色",
+            "platformStyle": {
+              "displayName": "ホーム表示形式"
+            },
+            "origin": "始発駅",
+            "arrowSide": {
+              "displayName": "矢印位置"
+            },
+            "arrowColor": "矢印色",
+            "rowFont": "フォント",
+            "routeConnector": "区間接続語",
+            "noticeRight": "下段右テキスト",
+            "platformPreset": "鉄路局プリセット",
+            "platformPresetPlaceholder": "鉄路局・駅名プリセットを検索...",
+            "extraLine": "追加行（英語・号車）",
+            "extraLineColor": "追加行の色",
+            "innerBorderColor": "内枠の色"
+          }
+        },
+        "Arrow": {
+          "displayName": "矢印",
+          "props": {
+            "type": {
+              "displayName": "方向",
+              "up": "上",
+              "up-left": "左上",
+              "left": "左",
+              "down-left": "左下",
+              "up-right": "右上",
+              "right": "右",
+              "down-right": "右下",
+              "down": "下"
+            },
+            "size": "サイズ",
+            "fill": "色",
+            "background": "背景色"
+          }
+        },
+        "Text": {
+          "displayName": "文字",
+          "props": {
+            "zh": "中国語",
+            "en": "欧文",
+            "weightZh": {
+              "displayName": "中国語のウェイト"
+            },
+            "weightEn": {
+              "displayName": "欧文のウェイト"
+            },
+            "align": {
+              "displayName": "左右位置"
+            },
+            "letterSpacingZh": "中国語の字送り",
+            "letterSpacingEn": "英数字の字送り",
+            "scaleXZh": "中国語の横圧縮",
+            "scaleXEn": "英数字の横圧縮",
+            "fontSizeZh": "中国語サイズ",
+            "fontSizeEn": "欧文サイズ",
+            "gap": "中英間隔",
+            "offsetY": "上下オフセット",
+            "fill": "色",
+            "background": "背景色"
+          }
+        },
+        "Icon": {
+          "displayName": "図記号",
+          "props": {
+            "icon": "図記号",
+            "size": "サイズ",
+            "fill": "図形の色",
+            "innerFill": "内部の塗り色",
+            "plateColor": "ブロックの塗り色",
+            "showFrame": "外枠を表示",
+            "frameColor": "外枠の色",
+            "background": "背景色"
+          }
+        },
+        "SpecLine": {
+          "displayName": "区切り線",
+          "props": {
+            "width": "線幅",
+            "insetY": "上下の内側余白",
+            "color": "色",
+            "background": "背景色"
+          }
+        },
+        "Spacing": {
+          "displayName": "間隔",
+          "props": {
+            "background": "背景色"
+          }
+        },
+        "Blank": {
+          "displayName": "余白",
+          "props": {
+            "width": "幅",
+            "background": "背景色"
+          }
+        },
+        "TwoRowContainer": {
+          "displayName": "2行コンテナ",
+          "props": {
+            "minWidth": "最小幅",
+            "paddingY": "上下の内側余白",
+            "background": "背景色"
+          }
+        }
+      },
+      "pictograms": {
+        "01": "きっぷ売り場",
+        "02": "精算所",
+        "03": "改札口",
+        "04": "案内所",
+        "05": "男子トイレ",
+        "06": "女子トイレ",
+        "07": "トイレ（男女別・バリアフリー）",
+        "08": "トイレ（独立型バリアフリー）",
+        "09": "手荷物託送・受取",
+        "10": "手荷物室",
+        "11": "飲料水",
+        "12": "VIP 待合室",
+        "13": "旅客輸送事務室",
+        "14": "警備室",
+        "15": "のりかえ",
+        "16": "ホームの隙間に注意",
+        "17": "旅客以外立入禁止",
+        "18": "通行禁止",
+        "002": "入口",
+        "003": "出口",
+        "004": "出入口",
+        "005": "階段（上り）",
+        "010": "エスカレーター（上り）",
+        "011": "エスカレーター（下り）",
+        "013": "エレベーター（客用）",
+        "015": "男子トイレ",
+        "016": "女子トイレ",
+        "017": "トイレ",
+        "029": "公園",
+        "032": "ショッピング",
+        "033": "スーパーマーケット",
+        "034": "ホテル",
+        "035": "病院",
+        "043": "郵便局",
+        "046": "ATM",
+        "047": "銀行",
+        "051": "手荷物預かり",
+        "055": "ベビーベッド",
+        "057": "待合室",
+        "058": "待ち合わせ場所",
+        "059": "警察",
+        "060": "きっぷ売り場",
+        "062": "案内所",
+        "064": "中国料理",
+        "065": "ファストフード",
+        "067": "カフェ",
+        "074": "案内",
+        "076": "忘れ物取扱所",
+        "078": "駐車場",
+        "079": "屋内駐車場",
+        "080": "駐輪場",
+        "082": "電話",
+        "094": "ベンチ",
+        "100": "非常電話",
+        "101": "通行禁止",
+        "111": "禁煙",
+        "115": "立入禁止",
+        "rail-logo": "中国鉄道エンブレム",
+        "crh-logo": "和諧号（CRH ロゴ）"
       }
     }
   }

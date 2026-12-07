@@ -41,7 +41,59 @@
       "confirm": "¿Seguro que quieres eliminar esta fila? Se quitarán sus componentes.",
       "ok": "Eliminar",
       "cancel": "Cancelar"
-    }
+    },
+    "toggleRowDivider": "Alternar separador entre estas filas",
+    "rowSettings": {
+      "title": "Estilo de fila",
+      "rowTitle": "Fila {{index}}",
+      "summary": "Alt. {{height}}px · Rell. {{px}}/{{py}}",
+      "height": "Altura",
+      "padding": "Relleno",
+      "paddingX": "Izq. / Der.",
+      "paddingY": "Arriba / Abajo",
+      "paddingPresets": {
+        "none": "Nada",
+        "compact": "Compacto",
+        "comfortable": "Amplio"
+      },
+      "reset": "Restablecer",
+      "resetAll": "Restablecer filas",
+      "applyAll": "Aplicar a todas las filas"
+    },
+    "style": {
+      "toggle": "Panel y filas",
+      "panelTitle": "Ajustes de panel y filas",
+      "title": "Estilo del panel (separadores / espacio / borde)",
+      "close": "Cerrar",
+      "reset": "Por defecto",
+      "tabAppearance": "Apariencia",
+      "tabRows": "Filas",
+      "rowsTabHint": "Abre una fila para ajustar altura y relleno; usa los interruptores entre filas para cada separador.",
+      "betweenRowsDivider": "Separador fila {{from}}–{{to}}",
+      "sectionFrame": "Esquinas y borde",
+      "sectionDivider": "Línea separadora",
+      "sectionRowGap": "Espacio entre filas",
+      "themeDefaultFull": "Tema: ancho completo · {{thickness}}px · espacio {{gap}}px",
+      "themeDefaultInset": "Tema: sangría {{inset}}px · {{thickness}}px · espacio {{gap}}px",
+      "dividerFullWidth": "Ancho completo",
+      "dividerInset": "Con sangría",
+      "sharpCorner": "Recta",
+      "none": "Ninguno",
+      "presetStandard": "Est.",
+      "tightGap": "Pegado",
+      "gapWithDivider": "Con separador",
+      "gapWithDividerHint": "Espacio total alrededor de la línea",
+      "gapWithoutDivider": "Sin separador",
+      "gapWithoutDividerHint": "Hueco sin separador",
+      "dividerThickness": "Grosor",
+      "dividerInsetX": "Sangría lateral",
+      "dividerColor": "Color de línea",
+      "boardRadius": "Radio de esquina",
+      "boardBorderWidth": "Borde exterior",
+      "boardBorderColor": "Color del borde"
+    },
+    "dividerChip": "Línea",
+    "addRowBelow": "Añadir fila debajo"
   },
   "exportDialog": {
     "title": "Exportar letrero",
@@ -3157,6 +3209,14 @@
             "background": "Fondo"
           }
         },
+        "OperatorLogo": {
+          "displayName": "Logotipo del metro de Shenzhen",
+          "props": {
+            "size": "Tamaño",
+            "foreground": "Color del logotipo",
+            "background": "Fondo"
+          }
+        },
         "SpecLine": {
           "displayName": "Separador",
           "props": {
@@ -3229,6 +3289,336 @@
         "111": "Prohibido fumar",
         "115": "Prohibido el acceso",
         "bus": "Autobús"
+      }
+    },
+    "cr": {
+      "displayName": "China Railway Style",
+      "colors": {
+        "transparent": "Transparente",
+        "foreground": "Primer plano (blanco)",
+        "foregroundBlack": "Primer plano (negro)",
+        "foregroundYellow": "Primer plano (amarillo)",
+        "backgroundWhite": "Panel blanco",
+        "white": "Blanco",
+        "black": "Negro",
+        "ink": "Negro estándar",
+        "inboundBlue": "Azul de flujo de entrada",
+        "outboundGreen": "Verde de flujo de salida",
+        "serviceGray": "Gris de servicios",
+        "platformGold": "Oro de andén",
+        "signRed": "Rojo de advertencia",
+        "warnYellow": "Amarillo de advertencia",
+        "aluminum": "Aluminio natural",
+        "railBlue": "Azul del emblema",
+        "web12306Blue": "Azul 12306",
+        "specline": "Separador",
+        "ledRed": "LED rojo",
+        "ledYellow": "LED amarillo",
+        "ledGreen": "LED verde",
+        "ledOrange": "LED naranja"
+      },
+      "common": {
+        "weight": {
+          "normal": "Normal",
+          "medium": "Medio",
+          "bold": "Negrita"
+        },
+        "align": {
+          "left": "Izquierda",
+          "center": "Centro",
+          "right": "Derecha"
+        },
+        "digitSubStyle": {
+          "none": "Ninguno",
+          "text": "Nota pequeña (ej. (Sur))",
+          "letter": "Letra de puerta (ej. A/B)",
+          "custom": "Personalizado"
+        },
+        "clockMode": {
+          "live": "Hora en vivo",
+          "custom": "Hora fija"
+        },
+        "clockDial": {
+          "quarter": "Clásico de andén (12/3/6/9)",
+          "numbers": "Todos los números (1–12)",
+          "bars": "Marcas de barra"
+        },
+        "ledMode": {
+          "train": "Tabla de puerta",
+          "platform": "Pantalla de andén",
+          "text": "Texto libre"
+        },
+        "ledFont": {
+          "simhei": "SimHei",
+          "kaiti": "KaiTi",
+          "simsun": "SimSun",
+          "fangsong": "FangSong"
+        },
+        "digitWidthMode": {
+          "fit": "Ajustado",
+          "block": "Bloque"
+        },
+        "ledPlatformStyle": {
+          "classic": "Clásico (3 filas)",
+          "coachColumn": "Columna de coches izq."
+        },
+        "ledArrowSide": {
+          "left": "Izquierda",
+          "right": "Derecha"
+        }
+      },
+      "components": {
+        "Digit": {
+          "displayName": "Cifra",
+          "props": {
+            "number": "Número",
+            "widthMode": {
+              "displayName": "Modo de ancho"
+            },
+            "size": "Altura de la cifra",
+            "subStyle": {
+              "displayName": "Subíndice"
+            },
+            "subText": "Texto de subíndice",
+            "subSize": "Tamaño de subíndice",
+            "subGap": "Separación del texto",
+            "subOffsetY": "Desplazamiento vertical",
+            "fill": "Color",
+            "background": "Fondo"
+          }
+        },
+        "Clock": {
+          "displayName": "Reloj",
+          "props": {
+            "mode": {
+              "displayName": "Modo de hora"
+            },
+            "hour": "Hora",
+            "minute": "Minuto",
+            "second": "Segundo",
+            "showSecond": "Mostrar segundero",
+            "dialStyle": {
+              "displayName": "Estilo de esfera"
+            },
+            "size": "Diámetro",
+            "faceColor": "Color de esfera",
+            "frameColor": "Color del marco",
+            "handColor": "Color de manecillas",
+            "secondColor": "Color del segundero",
+            "background": "Fondo"
+          }
+        },
+        "LedScreen": {
+          "displayName": "Pantalla LED",
+          "props": {
+            "mode": {
+              "displayName": "Modo"
+            },
+            "font": {
+              "displayName": "Fuente LED"
+            },
+            "width": "Ancho",
+            "showHeader": "Mostrar cabecera",
+            "trainNo": "Tren",
+            "destination": "Destino",
+            "departTime": "Salida",
+            "coaches": "Coches",
+            "platform": "Andén",
+            "status": "Estado",
+            "notice": "Aviso",
+            "coachTop": "Aviso de coches arriba",
+            "coachCurrent": "Coche actual en el andén",
+            "coachBottom": "Aviso de coches abajo",
+            "routeInfo": "Tramo de la línea",
+            "landmark": "Aviso de marca en el andén",
+            "landmarkColor": "Color de la marca",
+            "platformArrow": "Flecha de dirección del andén",
+            "headerColor": "Color de la cabecera",
+            "dataColor": "Color del texto normal",
+            "statusColor": "Color de resaltado/estado",
+            "noticeColor": "Color del texto de aviso",
+            "line1": "Texto libre línea 1",
+            "line1Color": "Color línea 1",
+            "line2": "Texto libre línea 2",
+            "line2Color": "Color línea 2",
+            "line3": "Texto libre línea 3",
+            "line3Color": "Color línea 3",
+            "screenBg": "Color de fondo de la pantalla",
+            "showBorder": "Borde plateado",
+            "dotMatrix": "Matriz de puntos",
+            "background": "Fondo",
+            "glow": "Efecto de brillo",
+            "trains": "Lista de trenes",
+            "textRows": "Líneas de texto",
+            "rowFontSize": "Tamaño",
+            "rowColor": "Color",
+            "platformStyle": {
+              "displayName": "Diseño de andén"
+            },
+            "origin": "Origen",
+            "arrowSide": {
+              "displayName": "Lado de flecha"
+            },
+            "arrowColor": "Color de flecha",
+            "rowFont": "Fuente",
+            "routeConnector": "Conector de ruta",
+            "noticeRight": "Texto inf. derecha",
+            "platformPreset": "Plantilla de oficina",
+            "platformPresetPlaceholder": "Seleccionar o buscar plantilla...",
+            "extraLine": "Línea extra (bilingüe/coches)",
+            "extraLineColor": "Color línea extra",
+            "innerBorderColor": "Color del marco interior"
+          }
+        },
+        "Arrow": {
+          "displayName": "Flecha",
+          "props": {
+            "type": {
+              "displayName": "Dirección",
+              "up": "Arriba",
+              "up-left": "Arriba izq.",
+              "left": "Izquierda",
+              "down-left": "Abajo izq.",
+              "up-right": "Arriba dcha.",
+              "right": "Derecha",
+              "down-right": "Abajo dcha.",
+              "down": "Abajo"
+            },
+            "size": "Tamaño",
+            "fill": "Color",
+            "background": "Fondo"
+          }
+        },
+        "Text": {
+          "displayName": "Texto",
+          "props": {
+            "zh": "Chino",
+            "en": "Latino",
+            "weightZh": {
+              "displayName": "Grosor chino"
+            },
+            "weightEn": {
+              "displayName": "Grosor latino"
+            },
+            "align": {
+              "displayName": "Alineación"
+            },
+            "letterSpacingZh": "Espaciado chino",
+            "letterSpacingEn": "Espaciado latino",
+            "scaleXZh": "Compresión horizontal (chino)",
+            "scaleXEn": "Compresión horizontal (latino)",
+            "fontSizeZh": "Tamaño chino",
+            "fontSizeEn": "Tamaño latino",
+            "gap": "Separación",
+            "offsetY": "Desplazamiento vertical",
+            "fill": "Color",
+            "background": "Fondo"
+          }
+        },
+        "Icon": {
+          "displayName": "Pictograma",
+          "props": {
+            "icon": "Pictograma",
+            "size": "Tamaño",
+            "fill": "Color del símbolo",
+            "innerFill": "Relleno interior",
+            "plateColor": "Relleno del bloque",
+            "showFrame": "Mostrar marco",
+            "frameColor": "Color del marco",
+            "background": "Fondo"
+          }
+        },
+        "SpecLine": {
+          "displayName": "Separador",
+          "props": {
+            "width": "Grosor",
+            "insetY": "Margen vertical",
+            "color": "Color",
+            "background": "Fondo"
+          }
+        },
+        "Spacing": {
+          "displayName": "Espaciado",
+          "props": {
+            "background": "Fondo"
+          }
+        },
+        "Blank": {
+          "displayName": "Espacio",
+          "props": {
+            "width": "Ancho",
+            "background": "Fondo"
+          }
+        },
+        "TwoRowContainer": {
+          "displayName": "Contenedor de dos filas",
+          "props": {
+            "minWidth": "Ancho mín.",
+            "paddingY": "Margen vertical",
+            "background": "Fondo"
+          }
+        }
+      },
+      "pictograms": {
+        "01": "Billetes",
+        "02": "Taquilla de regularización",
+        "03": "Control de billetes",
+        "04": "Servicio de información",
+        "05": "Aseo de caballeros",
+        "06": "Aseo de señoras",
+        "07": "Aseos (separados, accesibles)",
+        "08": "Aseos (individuales, accesibles)",
+        "09": "Facturación y recogida de equipajes",
+        "10": "Equipajes",
+        "11": "Agua potable",
+        "12": "Sala de espera VIP",
+        "13": "Servicio de viajeros",
+        "14": "Seguridad",
+        "15": "Transbordo",
+        "16": "Cuidado, hueco",
+        "17": "Prohibido el paso a viajeros",
+        "18": "Prohibido el paso",
+        "002": "Entrada",
+        "003": "Salida",
+        "004": "Entrada / Salida",
+        "005": "Escalera (subida)",
+        "010": "Escalera mecánica (subida)",
+        "011": "Escalera mecánica (bajada)",
+        "013": "Ascensor (pasajeros)",
+        "015": "Aseo de caballeros",
+        "016": "Aseo de señoras",
+        "017": "Aseo",
+        "029": "Parque",
+        "032": "Compras",
+        "033": "Supermercado",
+        "034": "Hotel",
+        "035": "Hospital",
+        "043": "Correos",
+        "046": "Cajero automático",
+        "047": "Banco",
+        "051": "Consigna",
+        "055": "Cambiador",
+        "057": "Sala de espera",
+        "058": "Punto de encuentro",
+        "059": "Policía",
+        "060": "Taquilla",
+        "062": "Información",
+        "064": "Restaurante chino",
+        "065": "Comida rápida",
+        "067": "Cafetería",
+        "074": "Información",
+        "076": "Objetos perdidos",
+        "078": "Aparcamiento",
+        "079": "Aparcamiento cubierto",
+        "080": "Aparcabicis",
+        "082": "Teléfono",
+        "094": "Asientos",
+        "100": "Llamada de emergencia",
+        "101": "Prohibido el paso",
+        "111": "Prohibido fumar",
+        "115": "Prohibido el acceso",
+        "rail-logo": "Emblema de los Ferrocarriles de China",
+        "crh-logo": "Hexie Hao (logotipo CRH)"
       }
     }
   }

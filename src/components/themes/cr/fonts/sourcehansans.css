@@ -1,0 +1,11 @@
+/*
+ * 中国铁路主题字体（标准 §4.2）：
+ *  - 中文「汉仪中黑简体」→ 思源黑体（Noto Sans SC）**500 中黑**（商业字体无开源授权的 OFL 替代）
+ *  - 英文 / 数字「Arial」→ 项目自带 /fonts/Arial.ttf（见 fonts/arial.css，只有 400）
+ * 使用 fonts.loli.net（Google Fonts 镜像），与北京/广州/深圳同一套。
+ * ⚠️ CDN 的 Noto Sans SC **没有 300**（wght@300 会回退 400）；Arial 只有 400，700 是合成粗体。
+ *
+ * 标准 §4.2 还指定了站名大字用「方正隶书_GBK」，但**站名大字（站房楼顶立体发光字）
+ * 不在本主题范围**（本主题只做吊牌 + 站名牌），所以不引入衬线/隶书字体族。
+ */
+@import url("https://fonts.loli.net/css2?family=Noto+Sans+SC:wght@400;500;600;700;800&display=swap");

@@ -34,6 +34,14 @@ const theme: Theme = {
     colors: { ...colors },
   },
   fontFamily: fontFamilyEn,
+  // 新加坡 MRT：全宽 2px 白色横线，无额外行距
+  dividerDefaults: {
+    thickness: 2,
+    insetX: 0,
+    gapWithDivider: 0,
+    gapWithoutDivider: 0,
+    color: colors.border,
+  },
   components: [
     { displayName: "themes.singapore.components.Arrow", component: Arrow, defaultProps: arrowDefaultProps },
     { displayName: "themes.singapore.components.Text", component: Text, defaultProps: textDefaultProps },

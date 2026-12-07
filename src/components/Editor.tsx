@@ -13,7 +13,7 @@ import GuideBoardCols, {
   type GuideBoardRef,
 } from "./GuideBoard";
 import type { GuideItem } from "../interfaces/guide";
-import type { SaveData } from "../interfaces/editor";
+import type { BoardConfig, SaveData } from "../interfaces/editor";
 import Salt from "./Salt";
 import ArchiveDialog from "./ArchiveDialog";
 import { Modal, Toast, Button } from "@douyinfe/semi-ui";
@@ -61,12 +61,7 @@ interface HistoryItem {
 // 撤销/重做状态类型
 interface EditorState {
   rows: HistoryItem[][];
-  config: {
-    width: number;
-    showSpecLine: boolean;
-    boardBackground?: string;
-    boardForeground?: string;
-  };
+  config: BoardConfig;
   currentTheme: number;
 }
 
@@ -115,6 +110,28 @@ const normalizeHistoryState = (state: EditorState): EditorState => ({
     showSpecLine: state.config.showSpecLine,
     boardBackground: state.config.boardBackground,
     boardForeground: state.config.boardForeground,
+    ...(state.config.rowStyles ? { rowStyles: state.config.rowStyles.map(s => ({ ...s })) } : {}),
+    ...(state.config.rowDividers ? { rowDividers: [...state.config.rowDividers] } : {}),
+    ...(state.config.rowGapWithDivider !== undefined
+      ? { rowGapWithDivider: state.config.rowGapWithDivider }
+      : {}),
+    ...(state.config.rowGapWithoutDivider !== undefined
+      ? { rowGapWithoutDivider: state.config.rowGapWithoutDivider }
+      : {}),
+    ...(state.config.dividerThickness !== undefined
+      ? { dividerThickness: state.config.dividerThickness }
+      : {}),
+    ...(state.config.dividerInsetX !== undefined
+      ? { dividerInsetX: state.config.dividerInsetX }
+      : {}),
+    ...(state.config.dividerColor ? { dividerColor: state.config.dividerColor } : {}),
+    ...(state.config.boardRadius ? { boardRadius: state.config.boardRadius } : {}),
+    ...(state.config.boardBorderWidth
+      ? { boardBorderWidth: state.config.boardBorderWidth }
+      : {}),
+    ...(state.config.boardBorderColor
+      ? { boardBorderColor: state.config.boardBorderColor }
+      : {}),
   },
   currentTheme: state.currentTheme,
 });
@@ -672,9 +689,11 @@ export default function Editor({
       // 编辑器打开时禁用背景拖拽
       if (isEditingOpen) return;
 
-      // 只要点击位置不在 .guide-board 内部，就认为是空白区域，可用于拖拽视图
+      // 只要点击位置不在 .guide-board 或画布悬浮 UI 内部，就认为是空白区域，可用于拖拽视图
       const targetEl = e.target as HTMLElement;
-      const inGuideBoard = !!targetEl.closest(".guide-board");
+      const inGuideBoard =
+        !!targetEl.closest(".guide-board") ||
+        !!targetEl.closest("[data-canvas-ui]");
       if (!inGuideBoard) {
         setIsDragging(true);
         setDragStart({
@@ -716,6 +735,7 @@ export default function Editor({
 
   const handleEditorWheel = useCallback(
     (e: React.WheelEvent) => {
+      if ((e.target as HTMLElement)?.closest?.("[data-canvas-ui]")) return;
       e.preventDefault();
       if (isEditingOpen) return; // 编辑弹窗打开时禁用滚轮缩放
       const delta = e.deltaY > 0 ? -0.1 : 0.1;
@@ -2481,9 +2501,14 @@ export default function Editor({
       if (activeDrag) return;
       const t = e.touches;
       if (t.length === 1) {
-        // 落在画板/组件上时交给 dnd-kit，只在空白处做画布平移
+        // 落在画板/组件或画布悬浮 UI 上时不触发画布平移
         const target = e.target as HTMLElement;
-        if (target.closest(".guide-board")) return;
+        if (
+          target.closest(".guide-board") ||
+          target.closest("[data-canvas-ui]")
+        ) {
+          return;
+        }
         touchStateRef.current = {
           mode: "pan",
           startX: t[0].clientX,
@@ -2934,6 +2959,7 @@ export default function Editor({
                   onConfigChange={stableConfigChange}
                   boardBackground={boardBackground}
                   boardForeground={boardForeground}
+                  overlayContainerRef={editorAreaRef}
                 />
                 {/* 从组件列表拖入时的插入位置指示线 */}
                 {dropIndicator.show && (

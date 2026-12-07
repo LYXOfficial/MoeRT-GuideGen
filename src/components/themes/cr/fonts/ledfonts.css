@@ -1,0 +1,24 @@
+/* 国铁 LED 屏常用四款字体（黑体 / 宋体 / 仿宋 / 楷体_GB2312），与其它主题一致走 R2 CDN 的 WOFF2 */
+@font-face {
+  font-family: "SimHei";
+  src: url("https://img.0v0.my/fonts/SimHei.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "SimSun";
+  src: url("https://img.0v0.my/fonts/SimSun.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "FangSong";
+  src: url("https://img.0v0.my/fonts/FangSong.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "KaiTi_GB2312";
+  src: url("https://img.0v0.my/fonts/KaiTi_GB2312.woff2") format("woff2");
+  font-display: swap;
+}

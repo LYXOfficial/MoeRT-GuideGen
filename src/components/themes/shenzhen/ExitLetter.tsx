@@ -9,7 +9,7 @@ import {
   numberFormItem,
 } from "./Background";
 import { fontEn, measureInk, normalizeSvgLine, useFontsReady } from "./define/text";
-import { EDGE_PAD, ROW_H } from "./define/layout";
+import { LETTER_EDGE_PAD, ROW_H } from "./define/layout";
 
 /**
  * 出口字母（从 ExitBadge 拆出的独立组件）。
@@ -18,7 +18,7 @@ import { EDGE_PAD, ROW_H } from "./define/layout";
  *  - 字母 cap 高 = size（默认 40）；
  *  - 拉丁 cap ≈ 0.716em → 字号 = size / 0.716；
  *  - 字重 700（Arial 只有 400，700 是浏览器合成粗体，与实体牌近似）；
- *  - 墨迹垂直居中（基线 = 行中 + 墨迹 ascent / 2），左右各 EDGE_PAD。
+ *  - 墨迹垂直居中（基线 = 行中 + 墨迹 ascent / 2），左右各 LETTER_EDGE_PAD（5px）。
  *
  * 多出口用「A.B」这类写法，字段 letters 原样保留空格（normalizeSvgLine + xmlSpace）。
  */
@@ -96,8 +96,8 @@ function ExitLetter({
         height: ROW_H,
         display: "flex",
         alignItems: "center",
-        paddingLeft: EDGE_PAD,
-        paddingRight: EDGE_PAD,
+        paddingLeft: LETTER_EDGE_PAD,
+        paddingRight: LETTER_EDGE_PAD,
       }}
     >
       {hasLetters && (

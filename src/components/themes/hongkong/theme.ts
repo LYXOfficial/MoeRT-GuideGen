@@ -30,6 +30,14 @@ const theme: Theme = {
     colors,
   },
   fontFamily: "'MTR Sung', 'Noto Serif TC', 'Noto Serif SC', serif, sans-serif",
+  // 香港港铁：全宽 1px 细分隔线，无额外行距
+  dividerDefaults: {
+    thickness: 1,
+    insetX: 0,
+    gapWithDivider: 0,
+    gapWithoutDivider: 0,
+    color: colors.border,
+  },
   components: [
     {
       displayName: "themes.hongkong.components.Line",

@@ -3,10 +3,11 @@ import { Form } from "@douyinfe/semi-ui";
 import { Button } from "@douyinfe/semi-ui";
 import { Toast } from "@douyinfe/semi-ui";
 import { useEffect, useState } from "react";
-import { domToPng } from "modern-screenshot";
+import { domToBlob, domToForeignObjectSvg } from "modern-screenshot";
 import { IconImage } from "@douyinfe/semi-icons";
 import { useTranslation } from "react-i18next";
 import { exportFileName } from "../utils/archiveStore";
+import { buildExportFontCss } from "../utils/exportFonts";
 
 interface ExportDialogProps {
   visible: boolean;
@@ -40,12 +41,10 @@ export const ExportDialog = ({
     if (visible) {
       const guide = document.querySelector(".guide-board") as HTMLElement;
       if (guide) {
-        // 宽高都从 DOM 现量：guideHeight 是 App 里 ResizeObserver 上报的，
-        // 而那个 observer 只在挂载时认一次画板节点，换主题 / 重挂后可能已经失联，
-        // 高度会停在旧值（出现过「三行 64 应该 192，对话框却给 263」这类怪数）
-        const currentWidth = guide.offsetWidth || baseWidth;
-        // 高度取**内容盒**（clientHeight）：上下各 2px 的画板边框只是编辑辅助线
-        // （导出时会被去掉），算进画布就会多出 4px，三行 64px 会变成 196 而不是 192
+        // 宽高都从 DOM 现量且统一取「内层内容盒」（clientWidth / clientHeight）：
+        // 外层 2px 编辑辅助线导出时会被去掉，用 clientWidth 与 clientHeight 才能与内部
+        // 行内容及 data-board-real-border 的真实尺寸完全一致，不留 4px 右边蓝条。
+        const currentWidth = guide.clientWidth || guide.offsetWidth || baseWidth;
         const currentHeight = guide.clientHeight || guideHeight || 192;
         // 默认值 = 画板实际尺寸 × 2，**不乘 devicePixelRatio**
         // （用户要求默认 2× 更清晰，最多 16×，用下面的倍率滑块调）
@@ -156,29 +155,28 @@ export const ExportDialog = ({
       // 无论开关当前是什么状态，导出的图里都不会有它们
       guide.style.setProperty("--guide-item-outline", "transparent");
 
-      // 2. 等待字体和样式应用
-      await new Promise(resolve => setTimeout(resolve, 300));
+      const t0 = performance.now();
+      // 2. 等待下一帧样式生效（2× rAF ≈ 32ms，取代旧的 300ms 固定睡眠）
+      await new Promise<void>(resolve =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+      );
       await document.fonts.ready;
 
-      // 3. 计算缩放比例
+      // 3. 计算导出目标宽高与缩放倍率（+1e-4 避免浮点误差被 Math.floor 少裁 1px）
       // 状态里可能还留着键入中的小值（输入时不夹下限），导出前夹回合法区间
       const hi = Math.round(baseWidth * 16);
       const lo = Math.round(baseWidth / 2);
       const exportWidth = Math.round(Math.min(hi, Math.max(lo, width)));
-      const hHi = Math.round(baseHeight * 16);
-      const hLo = Math.round(baseHeight / 2);
-      const exportHeight = Math.round(
-        Math.min(hHi, Math.max(hLo, height || baseHeight))
+      const exportHeight = Math.max(
+        1,
+        Math.round((exportWidth / baseWidth) * baseHeight)
       );
-      const scale = exportWidth / baseWidth;
+      const exportScale = (exportWidth + 1e-4) / baseWidth;
 
-      // 4. 缩放不能加在真实节点上：modern-screenshot 克隆时不会带上
-      // transform-origin（克隆根回退成 50% 50%），只要导出宽度 ≠ 画板宽度，
-      // 内容就会被平移出画布——小图只剩右下角、大图直接全空。
-      // 统一改成在 domToPng 的 style 选项里给克隆根显式设置。
-
-      // 5. 获取指示牌的真实背景色
+      // 4. 获取指示牌的真实背景色与圆角状态，并按实际用到的字符子集生成精简字体 CSS
       const computedStyle = getComputedStyle(guide);
+      const boardRadius = Number(guide.dataset.boardRadius || "0");
+      const hasBoardRadius = Number.isFinite(boardRadius) && boardRadius > 0;
       const backgroundColor =
         computedStyle.backgroundColor === "rgba(0, 0, 0, 0)" ||
         computedStyle.backgroundColor === "transparent" ||
@@ -186,46 +184,46 @@ export const ExportDialog = ({
           ? "#ffffff"
           : computedStyle.backgroundColor;
 
-      // 6. 使用 modern-screenshot 生成图片
-      // borderColor 是 React 管理的内联：导出 await 窗口内若画板重渲染，
-      // React 会把主题色写回去（旧「(−2,−2)px 错位」的复发形态），临克隆前再设一次
+      // 按画板真实字符的 unicode-range + 已加载字族筛选内联字体，
+      // 跳过无关远程 @import 与未命中的上千个切片
+      const tFontStart = performance.now();
+      const fontCss = await buildExportFontCss(guide);
+      const tFontEnd = performance.now();
+
+      // 5. 使用 modern-screenshot 构造 SVG，再走 Blob URL + 异步 canvas.toBlob 导出：
+      //  - 绕开 modern-screenshot 默认的 encodeURIComponent(数 MB SVG) 与同步 toDataURL，
+      //    主线程不再被大字体的 URI 编码和 base64 阻塞；
+      //  - width/height 保持 1× 内层盒尺寸，倍率在栅格化时矢量放大，四角圆角与白框严丝合缝。
       guide.style.borderColor = "transparent";
-      const dataUrl = await domToPng(guide, {
-        width: exportWidth,
-        height: exportHeight,
-        // 目标像素宽高由 width/height 决定，内部分辨率交给上面的
-        // transform 缩放（矢量放大，不损失清晰度），不要再叠一层 scale
-        scale: 1,
-        backgroundColor: backgroundColor,
-        // 高质量设置
+      const captureOptions = {
+        width: baseWidth,
+        height: baseHeight,
+        scale: exportScale,
+        backgroundColor: hasBoardRadius ? null : backgroundColor,
         quality: 1.0,
-        // 样式处理
+        font: fontCss ? { cssText: fontCss } : (false as const),
+        features: {
+          fixSvgXmlDecode: false,
+          copyScrollbar: false,
+          restoreScrollPosition: false,
+        },
         style: {
           fontFamily: computedStyle.fontFamily,
-          // 画板边框整个从克隆里去掉：画布按「内容盒」尺寸出（宽 = 画板宽设置、
-          // 高 = 行数×64），去掉边框后内容正好铺满画布，不会有 2px 边带，
-          // 也不会因为保留边框盒把内容整体压低/右移 2px
           borderWidth: "0px",
-          // 子元素保留原始 CSS 像素宽，只有靠 transform 才能铺满目标画布；
-          // origin 必须显式给 top left，否则克隆根使用默认中心点会整体偏移
-          transform: `scale(${scale})`,
-          transformOrigin: "top left",
+          position: "relative",
+          borderRadius: hasBoardRadius ? `${boardRadius}px` : "0px",
+          ...(hasBoardRadius ? { overflow: "hidden" } : {}),
         },
-        // 过滤不需要的元素
         filter: (node: Node) => {
           if (node instanceof Element) {
-            // 空行的「拖拽组件到此行」占位提示（id="empty-<idx>"）：
-            // 新档默认就有一行空行，不排除的话提示文字会烘进导出图
             if (node.id?.startsWith("empty-")) return false;
             const classList = Array.from(node.classList || []);
-            // 选中态高亮（粉色蒙层 + 虚线框）：键盘路径触发导出时可能还挂着
             if (
               classList.includes("guide-item-selected-mask") ||
               classList.includes("guide-item-dashed-frame")
             ) {
               return false;
             }
-            // 过滤掉操作按钮、拖拽相关元素
             return !classList.some(
               cls =>
                 cls.includes("operation-btn") ||
@@ -237,17 +235,72 @@ export const ExportDialog = ({
           }
           return true;
         },
-        // 处理字体加载问题
         timeout: 30000,
+      };
+
+      const tSvgStart = performance.now();
+      let pngBlob: Blob | null = null;
+      try {
+        const svgEl = await domToForeignObjectSvg(guide, {
+          ...captureOptions,
+          scale: 1,
+        });
+        const svgXml = new XMLSerializer().serializeToString(svgEl);
+        const svgBlob = new Blob([svgXml], {
+          type: "image/svg+xml;charset=utf-8",
+        });
+        const svgUrl = URL.createObjectURL(svgBlob);
+        try {
+          const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+            const el = new Image();
+            el.onload = () => resolve(el);
+            el.onerror = err => reject(err);
+            el.src = svgUrl;
+          });
+          const canvas = document.createElement("canvas");
+          canvas.width = exportWidth;
+          canvas.height = exportHeight;
+          const ctx = canvas.getContext("2d");
+          if (!ctx) throw new Error("Canvas 2D context unavailable");
+          if (!hasBoardRadius) {
+            ctx.fillStyle = backgroundColor;
+            ctx.fillRect(0, 0, exportWidth, exportHeight);
+          }
+          ctx.drawImage(img, 0, 0, exportWidth, exportHeight);
+          pngBlob = await new Promise<Blob>((resolve, reject) => {
+            canvas.toBlob(
+              blob => (blob ? resolve(blob) : reject(new Error("toBlob null"))),
+              "image/png",
+              1.0
+            );
+          });
+        } finally {
+          URL.revokeObjectURL(svgUrl);
+        }
+      } catch {
+        // 严格 WebKit 若拒绝 blob SVG 栅格化，退回 modern-screenshot 原生 domToBlob
+        pngBlob = await domToBlob(guide, {
+          ...captureOptions,
+          type: "image/png",
+        });
+      }
+      const tEnd = performance.now();
+      console.debug("[export]", {
+        fontsMs: Math.round(tFontEnd - tFontStart),
+        renderMs: Math.round(tEnd - tSvgStart),
+        totalMs: Math.round(tEnd - t0),
+        fontCssKB: Math.round(fontCss.length / 1024),
       });
 
-      // 7. 创建链接并下载
+      // 6. 创建下载链接（使用 ObjectURL，避免超大 dataURL 字符串拷贝）
+      const downloadUrl = URL.createObjectURL(pngBlob);
       const link = document.createElement("a");
       link.download = exportFileName("exported-image", "png");
-      link.href = dataUrl;
+      link.href = downloadUrl;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
+      window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 5000);
 
       Toast.success({
         content: t("exportDialog.success"),

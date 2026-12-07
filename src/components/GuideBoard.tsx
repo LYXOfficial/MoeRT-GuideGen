@@ -5,7 +5,8 @@ import {
   SortableContext,
   horizontalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { InputNumber, Button, Typography, Switch, Modal } from "@douyinfe/semi-ui";
+import { Button, Typography, Modal, Popover } from "@douyinfe/semi-ui";
+import { IconMinus, IconPlus, IconSetting } from "@douyinfe/semi-icons";
 import React, {
   useState,
   useImperativeHandle,
@@ -18,25 +19,32 @@ import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import DraggableItem from "./DraggableItem";
 import CustomColorPicker from "./CustomColorPicker";
+import {
+  BoardBottomDock,
+  BoardInspectorDrawer,
+  RowStyleEditorContent,
+  DEFAULT_ROW_HEIGHT,
+  MIN_ROW_HEIGHT,
+  MAX_ROW_HEIGHT,
+  MAX_ROW_PADDING_X,
+  MAX_ROW_PADDING_Y,
+  clampNum,
+  type InspectorTab,
+} from "./BoardStylePanel";
+import { useIsCompact } from "../hooks/useMediaQuery";
 import { excludeColorKeysFor } from "../utils/colorKeys";
 import { EditingPropsContext } from "./EditingPropsContext";
 import themes from "./themes/themereg.ts";
-import type { PropForm } from "../interfaces/editor.ts";
+import type { BoardConfig, PropForm, RowStyle } from "../interfaces/editor.ts";
 import type { GuideItem } from "../interfaces/guide";
+import type { ThemeDividerDefaults } from "../interfaces/theme";
 
 // 用于还原状态时的精简条目类型（允许可选 children）
 type SavedItem = Pick<GuideItem, "id" | "type" | "props">;
 
 export interface BoardState {
   rows: Array<Array<GuideItem>>;
-  config: {
-    width: number;
-    showSpecLine: boolean;
-    /** 底板背景色覆盖（用户自选）；null/undefined = 跟随主题默认 */
-    boardBackground?: string;
-    /** 默认前景色覆盖（用户自选）；null/undefined = 跟随主题默认 */
-    boardForeground?: string;
-  };
+  config: BoardConfig;
 }
 
 export interface GuideBoardRef {
@@ -73,11 +81,99 @@ export interface GuideBoardRef {
 }
 
 const DEFAULT_WIDTH = 512;
-export function LineEnd({ currentTheme }: { currentTheme: number }) {
+
+const FALLBACK_DIVIDER_DEFAULTS: ThemeDividerDefaults = {
+  thickness: 1,
+  insetX: 10,
+  gapWithDivider: 4,
+  gapWithoutDivider: 0,
+};
+
+function getThemeDividerDefaults(
+  themeIndex: number
+): Required<ThemeDividerDefaults> {
+  const theme = themes[themeIndex]?.[1];
+  const d = theme?.dividerDefaults;
+  return {
+    thickness: d?.thickness ?? FALLBACK_DIVIDER_DEFAULTS.thickness,
+    insetX: d?.insetX ?? FALLBACK_DIVIDER_DEFAULTS.insetX,
+    gapWithDivider:
+      d?.gapWithDivider ?? FALLBACK_DIVIDER_DEFAULTS.gapWithDivider,
+    gapWithoutDivider:
+      d?.gapWithoutDivider ?? FALLBACK_DIVIDER_DEFAULTS.gapWithoutDivider,
+    color:
+      d?.color ??
+      theme?.colors.colors.border ??
+      theme?.colors.defaultBorder ??
+      "#e5e7eb",
+  };
+}
+
+function sanitizeRowStyle(raw: unknown): RowStyle {
+  if (!raw || typeof raw !== "object") return {};
+  const obj = raw as Record<string, unknown>;
+  const out: RowStyle = {};
+  if (obj.height !== undefined) {
+    const h = clampNum(obj.height, MIN_ROW_HEIGHT, MAX_ROW_HEIGHT, DEFAULT_ROW_HEIGHT);
+    if (h !== DEFAULT_ROW_HEIGHT) out.height = h;
+  }
+  if (obj.paddingX !== undefined) {
+    const px = clampNum(obj.paddingX, 0, MAX_ROW_PADDING_X, 0);
+    if (px !== 0) out.paddingX = px;
+  }
+  if (obj.paddingY !== undefined) {
+    const py = clampNum(obj.paddingY, 0, MAX_ROW_PADDING_Y, 0);
+    if (py !== 0) out.paddingY = py;
+  }
+  return out;
+}
+
+function alignRowStyles(styles: RowStyle[] | undefined, rowCount: number): RowStyle[] {
+  return Array.from({ length: rowCount }, (_, i) => sanitizeRowStyle(styles?.[i]));
+}
+
+function alignRowDividers(
+  dividers: boolean[] | undefined,
+  rowCount: number,
+  fallback: boolean
+): boolean[] {
+  const gapCount = Math.max(0, rowCount - 1);
+  return Array.from({ length: gapCount }, (_, i) =>
+    typeof dividers?.[i] === "boolean" ? dividers[i] : fallback
+  );
+}
+
+export function LineEnd({
+  currentTheme,
+  thickness,
+  insetX,
+  gap,
+  color,
+}: {
+  currentTheme: number;
+  thickness?: number;
+  insetX?: number;
+  gap?: number;
+  color?: string;
+}) {
+  const defaults = getThemeDividerDefaults(currentTheme);
+  const h = thickness ?? defaults.thickness;
+  const side = insetX ?? defaults.insetX;
+  const totalGap = gap ?? defaults.gapWithDivider;
+  const halfGap = totalGap / 2;
+  const bg = color ?? defaults.color;
   return (
     <span
-      className="w-[calc(100%_-_20px)] mt-0.5 mb-0.5 ml-2.5 mr-2.5 box-border h-px"
-      style={{ backgroundColor: themes[currentTheme][1].colors.colors.border }}
+      className="box-border block shrink-0"
+      style={{
+        width: side > 0 ? `calc(100% - ${side * 2}px)` : "100%",
+        marginLeft: side > 0 ? side : 0,
+        marginRight: side > 0 ? side : 0,
+        marginTop: halfGap,
+        marginBottom: halfGap,
+        height: h,
+        backgroundColor: bg,
+      }}
     />
   );
 }
@@ -134,6 +230,8 @@ interface GuideBoardProps {
   boardBackground?: string | null;
   /** 默认前景色覆盖（同上） */
   boardForeground?: string | null;
+  /** 编辑区视口容器：用于把底部快捷条与右侧检查器按 1:1 屏幕像素挂出缩放层 */
+  overlayContainerRef?: React.RefObject<HTMLDivElement | null>;
 }
 
 // 单个上板组件的渲染内容：memo 包住，props 全是 zoom 无关的稳定量。
@@ -176,15 +274,41 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
       onConfigChange,
       boardBackground,
       boardForeground,
+      overlayContainerRef,
     },
     ref
   ) => {
     const { t } = useTranslation();
+    const isCompact = useIsCompact();
+    const [overlayHost, setOverlayHost] = useState<HTMLElement | null>(null);
+    useEffect(() => {
+      setOverlayHost(overlayContainerRef?.current ?? null);
+    }, [overlayContainerRef]);
     // 动态行数组，每行是 DraggableItem[]
     const [rows, setRows] = useState<GuideItem[][]>([[]]);
     const [boardWidth, setBoardWidth] = useState(DEFAULT_WIDTH);
     // 行间分隔线默认关闭（用户 2026-11-12 要求），开关状态本身仍会存进存档
     const [showDividers, setShowDividers] = useState(false);
+    // 每行独立样式（高度 / 上下左右内边距），与 rows 一一对应
+    const [rowStyles, setRowStyles] = useState<RowStyle[]>([{}]);
+    // 每对相邻行之间是否显示分隔线（长度 = max(0, rows.length - 1)）
+    const [rowDividers, setRowDividers] = useState<boolean[]>([]);
+    // 以下 5 项为 undefined 时跟随当前主题的 dividerDefaults
+    const [rowGapWithDivider, setRowGapWithDivider] = useState<number | undefined>(undefined);
+    const [rowGapWithoutDivider, setRowGapWithoutDivider] = useState<number | undefined>(undefined);
+    const [dividerThickness, setDividerThickness] = useState<number | undefined>(undefined);
+    const [dividerInsetX, setDividerInsetX] = useState<number | undefined>(undefined);
+    const [dividerColor, setDividerColor] = useState<string | undefined>(undefined);
+    // 全牌圆角与自定义边框（0 = 关闭）
+    const [boardRadius, setBoardRadius] = useState(0);
+    const [boardBorderWidth, setBoardBorderWidth] = useState(0);
+    const [boardBorderColor, setBoardBorderColor] = useState<string | undefined>(undefined);
+    // 右侧「牌面设置」悬浮检查器状态（纯 UI 状态，不入存档）
+    const [stylePanelOpen, setStylePanelOpen] = useState(false);
+    const [inspectorTab, setInspectorTab] = useState<InspectorTab>("appearance");
+    // 悬浮高亮反馈：从「行布局」或画板接缝处 hover 时点亮对应行 / 接缝预览线
+    const [hoveredRowIdx, setHoveredRowIdx] = useState<number | null>(null);
+    const [hoveredGapIdx, setHoveredGapIdx] = useState<number | null>(null);
     const [isRestoring, setIsRestoring] = useState(false);
     const [editingItem, setEditingItem] = useState<{
       item: GuideItem;
@@ -350,6 +474,16 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
       rows,
       boardWidth,
       showDividers,
+      rowStyles,
+      rowDividers,
+      rowGapWithDivider,
+      rowGapWithoutDivider,
+      dividerThickness,
+      dividerInsetX,
+      dividerColor,
+      boardRadius,
+      boardBorderWidth,
+      boardBorderColor,
       boardBackground,
       boardForeground,
       onConfigChange,
@@ -489,8 +623,9 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
       itemType?: string
     ) => {
       // 重庆(0)/北京新(3)/东京(5)：落板固化板色；
-      // **上海(6) / 广州(7) 是 transparent 体系**（同成都/香港/北京旧）：落板一律 transparent，
+      // **上海(6) / 广州(7) / 中国铁路(10) 是 transparent 体系**（同成都/香港/北京旧）：落板一律 transparent，
       // 不许把板色写进组件（用户 2026-11-04 拍板：广州先改，上海跟着同档）。
+      // ⚠️ 别把 10 加进 followsBoardColor。
       // 透明常量取当前主题 colors.ts（各主题定义一致），别写字面量
       const transparent = themes[currentTheme][1].colors.colors.transparent;
       const gapLike = isGapLike(itemType);
@@ -526,16 +661,55 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
       () => ({
         clearBoard: () => {
           setRows([[]]);
+          setRowStyles([{}]);
+          setRowDividers([]);
+          setRowGapWithDivider(undefined);
+          setRowGapWithoutDivider(undefined);
+          setDividerThickness(undefined);
+          setDividerInsetX(undefined);
+          setDividerColor(undefined);
+          setBoardRadius(0);
+          setBoardBorderWidth(0);
+          setBoardBorderColor(undefined);
         },
-        getState: () => ({
-          rows: rows,
-          config: {
-            width: boardWidth,
-            showSpecLine: showDividers,
-            boardBackground: boardBackground ?? undefined,
-            boardForeground: boardForeground ?? undefined,
-          },
-        }),
+        getState: () => {
+          const alignedStyles = alignRowStyles(rowStyles, rows.length);
+          const hasCustomRowStyles = alignedStyles.some(
+            s =>
+              s.height !== undefined ||
+              s.paddingX !== undefined ||
+              s.paddingY !== undefined
+          );
+          const alignedDividers = alignRowDividers(
+            rowDividers,
+            rows.length,
+            showDividers
+          );
+          const hasCustomDividers =
+            alignedDividers.length > 0 &&
+            alignedDividers.some(d => d !== showDividers);
+          return {
+            rows: rows,
+            config: {
+              width: boardWidth,
+              showSpecLine: showDividers,
+              boardBackground: boardBackground ?? undefined,
+              boardForeground: boardForeground ?? undefined,
+              ...(hasCustomRowStyles ? { rowStyles: alignedStyles } : {}),
+              ...(hasCustomDividers ? { rowDividers: alignedDividers } : {}),
+              ...(rowGapWithDivider !== undefined ? { rowGapWithDivider } : {}),
+              ...(rowGapWithoutDivider !== undefined
+                ? { rowGapWithoutDivider }
+                : {}),
+              ...(dividerThickness !== undefined ? { dividerThickness } : {}),
+              ...(dividerInsetX !== undefined ? { dividerInsetX } : {}),
+              ...(dividerColor ? { dividerColor } : {}),
+              ...(boardRadius > 0 ? { boardRadius } : {}),
+              ...(boardBorderWidth > 0 ? { boardBorderWidth } : {}),
+              ...(boardBorderColor ? { boardBorderColor } : {}),
+            },
+          };
+        },
         restoreState: state => {
           
           // 设置恢复状态标志，暂停配置变化通知
@@ -599,7 +773,60 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
           const restoredWidth = Number(state.config.width);
           setBoardWidth(Number.isFinite(restoredWidth) && restoredWidth > 0 ? restoredWidth : DEFAULT_WIDTH);
           // 缺字段的旧存档按新默认（关）处理；明确存过 true 的仍沿用
-          setShowDividers(state.config.showSpecLine === true);
+          const restoredShowDividers = state.config.showSpecLine === true;
+          setShowDividers(restoredShowDividers);
+          setRowStyles(
+            alignRowStyles(state.config.rowStyles, restoredRows.length)
+          );
+          setRowDividers(
+            alignRowDividers(
+              state.config.rowDividers,
+              restoredRows.length,
+              restoredShowDividers
+            )
+          );
+          setRowGapWithDivider(
+            state.config.rowGapWithDivider !== undefined
+              ? clampNum(state.config.rowGapWithDivider, 0, 48, 0)
+              : undefined
+          );
+          setRowGapWithoutDivider(
+            state.config.rowGapWithoutDivider !== undefined
+              ? clampNum(state.config.rowGapWithoutDivider, 0, 48, 0)
+              : undefined
+          );
+          setDividerThickness(
+            state.config.dividerThickness !== undefined
+              ? clampNum(state.config.dividerThickness, 0.5, 16, 1)
+              : undefined
+          );
+          setDividerInsetX(
+            state.config.dividerInsetX !== undefined
+              ? clampNum(state.config.dividerInsetX, 0, 128, 0)
+              : undefined
+          );
+          setDividerColor(
+            typeof state.config.dividerColor === "string" &&
+              state.config.dividerColor
+              ? state.config.dividerColor
+              : undefined
+          );
+          setBoardRadius(
+            state.config.boardRadius !== undefined
+              ? clampNum(state.config.boardRadius, 0, 64, 0)
+              : 0
+          );
+          setBoardBorderWidth(
+            state.config.boardBorderWidth !== undefined
+              ? clampNum(state.config.boardBorderWidth, 0, 24, 0)
+              : 0
+          );
+          setBoardBorderColor(
+            typeof state.config.boardBorderColor === "string" &&
+              state.config.boardBorderColor
+              ? state.config.boardBorderColor
+              : undefined
+          );
           // 底板背景色/默认前景色覆盖：状态提升在 Editor（applySaveData /
           // applyHistorySnapshot 会 set），这里不再持有内部副本
 
@@ -986,11 +1213,56 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
         rows,
         boardWidth,
         showDividers,
+        rowStyles,
+        rowDividers,
+        rowGapWithDivider,
+        rowGapWithoutDivider,
+        dividerThickness,
+        dividerInsetX,
+        dividerColor,
+        boardRadius,
+        boardBorderWidth,
+        boardBorderColor,
         boardBackground,
         boardForeground,
         currentTheme,
       ]
     );
+
+    // 更新单行样式（高度 / 内边距）
+    const updateRowStyle = (idx: number, patch: Partial<RowStyle>) => {
+      setRowStyles(prev => {
+        const next = alignRowStyles(prev, rows.length);
+        next[idx] = sanitizeRowStyle({ ...next[idx], ...patch });
+        return next;
+      });
+    };
+
+    // 把某行的高度/内边距一键同步到所有行
+    const applyRowStyleToAll = (style: RowStyle) => {
+      const clean = sanitizeRowStyle(style);
+      setRowStyles(Array.from({ length: rows.length }, () => ({ ...clean })));
+      if (onConfigChange && !isRestoring) onConfigChange(true);
+    };
+
+    // 全部行样式恢复默认
+    const resetAllRowStyles = () => {
+      setRowStyles(Array.from({ length: rows.length }, () => ({})));
+      if (onConfigChange && !isRestoring) onConfigChange(true);
+    };
+
+    // 切换某一行与下一行之间的独立分隔线
+    const toggleGapDivider = (gapIdx: number) => {
+      const aligned = alignRowDividers(rowDividers, rows.length, showDividers);
+      if (gapIdx < 0 || gapIdx >= aligned.length) return;
+      aligned[gapIdx] = !aligned[gapIdx];
+      setRowDividers(aligned);
+      // 同步主开关：只要还有任意一条分隔线开着，主开关保持开启（全部关掉时主开关归关）
+      setShowDividers(aligned.some(Boolean));
+      if (onConfigChange && !isRestoring) {
+        onConfigChange(true);
+      }
+    };
 
     // 添加一行
     const handleAddRow = (idx: number) => {
@@ -998,6 +1270,17 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
         const newRows = [...prev];
         newRows.splice(idx + 1, 0, []);
         return newRows;
+      });
+      setRowStyles(prev => {
+        const next = alignRowStyles(prev, rows.length);
+        next.splice(idx + 1, 0, {});
+        return next;
+      });
+      setRowDividers(prev => {
+        const next = alignRowDividers(prev, rows.length, showDividers);
+        // 新插入行与上方行之间默认沿用全局开关状态
+        next.splice(idx, 0, showDividers);
+        return next;
       });
       // 触发配置变化通知（包含撤销历史保存）
       if (onConfigChange && !isRestoring) {
@@ -1012,6 +1295,17 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
         setRows(prev =>
           prev.length > 1 ? prev.filter((_, i) => i !== idx) : prev
         );
+        setRowStyles(prev => {
+          const next = alignRowStyles(prev, rows.length);
+          return next.length > 1 ? next.filter((_, i) => i !== idx) : next;
+        });
+        setRowDividers(prev => {
+          const next = alignRowDividers(prev, rows.length, showDividers);
+          if (next.length === 0) return next;
+          // 删首行时去掉首条行间缝，删其余行时去掉它上方那条缝
+          const removeGapIdx = idx === 0 ? 0 : idx - 1;
+          return next.filter((_, i) => i !== removeGapIdx);
+        });
         // 触发配置变化通知（包含撤销历史保存）
         if (onConfigChange && !isRestoring) {
           // 添加/删除行操作立即保存状态
@@ -1148,6 +1442,10 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
       setRowDrop({ index: to, offset: floatingTop - newTop });
       setRowDropSettling(false);
       setRows(prev => (to < prev.length ? arrayMove(prev, from, to) : prev));
+      setRowStyles(prev => {
+        const aligned = alignRowStyles(prev, rows.length);
+        return to < aligned.length ? arrayMove(aligned, from, to) : aligned;
+      });
       // 只有真的换了序才落盘 + 记一次撤销（拖动中间态不进历史）
       if (onConfigChange && !isRestoring) onConfigChange(true);
     };
@@ -1166,11 +1464,46 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
       };
     }, [rowDrop]);
 
+    const themeDivDefaults = getThemeDividerDefaults(currentTheme);
+    const effectiveGapWithDivider =
+      rowGapWithDivider ?? themeDivDefaults.gapWithDivider;
+    const effectiveGapWithoutDivider =
+      rowGapWithoutDivider ?? themeDivDefaults.gapWithoutDivider;
+    const effectiveDividerThickness =
+      dividerThickness ?? themeDivDefaults.thickness;
+    const effectiveDividerInsetX = dividerInsetX ?? themeDivDefaults.insetX;
+    const effectiveDividerColor = dividerColor ?? themeDivDefaults.color;
+    const effectiveBoardBorderColor =
+      boardBorderColor ?? themes[currentTheme][1].colors.defaultBorder;
+    const innerBoardRadius = Math.max(0, boardRadius - boardBorderWidth);
+    const hasBoardStyleOverrides =
+      rowGapWithDivider !== undefined ||
+      rowGapWithoutDivider !== undefined ||
+      dividerThickness !== undefined ||
+      dividerInsetX !== undefined ||
+      dividerColor !== undefined ||
+      boardRadius > 0 ||
+      boardBorderWidth > 0 ||
+      boardBorderColor !== undefined;
+
+    const resetBoardStyles = () => {
+      setRowGapWithDivider(undefined);
+      setRowGapWithoutDivider(undefined);
+      setDividerThickness(undefined);
+      setDividerInsetX(undefined);
+      setDividerColor(undefined);
+      setBoardRadius(0);
+      setBoardBorderWidth(0);
+      setBoardBorderColor(undefined);
+      if (onConfigChange && !isRestoring) onConfigChange(true);
+    };
+
     return (
       <div className="flex flex-col items-center">
         {/* GuideBoard 区域 */}
         <div
           className="border-2 border-solid flex flex-col guide-board select-none"
+          data-board-radius={boardRadius > 0 ? boardRadius : undefined}
           // 以前这里还有 pl-px pr-px：那 1px 内边距会在左右各露出一条底板背景色，
           // 组件自己设了别的背景色时特别明显（用户反馈「左右各有一条很小的缝」）。
           // 行内的接缝靠组件自身 -1px 负边距压住，画板不需要再留这 1px。
@@ -1190,13 +1523,44 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
               boardForeground ??
               themes[currentTheme][1].colors.defaultForeground,
             fontFamily: themes[currentTheme][1].fontFamily,
+            // 外层有 2px 编辑辅助边框，圆角补 +2 才能让内层 padding-box 圆角恰好等于 boardRadius，
+            // 与 data-board-real-border 严丝合缝不漏底色角
+            borderRadius: boardRadius > 0 ? boardRadius + 2 : undefined,
+            // 自定义牌面边框占内留白，由下方 data-board-real-border 覆盖层绘制，
+            // 既不侵占行内容，也不会在导出去掉 2px 编辑辅助线时一并丢失
+            padding: boardBorderWidth > 0 ? boardBorderWidth : undefined,
             transition: "width 0.2s cubic-bezier(0.4,0,0.2,1)",
             // 行把手 / 行的动画都相对画板定位（padding box）
             position: "relative",
           }}
         >
+          {/* 全牌自定义边框（导出保留，与外层 2px 编辑辅助线完全独立） */}
+          {boardBorderWidth > 0 && (
+            <div
+              data-board-real-border="true"
+              style={{
+                position: "absolute",
+                inset: 0,
+                border: `${boardBorderWidth}px solid ${effectiveBoardBorderColor}`,
+                borderRadius: boardRadius > 0 ? boardRadius : undefined,
+                pointerEvents: "none",
+                zIndex: 35,
+                boxSizing: "border-box",
+              }}
+            />
+          )}
           {rows.map((row, idx) => {
             const isDraggingRow = rowDrag?.from === idx;
+            const rs = rowStyles[idx] ?? {};
+            const rowHeight = rs.height ?? DEFAULT_ROW_HEIGHT;
+            const padX = rs.paddingX ?? 0;
+            const padY = rs.paddingY ?? 0;
+            const rowScale = rowHeight / DEFAULT_ROW_HEIGHT;
+            const hasRowCustomStyle =
+              rowHeight !== DEFAULT_ROW_HEIGHT || padX !== 0 || padY !== 0;
+            const isFirstRow = idx === 0;
+            const isLastRow = idx === rows.length - 1;
+            const hasGapDivider = !isLastRow && (rowDividers[idx] ?? showDividers);
             // 让位：被拖行要落到的位置之外，夹在中间的行整体挪一格
             const shift = (() => {
               if (!rowDrag || isDraggingRow) return 0;
@@ -1253,7 +1617,7 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
                         : undefined,
                   }}
                 >
-                  <div className="flex items-center">
+                  <div className="flex items-center relative">
                     {rows.length > 1 && (
                       // 行把手：挂在画板左侧（absolute，不占行内布局，不会挪动组件）。
                       // guide-item-hint 会被导出流程过滤掉，不会烘进导出图。
@@ -1273,6 +1637,8 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
                         style={{
                           cursor: rowDrag ? "grabbing" : "grab",
                           opacity: rowDrag?.from === idx ? 1 : undefined,
+                          height: Math.min(40, Math.max(20, rowHeight - 8)),
+                          marginRight: 6 + boardBorderWidth,
                         }}
                       >
                         <svg
@@ -1291,169 +1657,355 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
                         </svg>
                       </button>
                     )}
-                    <div className="w-full overflow-hidden">
-                      <SortableContext
-                        id={`row${idx + 1}`}
-                        items={row.map(i => i.id)}
-                        strategy={horizontalListSortingStrategy}
-                      >
-                        <GuideBoard id={`row${idx + 1}`}>
-                          {row.length > 0 ? (
-                            row.map((item, itemIndex) => (
-                              <DraggableItem
-                                key={item.id}
-                                id={item.id}
-                                zoom={zoom}
-                                // 行首/行尾取消那侧的 -1px 负边距：
-                                // 否则它会被行容器的 overflow:hidden 裁掉 1px，
-                                // 组件背景与底板不同色时就会在边上露出底板色
-                                flushLeft={itemIndex === 0}
-                                flushRight={itemIndex === row.length - 1}
-                                selected={editingItem?.item.id === item.id}
-                                data={{
-                                  type: "guide-item",
-                                  rowId: `row${idx + 1}`,
-                                  // 供 DragOverlay 渲染拖拽副本（不能叫 item，
-                                  // 那是「从组件列表拖入」的标记字段）
-                                  boardItem: item,
-                                }}
-                                onClick={e => {
-                                  const rect = (
-                                    e.currentTarget as HTMLElement
-                                  ).getBoundingClientRect();
-                                  setEditingItem({
-                                    item,
-                                    position: {
-                                      x: rect.right,
-                                      y: rect.top,
-                                    },
-                                    anchor: {
-                                      left: rect.left,
-                                      right: rect.right,
-                                      top: rect.top,
-                                      bottom: rect.bottom,
-                                    },
-                                  });
-                                }}
-                              >
-                                {/* 主题内容 memo 化：zoom 只影响外层 DraggableItem，
-                                    这里 props 不变就不重建（见 BoardItemContent） */}
-                                <BoardItemContent
-                                  item={item}
-                                  selectedId={editingItem?.item.id}
-                                />
-                              </DraggableItem>
-                            ))
-                          ) : (
-                            // 虚拟占位项
-                            <div
-                              key={`empty-${idx}`}
-                              id={`empty-${idx}`}
-                              style={{
-                                flex: 1,
-                                minHeight: 40,
-                                opacity: 0.6,
-                                color:
-                                  boardForeground ??
-                                  themes[currentTheme][1].colors
-                                    .defaultForeground,
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                                pointerEvents: "none", // 不影响拖拽
-                              }}
-                            >
-                              {t("board.emptyRowHint")}
-                            </div>
-                          )}
-                        </GuideBoard>
-                      </SortableContext>
-                    </div>
                     <div
+                      className="w-full overflow-hidden box-border"
                       style={{
-                        display: "flex",
-                        flexDirection: "column",
-                        gap: 4,
-                        marginLeft: 8,
-                        marginRight: -48,
+                        padding:
+                          padX > 0 || padY > 0
+                            ? `${padY}px ${padX}px`
+                            : undefined,
+                        borderTopLeftRadius:
+                          isFirstRow && innerBoardRadius > 0
+                            ? innerBoardRadius
+                            : undefined,
+                        borderTopRightRadius:
+                          isFirstRow && innerBoardRadius > 0
+                            ? innerBoardRadius
+                            : undefined,
+                        borderBottomLeftRadius:
+                          isLastRow && innerBoardRadius > 0
+                            ? innerBoardRadius
+                            : undefined,
+                        borderBottomRightRadius:
+                          isLastRow && innerBoardRadius > 0
+                            ? innerBoardRadius
+                            : undefined,
                       }}
                     >
+                      <div
+                        style={{
+                          width: "100%",
+                          height: rowHeight,
+                          overflow: "hidden",
+                          position: "relative",
+                        }}
+                      >
+                        <div
+                          style={
+                            rowScale === 1
+                              ? { width: "100%", height: DEFAULT_ROW_HEIGHT }
+                              : {
+                                  width: `${100 / rowScale}%`,
+                                  height: DEFAULT_ROW_HEIGHT,
+                                  transform: `scale(${rowScale})`,
+                                  transformOrigin: "top left",
+                                }
+                          }
+                        >
+                          <SortableContext
+                            id={`row${idx + 1}`}
+                            items={row.map(i => i.id)}
+                            strategy={horizontalListSortingStrategy}
+                          >
+                            <GuideBoard id={`row${idx + 1}`}>
+                              {row.length > 0 ? (
+                                row.map((item, itemIndex) => (
+                                  <DraggableItem
+                                    key={item.id}
+                                    id={item.id}
+                                    zoom={zoom * rowScale}
+                                    // 行首/行尾取消那侧的 -1px 负边距：
+                                    // 否则它会被行容器的 overflow:hidden 裁掉 1px，
+                                    // 组件背景与底板不同色时就会在边上露出底板色
+                                    flushLeft={itemIndex === 0}
+                                    flushRight={itemIndex === row.length - 1}
+                                    selected={editingItem?.item.id === item.id}
+                                    data={{
+                                      type: "guide-item",
+                                      rowId: `row${idx + 1}`,
+                                      // 供 DragOverlay 渲染拖拽副本（不能叫 item，
+                                      // 那是「从组件列表拖入」的标记字段）
+                                      boardItem: item,
+                                    }}
+                                    onClick={e => {
+                                      const rect = (
+                                        e.currentTarget as HTMLElement
+                                      ).getBoundingClientRect();
+                                      setEditingItem({
+                                        item,
+                                        position: {
+                                          x: rect.right,
+                                          y: rect.top,
+                                        },
+                                        anchor: {
+                                          left: rect.left,
+                                          right: rect.right,
+                                          top: rect.top,
+                                          bottom: rect.bottom,
+                                        },
+                                      });
+                                    }}
+                                  >
+                                    {/* 主题内容 memo 化：zoom 只影响外层 DraggableItem，
+                                        这里 props 不变就不重建（见 BoardItemContent） */}
+                                    <BoardItemContent
+                                      item={item}
+                                      selectedId={editingItem?.item.id}
+                                    />
+                                  </DraggableItem>
+                                ))
+                              ) : (
+                                // 虚拟占位项
+                                <div
+                                  key={`empty-${idx}`}
+                                  id={`empty-${idx}`}
+                                  style={{
+                                    flex: 1,
+                                    minHeight: 40,
+                                    opacity: 0.6,
+                                    color:
+                                      boardForeground ??
+                                      themes[currentTheme][1].colors
+                                        .defaultForeground,
+                                    display: "flex",
+                                    alignItems: "center",
+                                    justifyContent: "center",
+                                    pointerEvents: "none", // 不影响拖拽
+                                  }}
+                                >
+                                  {t("board.emptyRowHint")}
+                                </div>
+                              )}
+                            </GuideBoard>
+                          </SortableContext>
+                        </div>
+                      </div>
+                    </div>
+                    {/* 从「行布局」列表悬浮某行时的定位高亮（导出自动过滤） */}
+                    {hoveredRowIdx === idx && (
+                      <div
+                        className="guide-item-hint"
+                        style={{
+                          position: "absolute",
+                          inset: 0,
+                          border: "2px solid rgba(59, 130, 246, 0.78)",
+                          backgroundColor: "rgba(59, 130, 246, 0.08)",
+                          pointerEvents: "none",
+                          zIndex: 32,
+                        }}
+                      />
+                    )}
+                    {/* 行右侧操作区（Semi 原生小按钮组，绝对定位在画板外侧，导出自动过滤） */}
+                    <div
+                      className="operation-btn guide-item-hint row-action-pill font-sans"
+                      style={{
+                        position: "absolute",
+                        left: "100%",
+                        top: "50%",
+                        transform: "translateY(-50%)",
+                        marginLeft: 8 + boardBorderWidth,
+                        zIndex: 24,
+                      }}
+                    >
+                      <Popover
+                        trigger="click"
+                        position="right"
+                        showArrow
+                        content={
+                          <RowStyleEditorContent
+                            compact
+                            rowIndex={idx}
+                            rowCount={rows.length}
+                            rowHeight={rowHeight}
+                            padX={padX}
+                            padY={padY}
+                            onChange={patch => updateRowStyle(idx, patch)}
+                            onApplyToAll={() =>
+                              applyRowStyleToAll({
+                                height: rowHeight,
+                                paddingX: padX,
+                                paddingY: padY,
+                              })
+                            }
+                          />
+                        }
+                      >
+                        <Button
+                          size="small"
+                          type={hasRowCustomStyle ? "primary" : "tertiary"}
+                          theme={hasRowCustomStyle ? "light" : "borderless"}
+                          icon={<IconSetting size="small" />}
+                          className="operation-btn font-sans"
+                          title={t("board.rowSettings.rowTitle", {
+                            index: idx + 1,
+                          })}
+                          aria-label={t("board.rowSettings.rowTitle", {
+                            index: idx + 1,
+                          })}
+                        >
+                          {hasRowCustomStyle ? `${rowHeight}` : null}
+                        </Button>
+                      </Popover>
+                      <Button
+                        size="small"
+                        type="tertiary"
+                        theme="borderless"
+                        icon={<IconPlus size="small" />}
+                        className="operation-btn"
+                        title={t("board.addRowBelow")}
+                        aria-label={t("board.addRowBelow")}
+                        onClick={() => handleAddRow(idx)}
+                      />
                       {/* 只要不是只剩一行，每行（含第一行）都能删 */}
                       {rows.length > 1 && (
                         <Button
-                          type="danger"
                           size="small"
-                          onClick={() => handleRemoveRow(idx)}
+                          type="danger"
+                          theme="borderless"
+                          icon={<IconMinus size="small" />}
                           className="operation-btn"
-                        >
-                          -
-                        </Button>
+                          title={t("board.removeRow.title")}
+                          aria-label={t("board.removeRow.title")}
+                          onClick={() => handleRemoveRow(idx)}
+                        />
                       )}
-                      <Button
-                        type="primary"
-                        size="small"
-                        onClick={() => handleAddRow(idx)}
-                        className="operation-btn"
-                      >
-                        +
-                      </Button>
                     </div>
                   </div>
-                  {showDividers && idx < rows.length - 1 && (
-                    <LineEnd currentTheme={currentTheme} />
+                  {/* 行间分隔线 / 无分隔线行距 + 单行间分隔线快捷标签 */}
+                  {!isLastRow && (
+                    <div style={{ position: "relative", width: "100%" }}>
+                      {hasGapDivider ? (
+                        <LineEnd
+                          currentTheme={currentTheme}
+                          thickness={effectiveDividerThickness}
+                          insetX={effectiveDividerInsetX}
+                          gap={effectiveGapWithDivider}
+                          color={effectiveDividerColor}
+                        />
+                      ) : effectiveGapWithoutDivider > 0 ? (
+                        <span
+                          className="block w-full shrink-0"
+                          style={{ height: effectiveGapWithoutDivider }}
+                        />
+                      ) : null}
+                      {/* 悬浮该接缝开关（或在右侧「行布局」悬浮该缝）时展示整行预览参考线 */}
+                      {hoveredGapIdx === idx && (
+                        <span
+                          className="guide-item-hint"
+                          style={{
+                            position: "absolute",
+                            left: effectiveDividerInsetX,
+                            right: effectiveDividerInsetX,
+                            top: "50%",
+                            transform: "translateY(-50%)",
+                            height: 0,
+                            borderTop: hasGapDivider
+                              ? "2px solid rgba(59, 130, 246, 0.9)"
+                              : "2px dashed rgba(59, 130, 246, 0.85)",
+                            pointerEvents: "none",
+                            zIndex: 33,
+                          }}
+                        />
+                      )}
+                      <button
+                        type="button"
+                        className="operation-btn guide-item-hint row-seam-toggle font-sans"
+                        data-active={hasGapDivider ? "true" : "false"}
+                        title={t("board.toggleRowDivider")}
+                        aria-label={t("board.toggleRowDivider")}
+                        onClick={() => toggleGapDivider(idx)}
+                        onMouseEnter={() => setHoveredGapIdx(idx)}
+                        onMouseLeave={() =>
+                          setHoveredGapIdx(prev => (prev === idx ? null : prev))
+                        }
+                        style={{
+                          position: "absolute",
+                          left: "100%",
+                          top: "50%",
+                          transform: "translateY(-50%)",
+                          marginLeft: 8 + boardBorderWidth,
+                        }}
+                      >
+                        <span className="row-seam-toggle-line" />
+                        <span>{t("board.dividerChip")}</span>
+                      </button>
+                    </div>
                   )}
                 </div>
               </React.Fragment>
             );
           })}
         </div>
-        {/* 主题选择器和宽度调节器，居中显示 */}
-        <div
-          style={{
-            width: boardWidth,
-            margin: "24px auto 0",
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-            gap: 24,
-            flexWrap: "wrap",
-          }}
-        >
-          <div className="flex items-center gap-2">
-            <Typography.Text className="font-sans">
-              {t("board.width")}
-            </Typography.Text>
-            <InputNumber
-              min={256}
-              max={1920}
-              step={32}
-              className="font-sans"
-              value={boardWidth}
-              onChange={val => {
-                let num = Number(val);
-                if (Number.isNaN(num)) num = 256;
-                if (num < 256) num = 256;
-                if (num > 1920) num = 1920;
-                setBoardWidth(num);
-              }}
-              style={{ width: 120 }}
-              suffix="px"
-              size="large"
-            />
-          </div>
-          <div className="flex items-center gap-2">
-            <Typography.Text className="font-sans">
-              {t("board.showDividers")}
-            </Typography.Text>
-            <Switch
-              disabled={rows.length === 1}
-              checked={showDividers}
-              onChange={val => {
-                setShowDividers(val);
-              }}
-            />
-          </div>
-        </div>
+        {/* 底部悬浮快捷条 & 右侧「牌面与行设置」检查器：挂载到画布视口容器，恒定 1:1 像素不随缩放变形 */}
+        {overlayHost &&
+          createPortal(
+            <>
+              <BoardBottomDock
+                boardWidth={boardWidth}
+                onBoardWidthChange={setBoardWidth}
+                inspectorOpen={stylePanelOpen}
+                onToggleInspector={() => setStylePanelOpen(v => !v)}
+                hasCustomStyles={
+                  hasBoardStyleOverrides ||
+                  rowStyles.some(
+                    s =>
+                      (s?.height !== undefined &&
+                        s.height !== DEFAULT_ROW_HEIGHT) ||
+                      (s?.paddingX ?? 0) > 0 ||
+                      (s?.paddingY ?? 0) > 0
+                  )
+                }
+              />
+              <BoardInspectorDrawer
+                open={stylePanelOpen}
+                activeTab={inspectorTab}
+                onTabChange={setInspectorTab}
+                onClose={() => {
+                  setStylePanelOpen(false);
+                  setHoveredRowIdx(null);
+                  setHoveredGapIdx(null);
+                }}
+                currentTheme={currentTheme}
+                isCompact={isCompact}
+                boardBackground={boardBackground}
+                boardForeground={boardForeground}
+                rowCount={rows.length}
+                rowStyles={rowStyles}
+                rowDividers={rowDividers}
+                showDividers={showDividers}
+                onUpdateRowStyle={updateRowStyle}
+                onApplyRowStyleToAll={applyRowStyleToAll}
+                onResetAllRowStyles={resetAllRowStyles}
+                onToggleGapDivider={toggleGapDivider}
+                onAddRow={handleAddRow}
+                onRemoveRow={handleRemoveRow}
+                onHoverRow={setHoveredRowIdx}
+                onHoverGap={setHoveredGapIdx}
+                themeDefaults={themeDivDefaults}
+                effectiveGapWithDivider={effectiveGapWithDivider}
+                effectiveGapWithoutDivider={effectiveGapWithoutDivider}
+                effectiveDividerThickness={effectiveDividerThickness}
+                effectiveDividerInsetX={effectiveDividerInsetX}
+                effectiveDividerColor={effectiveDividerColor}
+                dividerColor={dividerColor}
+                boardRadius={boardRadius}
+                boardBorderWidth={boardBorderWidth}
+                boardBorderColor={boardBorderColor}
+                effectiveBoardBorderColor={effectiveBoardBorderColor}
+                hasBoardStyleOverrides={hasBoardStyleOverrides}
+                onChangeGapWithDivider={setRowGapWithDivider}
+                onChangeGapWithoutDivider={setRowGapWithoutDivider}
+                onChangeDividerThickness={setDividerThickness}
+                onChangeDividerInsetX={setDividerInsetX}
+                onChangeDividerColor={setDividerColor}
+                onChangeBoardRadius={setBoardRadius}
+                onChangeBoardBorderWidth={setBoardBorderWidth}
+                onChangeBoardBorderColor={setBoardBorderColor}
+                onResetBoardStyles={resetBoardStyles}
+              />
+            </>,
+            overlayHost
+          )}
         {/* 编辑悬浮框 */}
         {editingItem &&
           createPortal(
@@ -1547,13 +2099,17 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
                               }
                             : {}),
                           onChange: (value: any) => {
+                            const patch =
+                              form.batch && value && typeof value === "object"
+                                ? (value as Record<string, any>)
+                                : { [form.key]: value };
                             setEditingItem({
                               ...editingItem,
                               item: {
                                 ...editingItem.item,
                                 props: {
                                   ...editingItem.item.props,
-                                  [form.key]: value,
+                                  ...patch,
                                 },
                               },
                             });
@@ -1566,7 +2122,7 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
                                     ...it,
                                     props: {
                                       ...it.props,
-                                      [form.key]: value,
+                                      ...patch,
                                     },
                                   })
                               )
