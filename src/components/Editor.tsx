@@ -132,6 +132,12 @@ const normalizeHistoryState = (state: EditorState): EditorState => ({
     ...(state.config.boardBorderColor
       ? { boardBorderColor: state.config.boardBorderColor }
       : {}),
+    ...(state.config.boardPaddingX
+      ? { boardPaddingX: state.config.boardPaddingX }
+      : {}),
+    ...(state.config.boardPaddingY
+      ? { boardPaddingY: state.config.boardPaddingY }
+      : {}),
   },
   currentTheme: state.currentTheme,
 });
@@ -500,6 +506,7 @@ export default function Editor({
     setPanAnimating(false);
   };
   const writePanLive = (p: { x: number; y: number }) => {
+    if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) return;
     viewTouchedRef.current = true;
     // 用户自己挪过画布：抽屉收起时就别替他把位置还原了
     sheetPanRef.current = null;
@@ -516,6 +523,7 @@ export default function Editor({
     }, 160);
   };
   const commitPan = useCallback((p: { x: number; y: number }) => {
+    if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) return;
     panRef.current = p;
     setPan(p);
   }, []);
@@ -555,6 +563,7 @@ export default function Editor({
     }
   };
   const handleZoomLive = useCallback((value: number) => {
+    if (!Number.isFinite(value) || value <= 0) return;
     viewTouchedRef.current = true;
     // 用户自己缩放过：抽屉收起时不还原平移位置
     sheetPanRef.current = null;
@@ -716,8 +725,11 @@ export default function Editor({
       // 编辑器打开时禁用背景拖拽
       if (isEditingOpen) return;
 
-      // 只要点击位置不在 .guide-board 或画布悬浮 UI 内部，就认为是空白区域，可用于拖拽视图
-      const targetEl = e.target as HTMLElement;
+      // 只要点击位置不在 .guide-board 或画布悬浮 UI 内部，就认为是空白区域，可用于拖拽视图；
+      // 注意 React 合成事件会沿组件树跨 Portal 冒泡，挂在 body 下的 Semi 浮层（下拉/取色器/弹窗）
+      // 并不在 editorAreaRef 的真实 DOM 子树里，必须挡掉。
+      const targetEl = e.target as HTMLElement | null;
+      if (!targetEl || !editorAreaRef.current?.contains(targetEl)) return;
       const inGuideBoard =
         !!targetEl.closest(".guide-board") ||
         !!targetEl.closest("[data-canvas-ui]");
@@ -762,7 +774,20 @@ export default function Editor({
 
   const handleEditorWheel = useCallback(
     (e: React.WheelEvent) => {
-      if ((e.target as HTMLElement)?.closest?.("[data-canvas-ui]")) return;
+      const targetEl = e.target as HTMLElement | null;
+      // 1. 悬浮检查器/快捷条本身带 data-canvas-ui；
+      // 2. Semi Select / Popover / 取色器等通过 Portal 挂在 document.body 下，
+      //    React 合成 onWheel 会跨 Portal 冒泡到这里，但真实 DOM 不在 editorAreaRef 内。
+      //    直接放行，避免滚动下拉列表时连带缩放整个画板。
+      if (
+        !targetEl ||
+        !editorAreaRef.current?.contains(targetEl) ||
+        targetEl.closest(
+          "[data-canvas-ui], .semi-portal, .semi-popover, .semi-select-option-list, .semi-colorPicker-popover, .semi-dropdown, .semi-modal, [role='listbox'], [role='dialog']"
+        )
+      ) {
+        return;
+      }
       e.preventDefault();
       if (isEditingOpen) return; // 编辑弹窗打开时禁用滚轮缩放
       const delta = e.deltaY > 0 ? -0.1 : 0.1;
@@ -1699,14 +1724,18 @@ export default function Editor({
       ? cloneElement(item.element as ReactElement<any>, { preview: true })
       : cloneElement(item.element as ReactElement<any>, inject);
 
-    // 间距/空格：拖拽时是带底板背景色的实体（间距 80px 宽 + 撑满的双向箭头），
-    // 否则它们没有固有宽度，拖起来就是看不见的空气
-    if (isSpacing || isBlank) {
+    // 间距/空格/伦敦弹性线路色条：拖拽时按 80px 宽带双向箭头预览，
+    // 否则弹性元素没有固有宽度，拖起来像空气或太窄
+    const isFlexStrip =
+      item.type === "themes.london.components.LineStrip" &&
+      item.props?.fillRow !== false;
+    if (isSpacing || isBlank || isFlexStrip) {
+      const showArrows = isSpacing || isFlexStrip;
       return (
         <div
           style={{
             position: "relative",
-            width: isSpacing ? 80 : 20,
+            width: isSpacing || isFlexStrip ? 80 : 20,
             height: 64,
           }}
         >
@@ -1720,7 +1749,7 @@ export default function Editor({
               pointerEvents: "none",
             }}
           />
-          {isSpacing && (
+          {showArrows && (
             <div
               style={{
                 position: "absolute",
@@ -1731,7 +1760,12 @@ export default function Editor({
                 display: "flex",
                 alignItems: "center",
                 pointerEvents: "none",
-                color: themes[currentTheme][1].colors.defaultBorder,
+                color: isFlexStrip
+                  ? "#ffffff"
+                  : themes[currentTheme][1].colors.defaultBorder,
+                filter: isFlexStrip
+                  ? "drop-shadow(0 0 2px rgba(0, 0, 0, 0.55))"
+                  : undefined,
               }}
             >
               <span
@@ -2545,9 +2579,11 @@ export default function Editor({
       if (activeDrag) return;
       const t = e.touches;
       if (t.length === 1) {
-        // 落在画板/组件或画布悬浮 UI 上时不触发画布平移
-        const target = e.target as HTMLElement;
+        // 落在画板/组件、画布悬浮 UI 或挂在 body 下的 Semi Portal 浮层上时不触发画布平移
+        const target = e.target as HTMLElement | null;
         if (
+          !target ||
+          !editorAreaRef.current?.contains(target) ||
           target.closest(".guide-board") ||
           target.closest("[data-canvas-ui]")
         ) {
@@ -2607,24 +2643,51 @@ export default function Editor({
   }, []);
 
   // 一开始拖组件，就掐断可能正在进行中的画布手势，并把整页的原生手势
-  // （滚动 / 双指缩放）关掉，免得拖拽过程中页面和组件列表跟着动
+  // （滚动 / 双指缩放）关掉，免得拖拽过程中页面和组件列表跟着动。
+  // 同时挂异常中断保险丝：移动端切后台、下拉通知栏、多指取消或拖拽源被卸载时
+  // dnd-kit 可能漏掉 onDragEnd/onDragCancel，若不强制清 activeDrag，
+  // blockTouchMove 会永久锁死整页所有触摸滚动（移动端变砖主因之一）。
   useEffect(() => {
     if (!activeDrag) return;
     touchStateRef.current.mode = "none";
     const previousTouchAction = document.body.style.touchAction;
     document.body.style.touchAction = "none";
-    // 兜底：拖拽期间直接吃掉所有 touchmove 的默认行为（滚动 / 双指缩放），
-    // 底层可滚动区域（组件抽屉、组件列表）就不会跟着位移；
-    // 只 preventDefault，不影响 dnd-kit 读取坐标。
     const blockTouchMove = (event: TouchEvent) => {
       if (event.cancelable) event.preventDefault();
+    };
+    let releaseGuardTimer = 0;
+    const forceClearDrag = () => {
+      if (releaseGuardTimer) {
+        window.clearTimeout(releaseGuardTimer);
+        releaseGuardTimer = 0;
+      }
+      setActiveDrag(null);
+      setDropIndicator({ show: false, x: 0, y: 0, height: 0 });
+    };
+    const onTouchEndGuard = (event: TouchEvent) => {
+      if (event.touches.length > 0) return;
+      // 给 dnd-kit 正常走完 onDragEnd 留 120ms 窗口，超时仍挂着说明事件丢失，强制解锁
+      if (releaseGuardTimer) window.clearTimeout(releaseGuardTimer);
+      releaseGuardTimer = window.setTimeout(forceClearDrag, 120);
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") forceClearDrag();
     };
     document.addEventListener("touchmove", blockTouchMove, {
       passive: false,
     });
+    window.addEventListener("touchend", onTouchEndGuard, true);
+    window.addEventListener("touchcancel", forceClearDrag, true);
+    window.addEventListener("blur", forceClearDrag);
+    document.addEventListener("visibilitychange", onVisibility);
     return () => {
+      if (releaseGuardTimer) window.clearTimeout(releaseGuardTimer);
       document.body.style.touchAction = previousTouchAction;
       document.removeEventListener("touchmove", blockTouchMove);
+      window.removeEventListener("touchend", onTouchEndGuard, true);
+      window.removeEventListener("touchcancel", forceClearDrag, true);
+      window.removeEventListener("blur", forceClearDrag);
+      document.removeEventListener("visibilitychange", onVisibility);
     };
   }, [activeDrag]);
 
@@ -2917,9 +2980,7 @@ export default function Editor({
               currentTheme={currentTheme}
               onThemeChange={handleThemeRequest}
               boardBackground={boardBackground}
-              onBoardBackgroundChange={handleBoardBackgroundChange}
               boardForeground={boardForeground}
-              onBoardForegroundChange={handleBoardForegroundChange}
               showItemFrame={showItemFrame}
               onShowItemFrameChange={setShowItemFrame}
             />
@@ -2992,6 +3053,8 @@ export default function Editor({
                     "--guide-item-outline": showItemFrame
                       ? themes[currentTheme][1].colors.defaultBorder
                       : "transparent",
+                    // 关闭「组件虚线框」时同步隐藏间距 / 弹性色条的双向箭头
+                    "--guide-item-hint-opacity": showItemFrame ? 1 : 0,
                   } as React.CSSProperties
                 }
               >
@@ -3002,7 +3065,9 @@ export default function Editor({
                   zoom={zoom}
                   onConfigChange={stableConfigChange}
                   boardBackground={boardBackground}
+                  onBoardBackgroundChange={handleBoardBackgroundChange}
                   boardForeground={boardForeground}
+                  onBoardForegroundChange={handleBoardForegroundChange}
                   overlayContainerRef={editorAreaRef}
                 />
                 {/* 从组件列表拖入时的插入位置指示线 */}
@@ -3102,9 +3167,7 @@ export default function Editor({
                 currentTheme={currentTheme}
                 onThemeChange={handleThemeRequest}
                 boardBackground={boardBackground}
-                onBoardBackgroundChange={handleBoardBackgroundChange}
                 boardForeground={boardForeground}
-                onBoardForegroundChange={handleBoardForegroundChange}
                 showItemFrame={showItemFrame}
                 onShowItemFrameChange={setShowItemFrame}
               />

@@ -6,20 +6,16 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import type { GuideItem } from "../interfaces/guide";
 import type { PropForm } from "../interfaces/editor";
 import { getVisibleClientRect } from "../utils/visibleRect";
-import CustomColorPicker from "./CustomColorPicker";
-import { excludeColorKeysFor } from "../utils/colorKeys";
 
 interface ComponentsListProps {
   currentTheme: number;
   onThemeChange: (theme: number) => void;
   /** 移动端底部抽屉：占满整宽、去掉右侧分隔线 */
   fullWidth?: boolean;
-  /** 底板背景色覆盖（null/undefined = 跟随主题默认），值在 GuideBoard 里 */
+  /** 底板背景色覆盖（null/undefined = 跟随主题默认），用于预览卡片底色 */
   boardBackground?: string | null;
-  onBoardBackgroundChange?: (color: string | null) => void;
-  /** 默认前景色覆盖（null/undefined = 跟随主题默认），值在 GuideBoard 里 */
+  /** 默认前景色覆盖（null/undefined = 跟随主题默认），用于预览卡片前景色 */
   boardForeground?: string | null;
-  onBoardForegroundChange?: (color: string | null) => void;
   /** 「组件虚线框」开关：给侧栏预览窗加和画板一致的同款虚线框 */
   showItemFrame?: boolean;
   onShowItemFrameChange?: (show: boolean) => void;
@@ -94,8 +90,10 @@ const DraggableComponentItem = React.memo(function DraggableComponentItem({
         : {}),
     };
   }, [props, Component, t, cardBackground, cardForeground]);
-  // 间距/空格：侧栏里没有内容宽度，按 80px 宽渲染
-  const isSpacingLike = type.includes("Spacing") || type.includes("Blank");
+  // 间距/空格/伦敦弹性线路色条：侧栏里没有固有内容宽度，按 80px（空格 20px）宽渲染
+  const isFlexStrip = type === "themes.london.components.LineStrip";
+  const isSpacingLike =
+    type.includes("Spacing") || type.includes("Blank") || isFlexStrip;
 
   // 跟随指针的是 DragOverlay，卡片本身留在原地当占位，
   // 否则卡片会被拖出侧栏，撑出横向滚动条。
@@ -123,7 +121,7 @@ const DraggableComponentItem = React.memo(function DraggableComponentItem({
             fontFamily: themes[currentTheme][1].fontFamily,
           }}
         >
-          {/* 间距在侧栏里按 80px 宽渲染（撑满箭头）；空格 20px。
+          {/* 间距/弹性线路色条在侧栏里按 80px 宽渲染（撑满箭头）；空格 20px。
               它们没有固有内容宽度，不给定宽度会塌成不可见的一點。
               wrapper 撑满高度，间距/空格的 h-full 才有高度可撑 */}
           <div
@@ -131,7 +129,7 @@ const DraggableComponentItem = React.memo(function DraggableComponentItem({
               position: "relative",
               height: "100%",
               ...(isSpacingLike
-                ? { width: type.includes("Spacing") ? 80 : 20 }
+                ? { width: type.includes("Spacing") || isFlexStrip ? 80 : 20 }
                 : {}),
             }}
           >
@@ -155,9 +153,8 @@ const DraggableComponentItem = React.memo(function DraggableComponentItem({
                 }}
               />
             )}
-            {/* 间距：撑满整个宽度的双向箭头——不跟随「组件虚线框」开关，
-                否则关闭时 80px 的透明块什么都看不见，不知道拖的是间距 */}
-            {isSpacingLike && type.includes("Spacing") && (
+            {/* 间距/弹性线路色条：撑满整个宽度的双向箭头——不跟随「组件虚线框」开关 */}
+            {isSpacingLike && (type.includes("Spacing") || isFlexStrip) && (
               <div
                 style={{
                   position: "absolute",
@@ -168,7 +165,12 @@ const DraggableComponentItem = React.memo(function DraggableComponentItem({
                   display: "flex",
                   alignItems: "center",
                   pointerEvents: "none",
-                  color: themes[currentTheme][1].colors.defaultBorder,
+                  color: isFlexStrip
+                    ? "#ffffff"
+                    : themes[currentTheme][1].colors.defaultBorder,
+                  filter: isFlexStrip
+                    ? "drop-shadow(0 0 2px rgba(0, 0, 0, 0.55))"
+                    : undefined,
                 }}
               >
                 <span
@@ -214,9 +216,7 @@ export default function ComponentsList({
   onThemeChange,
   fullWidth = false,
   boardBackground,
-  onBoardBackgroundChange,
   boardForeground,
-  onBoardForegroundChange,
   showItemFrame,
   onShowItemFrameChange,
 }: ComponentsListProps) {
@@ -359,67 +359,6 @@ export default function ComponentsList({
                 {t("board.showItemFrame")}
               </span>
             </Checkbox>
-          </div>
-          {/* 默认前景色 / 底板背景色：改了之后画板预览和新拖入组件的默认配色都跟着变。
-              显式设置后，连自带特殊默认色的组件（出口黄、固定线路色等）也强制跟随 */}
-          <div className="mt-3">
-            <div className="flex items-center justify-between">
-              <Typography.Text className="font-sans text-sm">
-                {t("componentsList.boardForeground")}
-              </Typography.Text>
-              {boardForeground && (
-                <button
-                  type="button"
-                  className="font-sans text-xs text-blue-600 hover:text-blue-500 dark:text-blue-400"
-                  onClick={() => onBoardForegroundChange?.(null)}
-                >
-                  {t("componentsList.boardForegroundReset")}
-                </button>
-              )}
-            </div>
-            <div className="mt-1.5">
-              <CustomColorPicker
-                currentTheme={currentTheme}
-                value={boardForeground ?? null}
-                fallbackColor={theme.colors.defaultForeground}
-                placeholder={t("editor.followTheme")}
-                // 默认前景色：不列任何「xx背景色」
-                excludeKeys={excludeColorKeysFor(
-                  theme.colors.colors,
-                  "foreground"
-                )}
-                onChange={hex => onBoardForegroundChange?.(hex)}
-              />
-            </div>
-            <div className="mt-3 flex items-center justify-between">
-              <Typography.Text className="font-sans text-sm">
-                {t("componentsList.boardBackground")}
-              </Typography.Text>
-              {boardBackground && (
-                <button
-                  type="button"
-                  className="font-sans text-xs text-blue-600 hover:text-blue-500 dark:text-blue-400"
-                  onClick={() => onBoardBackgroundChange?.(null)}
-                >
-                  {t("componentsList.boardBackgroundReset")}
-                </button>
-              )}
-            </div>
-            <div className="mt-1.5">
-              <CustomColorPicker
-                currentTheme={currentTheme}
-                // 未设置时传 null（留空显示占位），色块显示主题默认色
-                value={boardBackground ?? null}
-                fallbackColor={theme.colors.defaultBackground}
-                placeholder={t("editor.followTheme")}
-                // 底板背景色：不允许「透明」，也不列任何「xx前景色」
-                excludeKeys={[
-                  "transparent",
-                  ...excludeColorKeysFor(theme.colors.colors, "background"),
-                ]}
-                onChange={hex => onBoardBackgroundChange?.(hex)}
-              />
-            </div>
           </div>
         </div>
 

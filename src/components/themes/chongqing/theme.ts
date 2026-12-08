@@ -22,7 +22,7 @@ const theme: Theme = {
   colors: {
     defaultBackground: colors.background,
     defaultForeground: colors.foreground,
-    defaultBorder: colors.border,
+    defaultBorder: colors.foreground,
     colors,
   },
   fontFamily: fontFamilyEn,

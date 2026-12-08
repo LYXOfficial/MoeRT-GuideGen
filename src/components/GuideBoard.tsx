@@ -123,7 +123,24 @@ function sanitizeRowStyle(raw: unknown): RowStyle {
     const py = clampNum(obj.paddingY, 0, MAX_ROW_PADDING_Y, 0);
     if (py !== 0) out.paddingY = py;
   }
+  if (typeof obj.background === "string" && obj.background.trim()) {
+    out.background = obj.background.trim();
+  }
+  if (typeof obj.foreground === "string" && obj.foreground.trim()) {
+    out.foreground = obj.foreground.trim();
+  }
   return out;
+}
+
+function isRowStyleCustom(s?: RowStyle): boolean {
+  if (!s) return false;
+  return (
+    (s.height !== undefined && s.height !== DEFAULT_ROW_HEIGHT) ||
+    (s.paddingX ?? 0) > 0 ||
+    (s.paddingY ?? 0) > 0 ||
+    Boolean(s.background) ||
+    Boolean(s.foreground)
+  );
 }
 
 function alignRowStyles(styles: RowStyle[] | undefined, rowCount: number): RowStyle[] {
@@ -191,13 +208,18 @@ export function GuideBoard({
     <div
       ref={setNodeRef}
       data-row={id}
-      className="min-h-16 overflow-hidden h-16 w-full flex align-center relative transition-colors duration-200 ease-in-out"
+      className="min-h-16 h-16 w-full flex align-center relative transition-colors duration-200 ease-in-out"
+      onScroll={e => {
+        // 终极防歪保险丝：哪怕老浏览器不支持 overflow:clip，也不允许行容器出现非零滚动偏移
+        if (e.currentTarget.scrollLeft !== 0) e.currentTarget.scrollLeft = 0;
+        if (e.currentTarget.scrollTop !== 0) e.currentTarget.scrollTop = 0;
+      }}
       style={{
         transition: "all 200ms ease",
         background: isOver ? "#e6f7ff88" : undefined, // 拖拽时高亮
-        // 两个方向都 hidden：超出 64px 行的部分直接裁掉（不会出现滚动条，
-        // 也不会溢到相邻行上）
-        overflow: "hidden",
+        // 使用 clip 而非 hidden：同样严格裁掉溢出，但不建立可编程滚动容器，
+        // 彻底杜绝点击/按键/拖拽聚焦时浏览器偷改 scrollLeft/scrollTop 把整行滚歪。
+        overflow: "clip",
       }}
     >
       {hasContent ? (
@@ -226,8 +248,10 @@ interface GuideBoardProps {
   onConfigChange?: (immediate?: boolean) => void;
   /** 底板背景色覆盖（状态提升在 Editor，这里只负责按 props 渲染） */
   boardBackground?: string | null;
+  onBoardBackgroundChange?: (color: string | null) => void;
   /** 默认前景色覆盖（同上） */
   boardForeground?: string | null;
+  onBoardForegroundChange?: (color: string | null) => void;
   /** 编辑区视口容器：用于把底部快捷条与右侧检查器按 1:1 屏幕像素挂出缩放层 */
   overlayContainerRef?: React.RefObject<HTMLDivElement | null>;
 }
@@ -271,7 +295,9 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
       zoom = 1,
       onConfigChange,
       boardBackground,
+      onBoardBackgroundChange,
       boardForeground,
+      onBoardForegroundChange,
       overlayContainerRef,
     },
     ref
@@ -287,8 +313,12 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
     const [boardWidth, setBoardWidth] = useState(DEFAULT_WIDTH);
     // 行间分隔线默认关闭（用户 2026-11-12 要求），开关状态本身仍会存进存档
     const [showDividers, setShowDividers] = useState(false);
-    // 每行独立样式（高度 / 上下左右内边距），与 rows 一一对应
+    // 每行独立样式（高度 / 上下左右内边距 / 行配色），与 rows 一一对应
     const [rowStyles, setRowStyles] = useState<RowStyle[]>([{}]);
+    const rowStylesRef = useRef<RowStyle[]>(rowStyles);
+    rowStylesRef.current = rowStyles;
+    // 单行右侧齿轮快捷浮层（受控开关，避免里面打开取色器/下拉浮层时 hover 自动收起）
+    const [openRowPopoverIdx, setOpenRowPopoverIdx] = useState<number | null>(null);
     // 每对相邻行之间是否显示分隔线（长度 = max(0, rows.length - 1)）
     const [rowDividers, setRowDividers] = useState<boolean[]>([]);
     // 以下 5 项为 undefined 时跟随当前主题的 dividerDefaults
@@ -297,10 +327,12 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
     const [dividerThickness, setDividerThickness] = useState<number | undefined>(undefined);
     const [dividerInsetX, setDividerInsetX] = useState<number | undefined>(undefined);
     const [dividerColor, setDividerColor] = useState<string | undefined>(undefined);
-    // 全牌圆角与自定义边框（0 = 关闭）
+    // 全牌圆角、自定义边框与整板内边距（0 = 关闭）
     const [boardRadius, setBoardRadius] = useState(0);
     const [boardBorderWidth, setBoardBorderWidth] = useState(0);
     const [boardBorderColor, setBoardBorderColor] = useState<string | undefined>(undefined);
+    const [boardPaddingX, setBoardPaddingX] = useState(0);
+    const [boardPaddingY, setBoardPaddingY] = useState(0);
     // 右侧「牌面设置」悬浮检查器状态（纯 UI 状态，不入存档）
     const [stylePanelOpen, setStylePanelOpen] = useState(false);
     const [inspectorTab, setInspectorTab] = useState<InspectorTab>("appearance");
@@ -313,8 +345,9 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
       parentId?: string;
     } | null>(null);
     const openItemEditor = (item: GuideItem, parentId?: string) => {
-      // 打开组件检查器时收起右侧「牌面与行设置」，保持右侧始终清爽无重叠
+      // 打开组件检查器时收起右侧「牌面与行设置」与单行浮层，保持画面始终清爽无重叠
       setStylePanelOpen(false);
+      setOpenRowPopoverIdx(null);
       setHoveredRowIdx(null);
       setHoveredGapIdx(null);
       setEditingItem({ item, parentId });
@@ -512,6 +545,20 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
       );
     };
 
+    /** 检查是否有「真实可见」的 Semi 浮层（排除 Semi 隐藏后停在 -9999 的哨兵 DOM） */
+    const hasVisibleSemiLayer = (selector: string) => {
+      const nodes = document.querySelectorAll<HTMLElement>(selector);
+      for (const node of nodes) {
+        const rect = node.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) continue;
+        if (rect.left < -5000 || rect.top < -5000) continue;
+        const cs = getComputedStyle(node);
+        if (cs.display === "none" || cs.visibility === "hidden") continue;
+        return true;
+      }
+      return false;
+    };
+
     // 编辑检查器键盘快捷键：
     // - Esc：优先交由已展开的 Semi 下拉/取色面板关闭，否则关闭组件检查器
     // - Delete：仅在焦点不在输入框/文本域内时删除选中组件（避免删字误删组件）
@@ -531,7 +578,7 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
       };
       const handleKeyDown = (e: KeyboardEvent) => {
         if (e.key === "Escape") {
-          const hasOpenSemiLayer = !!document.querySelector(
+          const hasOpenSemiLayer = hasVisibleSemiLayer(
             ".semi-select-option-list, .semi-colorPicker-popover, .semi-modal"
           );
           if (hasOpenSemiLayer) return;
@@ -582,6 +629,8 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
       boardRadius,
       boardBorderWidth,
       boardBorderColor,
+      boardPaddingX,
+      boardPaddingY,
       boardBackground,
       boardForeground,
       onConfigChange,
@@ -617,7 +666,7 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
       const handlePointerDown = (event: PointerEvent) => {
         const target = event.target as Element | null;
         // 有 Semi 下拉或取色面板展开时，点外部应先收起该浮层而不顺带关掉整个检查器
-        const hasOpenSemiLayer = !!document.querySelector(
+        const hasOpenSemiLayer = hasVisibleSemiLayer(
           ".semi-select-option-list, .semi-colorPicker-popover"
         );
         if (
@@ -669,6 +718,7 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
       const handleCloseInspectors = () => {
         setEditingItem(null);
         setStylePanelOpen(false);
+        setOpenRowPopoverIdx(null);
         setHoveredRowIdx(null);
         setHoveredGapIdx(null);
       };
@@ -681,16 +731,40 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
       };
     }, []);
 
+    // 行右侧齿轮浮层外部点击关闭：走 mousedown + Semi 浮层白名单，
+    // 保证在行浮层里展开颜色选择器/下拉菜单时不会被误关
+    useEffect(() => {
+      if (openRowPopoverIdx === null) return;
+      const handleOutsideMouseDown = (e: MouseEvent) => {
+        const target = e.target as HTMLElement | null;
+        if (!target) return;
+        if (
+          target.closest(
+            "[data-row-gear], [data-row-popover], .semi-portal, .semi-popover, .semi-select-option-list, .semi-colorPicker-popover"
+          )
+        ) {
+          return;
+        }
+        setOpenRowPopoverIdx(null);
+        setHoveredRowIdx(null);
+      };
+      document.addEventListener("mousedown", handleOutsideMouseDown);
+      return () => {
+        document.removeEventListener("mousedown", handleOutsideMouseDown);
+      };
+    }, [openRowPopoverIdx]);
+
     // imperativeHandle 相关方法
     // 落板固化共用逻辑：顶层行 / 双行容器内部落子走同一套，避免分叉，
     // 不能只改 background 漏掉 background2（北京主题上下行分色，
     // 只改一个永远只有第一行变色）。
     // 只有从侧栏新拖入的组件才固化（fresh=true）；已上板的组件搬家
     // （跨行 / 进出容器）保持原 props 不动——拖上去那一刻即定死，
-    // 之后改底板配色不再回头覆盖。
-    // - 背景色（含 background2）：重庆(0)/北京新(3) 固化当前底板色
+    // 之后改底板/行配色不再回头覆盖。
+    // - 生效配色优先级：行级覆盖 > 全局底板覆盖 > 组件自身默认
+    // - 背景色（含 background2）：重庆(0)/北京新(3)/东京(5) 固化当前生效背景色
     //   （未设置则保留组件自带局部默认值）；其余主题直接给透明
-    // - 前景色：全主题统一，全局「默认前景色」覆盖局部默认（没设就保留）
+    // - 前景色：全主题统一，生效「默认前景色」覆盖局部默认（没设就保留）
     // - 间距/空格/分隔线（Spacing/Blank/SpecLine，全主题含重庆/北京新）：
     //   背景永远透明，落板也不固化板色——否则以后改板色，旧间距会露色块；
     //   想给它们上色自己在编辑器里改
@@ -699,12 +773,13 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
     const bakeDropColors = (
       finalProps: Record<string, any>,
       colorKeys: Set<string>,
-      itemType?: string
+      itemType?: string,
+      rowIndex?: number
     ) => {
       // 重庆(0)/北京新(3)/东京(5)：落板固化板色；
-      // **上海(6) / 广州(7) / 中国铁路(10) 是 transparent 体系**（同成都/香港/北京旧）：落板一律 transparent，
+      // **上海(6) / 广州(7) / 中国铁路(10) / 伦敦(11) 是 transparent 体系**（同成都/香港/北京旧）：落板一律 transparent，
       // 不许把板色写进组件（用户 2026-11-04 拍板：广州先改，上海跟着同档）。
-      // ⚠️ 别把 10 加进 followsBoardColor。
+      // ⚠️ 别把 10 / 11 加进 followsBoardColor。
       // 透明常量取当前主题 colors.ts（各主题定义一致），别写字面量
       const transparent = themes[currentTheme][1].colors.colors.transparent;
       const gapLike = isGapLike(itemType);
@@ -712,10 +787,14 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
         currentTheme === 0 ||
         currentTheme === 3 ||
         currentTheme === 5;
+      const rowStyle =
+        rowIndex !== undefined ? rowStylesRef.current[rowIndex] : undefined;
+      const effectiveBg = rowStyle?.background ?? boardBackground;
+      const effectiveFg = rowStyle?.foreground ?? boardForeground;
       if (colorKeys.has("background") && !gapLike) {
         if (followsBoardColor) {
-          if (boardBackground) {
-            finalProps.background = boardBackground;
+          if (effectiveBg) {
+            finalProps.background = effectiveBg;
           }
         } else {
           finalProps.background = transparent;
@@ -723,15 +802,15 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
       }
       if (colorKeys.has("background2") && !gapLike) {
         if (followsBoardColor) {
-          if (boardBackground) {
-            finalProps.background2 = boardBackground;
+          if (effectiveBg) {
+            finalProps.background2 = effectiveBg;
           }
         } else {
           finalProps.background2 = transparent;
         }
       }
-      if (colorKeys.has("foreground") && boardForeground) {
-        finalProps.foreground = boardForeground;
+      if (colorKeys.has("foreground") && effectiveFg) {
+        finalProps.foreground = effectiveFg;
       }
     };
 
@@ -740,6 +819,7 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
       () => ({
         clearBoard: () => {
           setEditingItem(null);
+          setOpenRowPopoverIdx(null);
           setRows([[]]);
           setRowStyles([{}]);
           setRowDividers([]);
@@ -751,15 +831,12 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
           setBoardRadius(0);
           setBoardBorderWidth(0);
           setBoardBorderColor(undefined);
+          setBoardPaddingX(0);
+          setBoardPaddingY(0);
         },
         getState: () => {
           const alignedStyles = alignRowStyles(rowStyles, rows.length);
-          const hasCustomRowStyles = alignedStyles.some(
-            s =>
-              s.height !== undefined ||
-              s.paddingX !== undefined ||
-              s.paddingY !== undefined
-          );
+          const hasCustomRowStyles = alignedStyles.some(isRowStyleCustom);
           const alignedDividers = alignRowDividers(
             rowDividers,
             rows.length,
@@ -787,6 +864,8 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
               ...(boardRadius > 0 ? { boardRadius } : {}),
               ...(boardBorderWidth > 0 ? { boardBorderWidth } : {}),
               ...(boardBorderColor ? { boardBorderColor } : {}),
+              ...(boardPaddingX > 0 ? { boardPaddingX } : {}),
+              ...(boardPaddingY > 0 ? { boardPaddingY } : {}),
             },
           };
         },
@@ -797,6 +876,7 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
           // 编辑弹窗里存的是旧组件的 props 快照：撤销/重做/切换存档后如果还开着，
           // 改一下属性就会把撤销掉的内容写回去（old props 复活）。直接关掉最安全。
           setEditingItem(null);
+          setOpenRowPopoverIdx(null);
 
           const restoredRows = state.rows.map((row: SavedItem[]) => {
             return row
@@ -907,6 +987,16 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
               ? state.config.boardBorderColor
               : undefined
           );
+          setBoardPaddingX(
+            state.config.boardPaddingX !== undefined
+              ? clampNum(state.config.boardPaddingX, 0, 128, 0)
+              : 0
+          );
+          setBoardPaddingY(
+            state.config.boardPaddingY !== undefined
+              ? clampNum(state.config.boardPaddingY, 0, 128, 0)
+              : 0
+          );
           // 底板背景色/默认前景色覆盖：状态提升在 Editor（applySaveData /
           // applyHistorySnapshot 会 set），这里不再持有内部副本
 
@@ -945,7 +1035,7 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
               const colorKeys = new Set<string>(
                 forms.map((f: { key: string }) => f.key)
               );
-              bakeDropColors(finalProps, colorKeys, item.type);
+              bakeDropColors(finalProps, colorKeys, item.type, idx);
             }
 
             // 双行容器：children 在 props.children，且要补 onItemClick，
@@ -1052,7 +1142,7 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
         },
         addItemToTwoRowContainer: (containerId: string, rowIndex: number, item: GuideItem, insertIndex?: number, fresh?: boolean) => {
           setRows(prev => {
-            const newRows = prev.map(row => row.map(rowItem => {
+            const newRows = prev.map((row, parentRowIdx) => row.map(rowItem => {
               if (rowItem.id === containerId && isContainerItemType(rowItem.type)) {
                 // Frame 里不允许放「间距」：框宽由内容决定，间距没有剩余空间可分，
                 // 放进去只会是 0 宽的死件（用户拍板：干脆不让拖进去）
@@ -1087,7 +1177,7 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
                         (f: { key: string }) => f.key
                       )
                     );
-                    bakeDropColors(finalProps, colorKeys, item.type);
+                    bakeDropColors(finalProps, colorKeys, item.type, parentRowIdx);
                   }
                   
                   const rebuiltItem: GuideItem = Component
@@ -1268,6 +1358,8 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
         boardRadius,
         boardBorderWidth,
         boardBorderColor,
+        boardPaddingX,
+        boardPaddingY,
         boardBackground,
         boardForeground,
         currentTheme,
@@ -1495,6 +1587,25 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
       if (onConfigChange && !isRestoring) onConfigChange(true);
     };
 
+    // 行拖拽异常中断保险丝：窗口失焦或移动端切后台时强制复位，防止悬浮行卡在半空
+    useEffect(() => {
+      if (!rowDrag) return;
+      const cancelDrag = () => {
+        if (!rowDragRef.current) return;
+        rowDragRef.current = null;
+        setRowDrag(null);
+      };
+      const onVis = () => {
+        if (document.visibilityState === "hidden") cancelDrag();
+      };
+      window.addEventListener("blur", cancelDrag);
+      document.addEventListener("visibilitychange", onVis);
+      return () => {
+        window.removeEventListener("blur", cancelDrag);
+        document.removeEventListener("visibilitychange", onVis);
+      };
+    }, [rowDrag]);
+
     // 落位动画：第一帧保持浮空偏移（无过渡）→ 下一帧过渡回 0
     useEffect(() => {
       if (!rowDrop) return;
@@ -1520,8 +1631,15 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
     const effectiveDividerColor = dividerColor ?? themeDivDefaults.color;
     const effectiveBoardBorderColor =
       boardBorderColor ?? themes[currentTheme][1].colors.defaultBorder;
-    const innerBoardRadius = Math.max(0, boardRadius - boardBorderWidth);
+    const totalBoardPadX = boardBorderWidth + boardPaddingX;
+    const totalBoardPadY = boardBorderWidth + boardPaddingY;
+    const innerBoardRadius =
+      boardPaddingX === 0 && boardPaddingY === 0
+        ? Math.max(0, boardRadius - boardBorderWidth)
+        : 0;
     const hasBoardStyleOverrides =
+      Boolean(boardBackground) ||
+      Boolean(boardForeground) ||
       rowGapWithDivider !== undefined ||
       rowGapWithoutDivider !== undefined ||
       dividerThickness !== undefined ||
@@ -1529,9 +1647,13 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
       dividerColor !== undefined ||
       boardRadius > 0 ||
       boardBorderWidth > 0 ||
-      boardBorderColor !== undefined;
+      boardBorderColor !== undefined ||
+      boardPaddingX > 0 ||
+      boardPaddingY > 0;
 
     const resetBoardStyles = () => {
+      onBoardBackgroundChange?.(null);
+      onBoardForegroundChange?.(null);
       setRowGapWithDivider(undefined);
       setRowGapWithoutDivider(undefined);
       setDividerThickness(undefined);
@@ -1540,6 +1662,8 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
       setBoardRadius(0);
       setBoardBorderWidth(0);
       setBoardBorderColor(undefined);
+      setBoardPaddingX(0);
+      setBoardPaddingY(0);
       if (onConfigChange && !isRestoring) onConfigChange(true);
     };
 
@@ -1547,7 +1671,7 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
       <div className="flex flex-col items-center">
         {/* GuideBoard 区域 */}
         <div
-          className="border-2 border-solid flex flex-col guide-board select-none"
+          className="flex flex-col guide-board select-none"
           data-board-radius={boardRadius > 0 ? boardRadius : undefined}
           // 以前这里还有 pl-px pr-px：那 1px 内边距会在左右各露出一条底板背景色，
           // 组件自己设了别的背景色时特别明显（用户反馈「左右各有一条很小的缝」）。
@@ -1555,12 +1679,6 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
           ref={boardContentRef}
           style={{
             width: boardWidth,
-            // 深色模式画布很暗，主题自带的深色边框会看不清：
-            // 用变量包一层，global.css 里 html.dark 覆盖（不用 !important，
-            // 否则会盖过导出时内联的 border:none，把边框漏进导出图）
-            borderColor: `var(--guide-board-border-override, ${
-              themes[currentTheme][1].colors.defaultBorder
-            })`,
             backgroundColor:
               boardBackground ??
               themes[currentTheme][1].colors.defaultBackground,
@@ -1568,12 +1686,19 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
               boardForeground ??
               themes[currentTheme][1].colors.defaultForeground,
             fontFamily: themes[currentTheme][1].fontFamily,
-            // 外层有 2px 编辑辅助边框，圆角补 +2 才能让内层 padding-box 圆角恰好等于 boardRadius，
-            // 与 data-board-real-border 严丝合缝不漏底色角
-            borderRadius: boardRadius > 0 ? boardRadius + 2 : undefined,
-            // 自定义牌面边框占内留白，由下方 data-board-real-border 覆盖层绘制，
-            // 既不侵占行内容，也不会在导出去掉 2px 编辑辅助线时一并丢失
-            padding: boardBorderWidth > 0 ? boardBorderWidth : undefined,
+            borderRadius: boardRadius > 0 ? boardRadius : undefined,
+            // 未设自定义边框时给一层极淡的外投影（不占盒模型、不导出），方便白底牌与浅灰画布区分；
+            // 一旦开启自定义边框则完全不加额外外框，与导出图所见即所得。
+            boxShadow:
+              boardBorderWidth === 0
+                ? "0 0 0 1px rgba(128, 128, 128, 0.22)"
+                : undefined,
+            // 自定义牌面边框 + 整板内边距共同作为 padding-box 内留白：
+            // 边框由 data-board-real-border 覆盖层绘制，不侵占行内容，导出时也能完整保留
+            padding:
+              totalBoardPadX > 0 || totalBoardPadY > 0
+                ? `${totalBoardPadY}px ${totalBoardPadX}px`
+                : undefined,
             transition: "width 0.2s cubic-bezier(0.4,0,0.2,1)",
             // 行把手 / 行的动画都相对画板定位（padding box）
             position: "relative",
@@ -1600,9 +1725,18 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
             const rowHeight = rs.height ?? DEFAULT_ROW_HEIGHT;
             const padX = rs.paddingX ?? 0;
             const padY = rs.paddingY ?? 0;
+            const rowBg = rs.background;
+            const rowFg = rs.foreground;
+            const effectiveRowBg =
+              rowBg ??
+              boardBackground ??
+              themes[currentTheme][1].colors.defaultBackground;
+            const effectiveRowFg =
+              rowFg ??
+              boardForeground ??
+              themes[currentTheme][1].colors.defaultForeground;
             const rowScale = rowHeight / DEFAULT_ROW_HEIGHT;
-            const hasRowCustomStyle =
-              rowHeight !== DEFAULT_ROW_HEIGHT || padX !== 0 || padY !== 0;
+            const hasRowCustomStyle = isRowStyleCustom(rs);
             const isFirstRow = idx === 0;
             const isLastRow = idx === rows.length - 1;
             const hasGapDivider = !isLastRow && (rowDividers[idx] ?? showDividers);
@@ -1652,14 +1786,11 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
                       ? "0 6px 18px rgba(0, 0, 0, 0.35)"
                       : undefined,
                     borderRadius: isDraggingRow ? 2 : undefined,
-                    // 悬浮起来的那一行铺上「当前底板色」：行里组件多半背景透明，
+                    // 悬浮起来的那一行铺上「当前行生效底色」：行里组件多半背景透明，
                     // 不铺底衬的话拖出画板边缘（或压到别的行上）会透出灰底，
                     // 看着像一块跟画板对不上的幽灵
                     backgroundColor:
-                      isDraggingRow || isDropping
-                        ? (boardBackground ??
-                          themes[currentTheme][1].colors.defaultBackground)
-                        : undefined,
+                      isDraggingRow || isDropping ? effectiveRowBg : undefined,
                   }}
                 >
                   <div className="flex items-center relative">
@@ -1683,7 +1814,7 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
                           cursor: rowDrag ? "grabbing" : "grab",
                           opacity: rowDrag?.from === idx ? 1 : undefined,
                           height: Math.min(40, Math.max(20, rowHeight - 8)),
-                          marginRight: 6 + boardBorderWidth,
+                          marginRight: 6 + totalBoardPadX,
                         }}
                       >
                         <svg
@@ -1703,8 +1834,15 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
                       </button>
                     )}
                     <div
-                      className="w-full overflow-hidden box-border"
+                      className="w-full box-border"
+                      onScroll={e => {
+                        if (e.currentTarget.scrollLeft !== 0) e.currentTarget.scrollLeft = 0;
+                        if (e.currentTarget.scrollTop !== 0) e.currentTarget.scrollTop = 0;
+                      }}
                       style={{
+                        overflow: "clip",
+                        backgroundColor: rowBg,
+                        color: rowFg,
                         padding:
                           padX > 0 || padY > 0
                             ? `${padY}px ${padX}px`
@@ -1728,10 +1866,14 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
                       }}
                     >
                       <div
+                        onScroll={e => {
+                          if (e.currentTarget.scrollLeft !== 0) e.currentTarget.scrollLeft = 0;
+                          if (e.currentTarget.scrollTop !== 0) e.currentTarget.scrollTop = 0;
+                        }}
                         style={{
                           width: "100%",
                           height: rowHeight,
-                          overflow: "hidden",
+                          overflow: "clip",
                           position: "relative",
                         }}
                       >
@@ -1793,10 +1935,7 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
                                     flex: 1,
                                     minHeight: 40,
                                     opacity: 0.6,
-                                    color:
-                                      boardForeground ??
-                                      themes[currentTheme][1].colors
-                                        .defaultForeground,
+                                    color: effectiveRowFg,
                                     display: "flex",
                                     alignItems: "center",
                                     justifyContent: "center",
@@ -1833,52 +1972,74 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
                         left: "100%",
                         top: "50%",
                         transform: "translateY(-50%)",
-                        marginLeft: 8 + boardBorderWidth,
+                        marginLeft: 8 + totalBoardPadX,
                         zIndex: 24,
                       }}
                     >
                       <Popover
-                        trigger={isCompact ? "click" : "hover"}
-                        mouseEnterDelay={120}
-                        mouseLeaveDelay={220}
-                        clickToHide={false}
+                        trigger="custom"
+                        visible={openRowPopoverIdx === idx}
                         position="right"
                         showArrow
-                        onVisibleChange={visible =>
-                          setHoveredRowIdx(prev =>
-                            visible ? idx : prev === idx ? null : prev
-                          )
-                        }
                         content={
-                          <RowStyleEditorContent
-                            compact
-                            rowIndex={idx}
-                            rowCount={rows.length}
-                            rowHeight={rowHeight}
-                            padX={padX}
-                            padY={padY}
-                            onChange={patch => updateRowStyle(idx, patch)}
-                            onApplyToAll={() =>
-                              applyRowStyleToAll({
-                                height: rowHeight,
-                                paddingX: padX,
-                                paddingY: padY,
-                              })
-                            }
-                          />
+                          <div data-row-popover="true">
+                            <RowStyleEditorContent
+                              compact
+                              currentTheme={currentTheme}
+                              boardBackground={boardBackground}
+                              boardForeground={boardForeground}
+                              rowIndex={idx}
+                              rowCount={rows.length}
+                              rowHeight={rowHeight}
+                              padX={padX}
+                              padY={padY}
+                              rowBackground={rowBg}
+                              rowForeground={rowFg}
+                              onChange={patch => updateRowStyle(idx, patch)}
+                              onApplyToAll={() =>
+                                applyRowStyleToAll({
+                                  height: rowHeight,
+                                  paddingX: padX,
+                                  paddingY: padY,
+                                  background: rowBg,
+                                  foreground: rowFg,
+                                })
+                              }
+                            />
+                          </div>
                         }
                       >
                         <Button
+                          data-row-gear="true"
                           size="small"
-                          type={hasRowCustomStyle ? "primary" : "tertiary"}
-                          theme={hasRowCustomStyle ? "light" : "borderless"}
+                          type={
+                            hasRowCustomStyle || openRowPopoverIdx === idx
+                              ? "primary"
+                              : "tertiary"
+                          }
+                          theme={
+                            hasRowCustomStyle || openRowPopoverIdx === idx
+                              ? "light"
+                              : "borderless"
+                          }
                           icon={<IconSetting size="small" />}
                           className="operation-btn font-sans"
                           aria-label={t("board.rowSettings.rowTitle", {
                             index: idx + 1,
                           })}
+                          onClick={e => {
+                            e.stopPropagation();
+                            setOpenRowPopoverIdx(prev => {
+                              const next = prev === idx ? null : idx;
+                              setHoveredRowIdx(next);
+                              if (next !== null) setEditingItem(null);
+                              return next;
+                            });
+                          }}
                         >
-                          {hasRowCustomStyle ? `${rowHeight}` : null}
+                          {rowHeight !== DEFAULT_ROW_HEIGHT
+                            ? `${rowHeight}`
+                            : null}
                         </Button>
                       </Popover>
                       <Button
@@ -1958,7 +2119,7 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
                           left: "100%",
                           top: "50%",
                           transform: "translateY(-50%)",
-                          marginLeft: 8 + boardBorderWidth,
+                          marginLeft: 8 + totalBoardPadX,
                         }}
                       >
                         <span className="row-seam-toggle-line" />
@@ -1982,19 +2143,15 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
                 onToggleInspector={() => {
                   setStylePanelOpen(v => {
                     const next = !v;
-                    if (next) setEditingItem(null);
+                    if (next) {
+                      setEditingItem(null);
+                      setOpenRowPopoverIdx(null);
+                    }
                     return next;
                   });
                 }}
                 hasCustomStyles={
-                  hasBoardStyleOverrides ||
-                  rowStyles.some(
-                    s =>
-                      (s?.height !== undefined &&
-                        s.height !== DEFAULT_ROW_HEIGHT) ||
-                      (s?.paddingX ?? 0) > 0 ||
-                      (s?.paddingY ?? 0) > 0
-                  )
+                  hasBoardStyleOverrides || rowStyles.some(isRowStyleCustom)
                 }
               />
               <BoardInspectorDrawer
@@ -2009,7 +2166,9 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
                 currentTheme={currentTheme}
                 isCompact={isCompact}
                 boardBackground={boardBackground}
+                onBoardBackgroundChange={onBoardBackgroundChange}
                 boardForeground={boardForeground}
+                onBoardForegroundChange={onBoardForegroundChange}
                 rowCount={rows.length}
                 rowStyles={rowStyles}
                 rowDividers={rowDividers}
@@ -2032,6 +2191,8 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
                 boardRadius={boardRadius}
                 boardBorderWidth={boardBorderWidth}
                 boardBorderColor={boardBorderColor}
+                boardPaddingX={boardPaddingX}
+                boardPaddingY={boardPaddingY}
                 effectiveBoardBorderColor={effectiveBoardBorderColor}
                 hasBoardStyleOverrides={hasBoardStyleOverrides}
                 onChangeGapWithDivider={setRowGapWithDivider}
@@ -2042,6 +2203,8 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
                 onChangeBoardRadius={setBoardRadius}
                 onChangeBoardBorderWidth={setBoardBorderWidth}
                 onChangeBoardBorderColor={setBoardBorderColor}
+                onChangeBoardPaddingX={setBoardPaddingX}
+                onChangeBoardPaddingY={setBoardPaddingY}
                 onResetBoardStyles={resetBoardStyles}
               />
               {/* 右侧停靠组件检查器（移动端底部抽屉），与「牌面与行设置」统一视觉 */}

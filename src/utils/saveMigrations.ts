@@ -237,6 +237,52 @@ function fillShenzhenTextWeights(data: VersionedData): VersionedData {
   };
 }
 
+/**
+ * 国铁 `Digit`（旧 `widthMode: "fit" | "block"`）与重庆 CRT / 成都 `NumAlphabet`
+ * （旧 `type: "fit" | "block"`）迁移为自定义左右边距 `padLeft` / `padRight`（幂等）：
+ *  - 重庆 CRT / 成都：`"block"` → 左右各 24px、`"fit"`（或缺省）→ 左右各 5px（与旧版像素完全一致）；删除旧 `type`；
+ *  - 国铁 Digit：`"block"` → 左右各 24px、`"fit"`（或缺省）→ 左右各 3px（原 `EDGE_PAD`）；删除旧 `widthMode`。
+ */
+const CR_DIGIT_TYPE = "themes.cr.components.Digit";
+const NUM_ALPHABET_TYPES = [
+  "themes.chongqing.components.NumAlphabet",
+  "themes.chengdu.components.NumAlphabet",
+];
+
+function migrateDigitMargins(data: VersionedData): VersionedData {
+  if (!Array.isArray(data.rows)) return data;
+  return {
+    ...data,
+    rows: mapRowItems(data.rows, item => {
+      if (NUM_ALPHABET_TYPES.includes(item.type)) {
+        const props: Record<string, any> = { ...item.props };
+        const hasLegacy = "type" in props;
+        const missingPad =
+          props.padLeft === undefined || props.padRight === undefined;
+        if (!hasLegacy && !missingPad) return item;
+        const fallbackPad = props.type === "block" ? 24 : 5;
+        if (props.padLeft === undefined) props.padLeft = fallbackPad;
+        if (props.padRight === undefined) props.padRight = fallbackPad;
+        delete props.type;
+        return { ...item, props };
+      }
+      if (item.type === CR_DIGIT_TYPE) {
+        const props: Record<string, any> = { ...item.props };
+        const hasLegacy = "widthMode" in props;
+        const missingPad =
+          props.padLeft === undefined || props.padRight === undefined;
+        if (!hasLegacy && !missingPad) return item;
+        const fallbackPad = props.widthMode === "block" ? 24 : 3;
+        if (props.padLeft === undefined) props.padLeft = fallbackPad;
+        if (props.padRight === undefined) props.padRight = fallbackPad;
+        delete props.widthMode;
+        return { ...item, props };
+      }
+      return item;
+    }),
+  };
+}
+
 /** MIGRATIONS[1] 表示把 version 1 的存档迁到 2，以此类推 */
 const MIGRATIONS: Record<number, Migration> = {
   // v1 → v2：北京旧版「文字」的单一「字距」拆成「中文字距 / 英文字距」
@@ -284,9 +330,12 @@ const MIGRATIONS: Record<number, Migration> = {
   // v6 → v7：北京新旧线路标的线路色从「色板键（colorKey）」改成「hex（color）」，
   // 编辑器才能用取色器选自定义色。老档按键查色板还原成 hex，老标牌颜色不变。
   6: data => ({ ...migrateBeijingLineColor(data), version: 7 }),
+  // v7 → v8：国铁「数字」与重庆 CRT「数字/字母」的「最窄 / 块」改为自定义左右边距
+  // （padLeft / padRight），旧字段按对应像素精准回填并移除。
+  7: data => ({ ...migrateDigitMargins(data), version: 8 }),
 };
 
-export const LATEST_SAVE_VERSION = 7;
+export const LATEST_SAVE_VERSION = 8;
 
 /** 把解析结果按注册表逐级迁移到最新版本；识别不了的结构原样返回，交给上层校验 */
 export function migrateSaveData(parsed: unknown): unknown {
@@ -309,6 +358,10 @@ export function migrateSaveData(parsed: unknown): unknown {
   // 深圳「文字」的中英字重是 v7 之后才加的字段（追加式，不升版本号），老档在这里补默认
   if (typeof data.version === "number" && data.version >= 7) {
     data = fillShenzhenTextWeights(data);
+  }
+  // 幂等修补：保证所有 v8 存档里的国铁 Digit / 重庆 NumAlphabet 均已迁为 padLeft / padRight
+  if (typeof data.version === "number" && data.version >= 8) {
+    data = migrateDigitMargins(data);
   }
   return data;
 }

@@ -13,7 +13,6 @@ import {
 import {
   fontEn,
   fontZh,
-  inkShift,
   measureInk,
   normalizeSvgLine,
   useFontsReady,
@@ -50,14 +49,15 @@ import { EDGE_PAD, ROW_H } from "./define/layout";
  *  - 水平：`x = inkShift(metrics, boxW, "center")` → 墨迹正中落在 `boxW / 2`
  *  - 垂直：`y = ROW_H / 2 + (inkAscent − inkDescent) / 2` → 墨迹正中落在 `ROW_H / 2`
  */
-export type DigitWidthMode = "fit" | "block";
 export type DigitSubStyle = "none" | "text" | "letter" | "custom";
 
 export interface DigitProps {
   /** 数字（1–2 位，如 "1" / "28"） */
   number?: string;
-  /** 宽度模式：最窄（紧凑贴合文字） / 块（至少正方形宽，适合站台/检票口独立数字块） */
-  widthMode?: DigitWidthMode;
+  /** 左边距（px，默认 3） */
+  padLeft?: number;
+  /** 右边距（px，默认 3） */
+  padRight?: number;
   /** 数字**墨迹高**（px），默认 44 */
   size?: number;
   /** 右下角模式：无 / 附小字（如「（南）」） / 检票口字母（如「A」「B」） / 自定义 */
@@ -83,8 +83,8 @@ const DEFAULT_SIZE = 44;
 const SIZE_MIN = 8;
 const SIZE_MAX = 64;
 
-/** 块模式下左右最小留白；块宽同时保底为 ROW_H（64px 正方形块） */
-const BLOCK_PAD = 14;
+const PAD_MIN = 0;
+const PAD_MAX = 120;
 
 const DEFAULT_CUSTOM_SUB_SIZE = 22;
 const SUB_SIZE_MIN = 6;
@@ -109,7 +109,8 @@ const DIGIT_WEIGHT = 700;
 
 export const digitDefaultProps: DigitProps = {
   number: "1",
-  widthMode: "fit",
+  padLeft: EDGE_PAD,
+  padRight: EDGE_PAD,
   size: DEFAULT_SIZE,
   subStyle: "none",
   subText: "",
@@ -134,10 +135,8 @@ export const digitEditorConfig = (
   return {
     forms: [
       digitFormItem(SCOPE, "number", 2),
-      commonSelectFormItem(t, SCOPE, "widthMode", "digitWidthMode", [
-        "fit",
-        "block",
-      ]),
+      numberFormItem(SCOPE, "padLeft", PAD_MIN, PAD_MAX, 1),
+      numberFormItem(SCOPE, "padRight", PAD_MIN, PAD_MAX, 1),
       numberFormItem(SCOPE, "size", SIZE_MIN, SIZE_MAX, 1),
       commonSelectFormItem(t, SCOPE, "subStyle", "digitSubStyle", [
         "none",
@@ -163,7 +162,8 @@ export const digitEditorConfig = (
 
 function Digit({
   number = digitDefaultProps.number,
-  widthMode = digitDefaultProps.widthMode,
+  padLeft = digitDefaultProps.padLeft,
+  padRight = digitDefaultProps.padRight,
   size = digitDefaultProps.size,
   subStyle = digitDefaultProps.subStyle,
   subText = digitDefaultProps.subText,
@@ -174,7 +174,8 @@ function Digit({
   background = digitDefaultProps.background,
 }: DigitProps) {
   const fontsReady = useFontsReady();
-  const isBlock = widthMode === "block";
+  const effPadL = clamp(padLeft, PAD_MIN, PAD_MAX, EDGE_PAD);
+  const effPadR = clamp(padRight, PAD_MIN, PAD_MAX, EDGE_PAD);
   const inkH = clamp(size, SIZE_MIN, SIZE_MAX, DEFAULT_SIZE);
   const customSubFs = clamp(
     subSize,
@@ -221,9 +222,7 @@ function Digit({
     const digitSpacing = spacingEm > 0 ? fontSize * spacingEm : 0;
 
     const computeBoxW = (contentW: number) =>
-      isBlock
-        ? Math.max(ROW_H, Math.ceil(contentW) + BLOCK_PAD * 2)
-        : Math.max(1, Math.ceil(contentW)) + EDGE_PAD * 2;
+      Math.max(1, Math.ceil(contentW)) + effPadL + effPadR;
 
     const y = ROW_H / 2 + (metrics.inkAscent - metrics.inkDescent) / 2;
     const sub = normalizeSvgLine(subText ?? "");
@@ -236,7 +235,7 @@ function Digit({
         fontSize,
         letterSpacing: digitSpacing,
         boxW,
-        x: inkShift(metrics, boxW, "center"),
+        x: effPadL + metrics.inkLeft,
         y,
         sub: null as null | {
           text: string;
@@ -285,7 +284,7 @@ function Digit({
 
     const totalInkW = metrics.inkWidth + effectiveGap + subMetrics.inkWidth;
     const boxW = computeBoxW(totalInkW);
-    const startL = (boxW - totalInkW) / 2;
+    const startL = effPadL;
     const digitBottomY = y + metrics.inkDescent;
 
     return {
@@ -306,7 +305,8 @@ function Digit({
     };
   }, [
     number,
-    isBlock,
+    effPadL,
+    effPadR,
     inkH,
     subStyle,
     subText,
@@ -321,7 +321,7 @@ function Digit({
       background={background}
       style={{
         height: ROW_H,
-        width: layout?.boxW ?? EDGE_PAD * 2,
+        width: layout?.boxW ?? effPadL + effPadR,
         display: "flex",
         alignItems: "center",
         color: fill,

@@ -56,6 +56,10 @@
         "compact": "Compacto",
         "comfortable": "Amplio"
       },
+      "colors": "Colores de la fila",
+      "background": "Fondo de la fila",
+      "foreground": "Primer plano predeterminado",
+      "followBoard": "Seguir al panel",
       "reset": "Restablecer",
       "resetAll": "Restablecer filas",
       "applyAll": "Aplicar a todas las filas"
@@ -68,8 +72,9 @@
       "reset": "Por defecto",
       "tabAppearance": "Apariencia",
       "tabRows": "Filas",
-      "rowsTabHint": "Abre una fila para ajustar altura y relleno; usa los interruptores entre filas para cada separador.",
+      "rowsTabHint": "Abre una fila para ajustar altura, relleno y colores; los interruptores controlan cada separador.",
       "betweenRowsDivider": "Separador fila {{from}}–{{to}}",
+      "sectionColors": "Colores predeterminados",
       "sectionFrame": "Esquinas y borde",
       "sectionDivider": "Línea separadora",
       "sectionRowGap": "Espacio entre filas",
@@ -90,7 +95,15 @@
       "dividerColor": "Color de línea",
       "boardRadius": "Radio de esquina",
       "boardBorderWidth": "Borde exterior",
-      "boardBorderColor": "Color del borde"
+      "boardBorderColor": "Color del borde",
+      "boardPadding": "Relleno del panel",
+      "boardPaddingX": "Horizontal",
+      "boardPaddingY": "Vertical",
+      "paddingPreset": {
+        "compact": "Compacto",
+        "comfortable": "Normal",
+        "spacious": "Amplio"
+      }
     },
     "dividerChip": "Línea",
     "addRowBelow": "Añadir fila debajo"
@@ -367,11 +380,8 @@
             "text": "Texto",
             "background": "Color de fondo",
             "foreground": "Color de primer plano",
-            "type": {
-              "displayName": "Tipo de ancho",
-              "fit": "Ajustado",
-              "block": "Bloque"
-            }
+            "padLeft": "Margen izquierdo",
+            "padRight": "Margen derecho"
           }
         },
         "Spacing": {
@@ -650,11 +660,8 @@
             "text": "Texto",
             "background": "Color de fondo",
             "foreground": "Color de primer plano",
-            "type": {
-              "displayName": "Tipo de ancho",
-              "fit": "Ajustado",
-              "block": "Bloque"
-            }
+            "padLeft": "Margen izquierdo",
+            "padRight": "Margen derecho"
           }
         },
         "Spacing": {
@@ -3363,10 +3370,6 @@
           "simsun": "SimSun",
           "fangsong": "FangSong"
         },
-        "digitWidthMode": {
-          "fit": "Ajustado",
-          "block": "Bloque"
-        },
         "ledPlatformStyle": {
           "classic": "Clásico (3 filas)",
           "coachColumn": "Columna de coches izq."
@@ -3381,9 +3384,8 @@
           "displayName": "Cifra",
           "props": {
             "number": "Número",
-            "widthMode": {
-              "displayName": "Modo de ancho"
-            },
+            "padLeft": "Margen izquierdo",
+            "padRight": "Margen derecho",
             "size": "Altura de la cifra",
             "subStyle": {
               "displayName": "Subíndice"
@@ -3628,6 +3630,279 @@
         "115": "Prohibido el acceso",
         "rail-logo": "Emblema de los Ferrocarriles de China",
         "crh-logo": "Hexie Hao (logotipo CRH)"
+      }
+    },
+    "london": {
+      "displayName": "Metro de Londres",
+      "colors": {
+        "background": "Corporate White",
+        "foreground": "Underground Blue",
+        "border": "Corporate Grey",
+        "frameDarkGrey": "Corporate Dark Grey",
+        "wayOutBlack": "Way out Black",
+        "wayOutYellow": "Way out Yellow",
+        "corporateRed": "Corporate Red",
+        "corporateGreen": "Corporate Green",
+        "safetyBlue": "Safety Blue",
+        "transparent": "Transparent",
+        "lineBakerloo": "Bakerloo line",
+        "lineCentral": "Central line",
+        "lineCircle": "Circle line",
+        "lineDistrict": "District line",
+        "lineHammersmithCity": "Hammersmith & City line",
+        "lineJubilee": "Jubilee line",
+        "lineMetropolitan": "Metropolitan line",
+        "lineNorthern": "Northern line",
+        "linePiccadilly": "Piccadilly line",
+        "lineVictoria": "Victoria line",
+        "lineWaterlooCity": "Waterloo & City line",
+        "lineElizabeth": "Elizabeth line",
+        "lineOverground": "London Overground",
+        "lineLiberty": "Liberty line",
+        "lineLioness": "Lioness line",
+        "lineMildmay": "Mildmay line",
+        "lineSuffragette": "Suffragette line",
+        "lineWeaver": "Weaver line",
+        "lineWindrush": "Windrush line",
+        "lineDlr": "DLR",
+        "lineTrams": "London Trams",
+        "modeBuses": "London Buses",
+        "modeRiver": "London River Services"
+      },
+      "common": {
+        "weight": {
+          "normal": "Regular",
+          "medium": "Medium",
+          "bold": "Bold"
+        },
+        "direction": {
+          "left": "Left",
+          "right": "Right",
+          "up": "Up",
+          "down": "Down",
+          "upLeft": "Up-Left 45°",
+          "upRight": "Up-Right 45°",
+          "downLeft": "Down-Left 45°",
+          "downRight": "Down-Right 45°"
+        },
+        "arrowSide": {
+          "left": "Left",
+          "right": "Right",
+          "both": "Ambos lados",
+          "none": "None"
+        },
+        "widthMode": {
+          "standard": "Standard (1:4.08)",
+          "auto": "Fit Text"
+        },
+        "lineCount": {
+          "1": "1 Line",
+          "2": "2 Lines",
+          "3": "3 Lines"
+        },
+        "stripAlignV": {
+          "full": "Full Height",
+          "top": "Top",
+          "center": "Center",
+          "bottom": "Bottom"
+        },
+        "emphasis": {
+          "line": "Emphasize Line",
+          "direction": "Emphasize Direction"
+        },
+        "align": {
+          "left": "Left",
+          "center": "Center",
+          "right": "Right"
+        },
+        "alignV": {
+          "top": "Top",
+          "center": "Middle",
+          "bottom": "Bottom"
+        }
+      },
+      "icons": {
+        "roundel-underground": "Underground Roundel",
+        "roundel-overground": "Overground Roundel",
+        "roundel-elizabeth": "Elizabeth line Roundel",
+        "roundel-dlr": "DLR Roundel",
+        "roundel-trams": "London Trams Roundel",
+        "roundel-buses": "London Buses Roundel",
+        "roundel-river": "River Services Roundel",
+        "national-rail": "National Rail",
+        "airport": "Airport",
+        "buses-left": "Buses (Left)",
+        "buses-right": "Buses (Right)",
+        "taxi": "Taxi",
+        "rivercraft": "Rivercraft",
+        "trams": "Trams",
+        "cycles": "Cycles",
+        "parking": "Parking (P)",
+        "disabled": "Step-free / Wheelchair",
+        "pushchair": "Pushchair",
+        "men": "Men",
+        "women": "Women",
+        "baby-changing": "Baby Changing",
+        "tickets": "Tickets",
+        "luggage": "Luggage",
+        "information": "Information (i)",
+        "telephones": "Telephones",
+        "change": "Change",
+        "queue": "Queue",
+        "cctv": "CCTV"
+      },
+      "components": {
+        "WayOut": {
+          "displayName": "Way out",
+          "props": {
+            "text": "Text",
+            "arrowSide": {
+              "displayName": "Arrow Side"
+            },
+            "arrowDirection": {
+              "displayName": "Arrow Direction"
+            },
+            "rightArrowDirection": {
+              "displayName": "Dirección flecha derecha"
+            },
+            "patchHeight": "Patch Height",
+            "widthMode": {
+              "displayName": "Width Mode"
+            },
+            "patchColor": "Patch Color",
+            "textColor": "Text & Arrow Color",
+            "padX": "Horizontal Padding",
+            "offsetY": "Vertical Offset",
+            "background": "Background"
+          }
+        },
+        "LineDirection": {
+          "displayName": "Line Direction",
+          "props": {
+            "lineName": "Line Name",
+            "directionText": "Direction / Platform",
+            "emphasis": {
+              "displayName": "Emphasis"
+            },
+            "showStrip": "Show Line Colour Strip",
+            "lineCount": {
+              "displayName": "Lines Count"
+            },
+            "color1": "Line Color 1",
+            "color2": "Line Color 2",
+            "color3": "Line Color 3",
+            "stripHeight": "Strip Height",
+            "arrowSide": {
+              "displayName": "Arrow Side"
+            },
+            "arrowDirection": {
+              "displayName": "Arrow Direction"
+            },
+            "align": {
+              "displayName": "Alignment"
+            },
+            "textColor": "Text Color",
+            "padX": "Horizontal Padding",
+            "minWidth": "Min Width",
+            "background": "Background"
+          }
+        },
+        "LineStrip": {
+          "displayName": "Line Colour Strip",
+          "props": {
+            "lineCount": {
+              "displayName": "Lines Count"
+            },
+            "color1": "Line Color 1",
+            "color2": "Line Color 2",
+            "color3": "Line Color 3",
+            "alignV": {
+              "displayName": "Vertical Align"
+            },
+            "stripHeight": "Strip Height",
+            "fillRow": "Fill Row Width",
+            "width": "Fixed Width",
+            "background": "Background"
+          }
+        },
+        "Arrow": {
+          "displayName": "Arrow",
+          "props": {
+            "direction": {
+              "displayName": "Direction"
+            },
+            "size": "Size",
+            "color": "Color",
+            "offsetY": "Vertical Offset",
+            "padX": "Horizontal Padding",
+            "background": "Background"
+          }
+        },
+        "Icon": {
+          "displayName": "Pictogram",
+          "props": {
+            "icon": {
+              "displayName": "Symbol"
+            },
+            "size": "Size",
+            "useOfficialColor": "Use Official Colours",
+            "color": "Primary Color",
+            "secondaryColor": "Secondary / Cutout Color",
+            "offsetY": "Vertical Offset",
+            "padX": "Horizontal Padding",
+            "background": "Background"
+          }
+        },
+        "Text": {
+          "displayName": "Text",
+          "props": {
+            "text": "Content",
+            "fontSize": "Font Size",
+            "lineGap": "Line Gap",
+            "letterSpacing": "Letter Spacing",
+            "fontWeight": {
+              "displayName": "Weight"
+            },
+            "align": {
+              "displayName": "Horizontal Align"
+            },
+            "alignV": {
+              "displayName": "Vertical Align"
+            },
+            "offsetY": "Vertical Offset",
+            "padX": "Horizontal Padding",
+            "color": "Color",
+            "background": "Background"
+          }
+        },
+        "SpecLine": {
+          "displayName": "Divider Line",
+          "props": {
+            "width": "Thickness",
+            "height": "Height",
+            "color": "Color",
+            "padX": "Horizontal Padding"
+          }
+        },
+        "Spacing": {
+          "displayName": "Spacing",
+          "props": {}
+        },
+        "Blank": {
+          "displayName": "Blank",
+          "props": {
+            "width": "Width",
+            "background": "Background"
+          }
+        },
+        "TwoRowContainer": {
+          "displayName": "Two-Row Container",
+          "props": {
+            "minWidth": "Min Width",
+            "paddingY": "Vertical Padding",
+            "background": "Background"
+          }
+        }
       }
     }
   }

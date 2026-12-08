@@ -42,11 +42,24 @@ function App() {
     setDevCrash(true);
   }, []);
 
-  // 监听字体加载
+  // 监听字体加载（带 2.5s 硬超时兜底：移动端弱网或屏蔽外链字体时
+  // document.fonts.ready 可能长期 pending，绝不能让全屏 z-1000 加载遮罩永久卡死页面）
   useEffect(() => {
-    document.fonts.ready.then(() => {
+    let settled = false;
+    const done = () => {
+      if (settled) return;
+      settled = true;
       setFontsLoaded(true);
-    });
+    };
+    const fallbackTimer = window.setTimeout(done, 2500);
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(done, done);
+    } else {
+      done();
+    }
+    return () => {
+      window.clearTimeout(fallbackTimer);
+    };
   }, []);
 
   // 监听存档加载完成（通过 Editor 组件传递的回调）

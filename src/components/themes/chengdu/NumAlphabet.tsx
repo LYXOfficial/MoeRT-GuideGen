@@ -1,23 +1,25 @@
 import { useRef, useState, useEffect } from "react";
 import colors from "./define/colors";
 import type { EditorConfig } from "../../../interfaces/editor";
-import { Input, Select } from "@douyinfe/semi-ui";
+import { Input, InputNumber } from "@douyinfe/semi-ui";
 import CustomColorPicker from "../../CustomColorPicker";
 import { normalizeSvgLine } from "../../../utils/svgText";
 export interface NumAlphabetProps {
   text: string;
   foreground?: string;
   background?: string;
-  type?: "block" | "fit";
+  padLeft?: number;
+  padRight?: number;
 }
 export const numAlphabetDefaultProps: NumAlphabetProps = {
   text: "A",
   foreground: colors.foreground,
   background: colors.transparent,
-  type: "fit",
+  padLeft: 5,
+  padRight: 5,
 };
 export const numAlphabetEditorConfig = (
-  t: (key: string) => string
+  _t: (key: string) => string
 ): EditorConfig => ({
   forms: [
     {
@@ -26,18 +28,14 @@ export const numAlphabetEditorConfig = (
       element: <Input />,
     },
     {
-      key: "type",
-      label: "themes.chengdu.components.NumAlphabet.props.type.displayName",
-      element: (
-        <Select>
-          <Select.Option value="block">
-            {t("themes.chengdu.components.NumAlphabet.props.type.block")}
-          </Select.Option>
-          <Select.Option value="fit">
-            {t("themes.chengdu.components.NumAlphabet.props.type.fit")}
-          </Select.Option>
-        </Select>
-      ),
+      key: "padLeft",
+      label: "themes.chengdu.components.NumAlphabet.props.padLeft",
+      element: <InputNumber min={0} max={120} step={1} />,
+    },
+    {
+      key: "padRight",
+      label: "themes.chengdu.components.NumAlphabet.props.padRight",
+      element: <InputNumber min={0} max={120} step={1} />,
     },
     {
       key: "foreground",
@@ -56,7 +54,8 @@ function NumAlphabet({
   text = numAlphabetDefaultProps.text,
   foreground = numAlphabetDefaultProps.foreground,
   background = numAlphabetDefaultProps.background,
-  type = numAlphabetDefaultProps.type,
+  padLeft = numAlphabetDefaultProps.padLeft,
+  padRight = numAlphabetDefaultProps.padRight,
 }: NumAlphabetProps) {
   // 只把制表/换行换成空格（首尾、中间的空格全部保留），渲染侧配 xmlSpace="preserve"
   // 量宽和渲染必须用同一个串，否则空格数对不上（多空格被折叠/被丢掉的老毛病）
@@ -90,8 +89,8 @@ function NumAlphabet({
         className="h-16"
         style={{
           width: svgWidth,
-          marginLeft: type === "fit" ? 5 : 24,
-          marginRight: type === "fit" ? 5 : 24,
+          marginLeft: Math.max(0, Number(padLeft ?? 5) || 0),
+          marginRight: Math.max(0, Number(padRight ?? 5) || 0),
         }}
       >
         <svg width={svgWidth} height={64}>

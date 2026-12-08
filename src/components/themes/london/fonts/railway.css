@@ -1,0 +1,13 @@
+/* Railway Sans — SIL OFL 开源复刻 Edward Johnston 1916 伦敦地铁字体
+ * 托管于项目 R2 CDN；加载前或缺失字符回落到 Lato / 系统无衬线字体。 */
+@font-face {
+  font-family: "Railway Sans";
+  src: url("https://img.0v0.my/fonts/Railway.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --font-london: "Railway Sans", "Lato", "Helvetica Neue", Arial, sans-serif;
+}

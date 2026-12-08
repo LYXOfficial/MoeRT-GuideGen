@@ -24,10 +24,13 @@ pnpm dev                                  # 开发服务器（5173 端口，常�
 
 - 背景色等视觉验收依赖 5173 的热更新，改完组件让用户刷新查看即可。
 - 每完成一个改动都要 `tsc -b` + `biome check` + `build` 三绿。
+- **`pnpm-workspace.yaml` 里的 `verifyDepsBeforeRun: false` 不可删除**：pnpm v12 默认会在 `pnpm exec`/`pnpm build` 前校验 `storeDir`，沙盒内看不到外部 `/media/Coding/.pnpm-store` 会误判 `Unexpected store location` 并清空 `node_modules` 触发断网死等。
 - 除非用户在这一轮明确要求，否则不要擅自 `push`，依情况可以 `commit`。
 
 ## 2. 当前进度
 
+- ✅ **伦敦地铁**（2026-12-08）：`themes/london/`，**THEME_INDEX = 11**，10 组件（含双行容器）。
+  编辑器同轮追加**整板内边距**（`boardPaddingX` / `boardPaddingY`）。要点见 **§17**。
 - ✅ **中国铁路**（2026-12-07）：`themes/cr/`，**THEME_INDEX = 10**，10 组件 + 双行容器。
   范围只做悬挂吊牌 + 站名牌。要点与坑见 **§16**。
 - ✅ **深圳地铁**（2026-12-06，次日按实拍返工一轮 + `OperatorLogo`）：`themes/shenzhen/`，**THEME_INDEX = 9**。见 `agents/shenzhen.md`。
@@ -43,8 +46,8 @@ pnpm dev                                  # 开发服务器（5173 端口，常�
 
 ## 3. 主题架构契约（新主题必须遵守）
 
-1. `src/components/themes/themereg.ts` 的数组**顺序即 THEME_INDEX**（当前 11 项）：
-   `chongqing 0 / chengdu 1 / hongkong 2 / beijing 3 / beijingOld 4 / tokyo-metro 5 / shanghai 6 / guangzhou 7 / singapore 8 / shenzhen 9 / cr 10`。
+1. `src/components/themes/themereg.ts` 的数组**顺序即 THEME_INDEX**（当前 12 项）：
+   `chongqing 0 / chengdu 1 / hongkong 2 / beijing 3 / beijingOld 4 / tokyo-metro 5 / shanghai 6 / guangzhou 7 / singapore 8 / shenzhen 9 / cr 10 / london 11`。
    新增主题要同步：`themereg.ts`、`Background.tsx` 里的 `THEME_INDEX` 常量（取色器用它读色板）、
    `GuideBoard.tsx` 的 `bakeDropColors` 分支（哪些主题落板固化板色）、`DraggableItem.tsx`
    的 Spacing/SpecLine 注册、11 个语言包（`public/locales/<lang>/translation.json`，唯一真源）。
@@ -250,7 +253,7 @@ pnpm dev                                  # 开发服务器（5173 端口，常�
   element，`JSON.stringify` 不相等 → 被当新操作 push 并 `splice` 掉 redo。
 - 存档版本号：唯一取值点 `saveMigrations.ts` 的 `LATEST_SAVE_VERSION`；`isSaveData` 校验用**区间**；
   **追加式改动不升版本号**，破坏性改动才升 + 在 `MIGRATIONS` 里补迁移（迁移结果不写回 localStorage）。
-  当前 **7**：
+  当前 **8**：
   `MIGRATIONS[1]` 把北京旧版 `Text` 的旧 `letterSpacing` 拆成 `letterSpacingZh/En`（老值双份回填、旧键删除）；
   `MIGRATIONS[2]` 给重庆 / 成都 `Text` 补 `fontSizeZh/fontSizeEn/lineGap/offsetY`（渲染层本来有兜底，
   但**编辑弹窗读的是 props**，不补就显示空输入框），并按**当时的**默认值补 `digitMode: "prominent"`
@@ -262,7 +265,10 @@ pnpm dev                                  # 开发服务器（5173 端口，常�
   2026 风格要手动切；载入时也幂等补一次，覆盖「文字线路标后加」造成的空字段）；
   `MIGRATIONS[6]` 把北京新 / 旧四种线路标（`LineNum` / `TextLineNum` / `Line`）的 `colorKey`（色板键）
   改成 `color`（hex）：线路色不再是「只能选色板常量」的下拉，而是跟其它颜色字段一样的自由色
-  （编辑器走 `CustomColorPicker`，常量也换算成 hex）；老档按键查各自色板还原成 hex，颜色不变。
+  （编辑器走 `CustomColorPicker`，常量也换算成 hex）；老档按键查各自色板还原成 hex，颜色不变；
+  `MIGRATIONS[7]` 把国铁 `Digit`（旧 `widthMode: "fit" | "block"`）与重庆 CRT / 成都 `NumAlphabet`
+  （旧 `type: "fit" | "block"`）迁为自定义左右边距 `padLeft` / `padRight`（重庆/成都 `block → 24, fit → 5`；
+  国铁 `block → 24, fit → 3`），旧键删除，v8 载入时亦幂等兜底。
   三条都走同一个 `mapRowItems`，递归进容器 `props.children`；空串也当「没设」；rows 形状不对时原样
   留下给 `isSaveData` 拒收。**另外这个拆分在 `migrateSaveData` 里每次载入还会跑一次**
   （`splitChengduIconColors`，幂等：`iconFill` 已有有效颜色就跳过）——早期 v4 存档只跑过
@@ -379,9 +385,11 @@ key `themes.shenzhen`，**THEME_INDEX = 9**。官方没有公开的 VI / 导视�
   分隔线 `width 3`、数字 `size 44`。
 - **图形符号 59 项** = 国铁 18 + GB 39 + **品牌 2**（中国铁路路徽 `rail-logo`、和谐号 `crh-logo`）。
   下拉是**扁平列表**（不分组、无小标题）。
-- **图形符号 17 / 18 是强制双色**（标准 §4.1.4(1) 禁止类：黑信息 + 红色按国标）：
-  主色强制 `colors.ink`、第二色取 `innerFill`（默认 `colors.signRed`）；选中时编辑器**隐藏「图形颜色」**。
-  字形签名因此是 `{ color, secondary }`。
+- **图形符号 16 / 17 / 18 警示类**（按标准正文 p110/p111/p118 实际牌面图例修正）：
+  17 旅客止步 / 18 禁止通行**不再强制黑小人**，主色跟随 `fill`（深灰/蓝底配白、浅底铝板或白底圆盘可自选黑），
+  红斜杠/红圆环取 `innerFill`（默认 `colors.signRed`，仅双色符号显示）；16（三角）与 18（圆环）不套外部圆角方框，
+  撑满 `edge` 且 `plateColor` 走 `ground` 填充在其三角/圆形内部；17 铺满圆角方框并将描边叠在顶层使红斜杠顶角贴边。
+  字形签名 `{ color, secondary, ground }`。
 - ⚠️ **颜色字段的默认值不能是空串**：`ComponentsList` 给取色器的空值兜底色是
   `theme.colors.defaultBackground`（进站蓝）—— 空串会让「外框颜色」在编辑器里显示成**蓝色**而不是白色。
   `Icon.frameColor` / `Icon.innerFill` / `LocationSign` 的两个色都踩过，现在一律给真实 hex。
@@ -393,3 +401,17 @@ key `themes.shenzhen`，**THEME_INDEX = 9**。官方没有公开的 VI / 导视�
 - ⚠️ **删组件会打断已有存档**：删 `CoachPos` / `OperatorLogo` / `LocationSign`、改名 `PlatformNum`
   之后，引用了它们的旧存档载入时会弹「存档载入失败」（`isSaveData` 校验不过）。
   本轮是用户明确要求删的，**未升 `LATEST_SAVE_VERSION`、未写 MIGRATIONS**（主题仍在联调期）。
+
+## 17. 伦敦地铁主题（London Underground / TfL，2026-12-08）
+
+- key `themes.london`，**THEME_INDEX = 11**，代码 `src/components/themes/london/`；已同步 `themereg.ts`、
+  `Background.tsx`、`DraggableItem.tsx`（`LondonSpacing`、`LondonSpecLine` 与 `LineStrip` 的 `fillRow` 弹性拉伸）、11 份语言包。
+- **transparent 体系**：默认白底 `#FFFFFF` + 企业蓝字 `#0019A8`（`bakeDropColors` 走 `else`，**不要把 11 加进 `followsBoardColor`**）。
+- **权威依据**：`docs/london/raw/tfl-colour-standard.pdf`（Issue 11, Aug 2026，含 LU 11 线 + Elizabeth + Overground 2024 新 6 线 + DLR / Trams）
+  + `docs/london/raw/lu-signs-manual.pdf`（Issue 4, 201 页官方矢量手册）。
+- **字体**：`Railway Sans`（SIL OFL 开源，托管于 R2 `https://img.0v0.my/fonts/Railway.woff2`）。
+- **矢量提取**：
+  - 箭头 `icons/arrow.tsx`：手册 p23 官方两套独立字形——正向 5:4 网格（8 等分）与 45° 斜向 1:1 网格（11 等分），非单字形旋转。
+  - 图记 `icons/lu-pictograms.tsx` + `icons/icon-registry.tsx`：共 28 项（手册 p27 20 项官方图记 + p26 National Rail + 按 p06 实测几何构造的 7 种 TfL 模式小 Roundel）；不做墙面大型圆形站名 Roundel。
+- **组件（10 个）**：`WayOut`、`LineDirection`、`LineStrip`（支持 `fillRow` 铺满矮行）、`Arrow`、`Icon`、`Text`、`SpecLine`、`Spacing`、`Blank`、`TwoRowContainer`。
+- **同轮编辑器新增**：全牌整板内边距（`boardPaddingX` / `boardPaddingY`，上限 128px，叠加于 `boardBorderWidth` 内留白并同步偏移两侧行把手与操作按钮；可选字段追加，不升存档版本号）；单行行高下限放宽至 `MIN_ROW_HEIGHT = 8`（新增 `16` 快捷档位，适配伦敦通顶细色带）；全局默认前景色/背景色迁入「牌面与行 → 牌面外观」，同时在 `RowStyle` 追加可选 `background` / `foreground` 支持单行覆盖（行级 > 全牌 > 主题默认，落板固化与单行渲染同步生效，不升存档版本号）。

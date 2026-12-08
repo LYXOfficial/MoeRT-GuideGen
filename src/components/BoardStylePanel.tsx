@@ -24,11 +24,12 @@ import {
 import { useTranslation } from "react-i18next";
 import CustomColorPicker from "./CustomColorPicker";
 import themes from "./themes/themereg";
+import { excludeColorKeysFor } from "../utils/colorKeys";
 import type { RowStyle } from "../interfaces/editor";
 import type { ThemeDividerDefaults } from "../interfaces/theme";
 
 export const DEFAULT_ROW_HEIGHT = 64;
-export const MIN_ROW_HEIGHT = 24;
+export const MIN_ROW_HEIGHT = 8;
 export const MAX_ROW_HEIGHT = 192;
 export const MAX_ROW_PADDING_X = 128;
 export const MAX_ROW_PADDING_Y = 64;
@@ -53,17 +54,22 @@ const stopCanvasEvent = (e: React.SyntheticEvent) => {
 /* ===== 复用的单行样式编辑器（画板右侧 Popover & 检查器「行布局」共用） ===== */
 
 export interface RowStyleEditorContentProps {
+  currentTheme: number;
+  boardBackground?: string | null;
+  boardForeground?: string | null;
   rowIndex: number;
   rowCount: number;
   rowHeight: number;
   padX: number;
   padY: number;
+  rowBackground?: string;
+  rowForeground?: string;
   onChange: (patch: Partial<RowStyle>) => void;
   onApplyToAll?: () => void;
   compact?: boolean;
 }
 
-const HEIGHT_PRESETS = [40, 64, 88, 128];
+const HEIGHT_PRESETS = [16, 40, 64, 88, 128];
 const PADDING_PRESETS: Array<{ key: string; x: number; y: number }> = [
   { key: "none", x: 0, y: 0 },
   { key: "compact", x: 8, y: 4 },
@@ -71,18 +77,30 @@ const PADDING_PRESETS: Array<{ key: string; x: number; y: number }> = [
 ];
 
 export function RowStyleEditorContent({
+  currentTheme,
+  boardBackground,
+  boardForeground,
   rowIndex,
   rowCount,
   rowHeight,
   padX,
   padY,
+  rowBackground,
+  rowForeground,
   onChange,
   onApplyToAll,
   compact = false,
 }: RowStyleEditorContentProps) {
   const { t } = useTranslation();
+  const theme = themes[currentTheme][1];
+  const fallbackBg = boardBackground ?? theme.colors.defaultBackground;
+  const fallbackFg = boardForeground ?? theme.colors.defaultForeground;
   const isCustom =
-    rowHeight !== DEFAULT_ROW_HEIGHT || padX !== 0 || padY !== 0;
+    rowHeight !== DEFAULT_ROW_HEIGHT ||
+    padX !== 0 ||
+    padY !== 0 ||
+    Boolean(rowBackground) ||
+    Boolean(rowForeground);
 
   const matchedPaddingPreset =
     PADDING_PRESETS.find(p => p.x === padX && p.y === padY)?.key ?? "";
@@ -109,7 +127,13 @@ export function RowStyleEditorContent({
               type="primary"
               className="font-sans"
               onClick={() =>
-                onChange({ height: DEFAULT_ROW_HEIGHT, paddingX: 0, paddingY: 0 })
+                onChange({
+                  height: DEFAULT_ROW_HEIGHT,
+                  paddingX: 0,
+                  paddingY: 0,
+                  background: undefined,
+                  foreground: undefined,
+                })
               }
             >
               {t("board.rowSettings.reset")}
@@ -128,7 +152,7 @@ export function RowStyleEditorContent({
             size="small"
             min={MIN_ROW_HEIGHT}
             max={MAX_ROW_HEIGHT}
-            step={4}
+            step={2}
             value={rowHeight}
             suffix="px"
             style={{ width: 112 }}
@@ -169,6 +193,7 @@ export function RowStyleEditorContent({
         <RadioGroup
           type="button"
           buttonSize="small"
+          className="flex-wrap"
           value={HEIGHT_PRESETS.includes(rowHeight) ? rowHeight : ""}
           onChange={e => onChange({ height: Number(e.target.value) })}
         >
@@ -248,6 +273,79 @@ export function RowStyleEditorContent({
         </div>
       </div>
 
+      <Divider margin="2px" />
+
+      {/* 行配色（覆盖全局默认前景色 / 底板背景色） */}
+      <div className="flex flex-col gap-2">
+        <Typography.Text size="small" className="font-sans">
+          {t("board.rowSettings.colors")}
+        </Typography.Text>
+        <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center justify-between gap-2">
+              <Typography.Text
+                type="tertiary"
+                size="small"
+                className="font-sans"
+              >
+                {t("board.rowSettings.foreground")}
+              </Typography.Text>
+              {rowForeground && (
+                <button
+                  type="button"
+                  className="font-sans text-xs text-blue-600 hover:text-blue-500 dark:text-blue-400"
+                  onClick={() => onChange({ foreground: undefined })}
+                >
+                  {t("componentsList.boardForegroundReset")}
+                </button>
+              )}
+            </div>
+            <CustomColorPicker
+              currentTheme={currentTheme}
+              value={rowForeground ?? null}
+              fallbackColor={fallbackFg}
+              placeholder={t("board.rowSettings.followBoard")}
+              excludeKeys={excludeColorKeysFor(
+                theme.colors.colors,
+                "foreground"
+              )}
+              onChange={hex => onChange({ foreground: hex })}
+            />
+          </div>
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center justify-between gap-2">
+              <Typography.Text
+                type="tertiary"
+                size="small"
+                className="font-sans"
+              >
+                {t("board.rowSettings.background")}
+              </Typography.Text>
+              {rowBackground && (
+                <button
+                  type="button"
+                  className="font-sans text-xs text-blue-600 hover:text-blue-500 dark:text-blue-400"
+                  onClick={() => onChange({ background: undefined })}
+                >
+                  {t("componentsList.boardBackgroundReset")}
+                </button>
+              )}
+            </div>
+            <CustomColorPicker
+              currentTheme={currentTheme}
+              value={rowBackground ?? null}
+              fallbackColor={fallbackBg}
+              placeholder={t("board.rowSettings.followBoard")}
+              excludeKeys={[
+                "transparent",
+                ...excludeColorKeysFor(theme.colors.colors, "background"),
+              ]}
+              onChange={hex => onChange({ background: hex })}
+            />
+          </div>
+        </div>
+      </div>
+
       {/* 底部快捷动作 */}
       {(rowCount > 1 || (!compact && isCustom)) && (
         <div className="flex items-center justify-between gap-2 pt-2 border-t border-gray-200 dark:border-[#2e2e35]">
@@ -258,7 +356,13 @@ export function RowStyleEditorContent({
               type="tertiary"
               className="font-sans"
               onClick={() =>
-                onChange({ height: DEFAULT_ROW_HEIGHT, paddingX: 0, paddingY: 0 })
+                onChange({
+                  height: DEFAULT_ROW_HEIGHT,
+                  paddingX: 0,
+                  paddingY: 0,
+                  background: undefined,
+                  foreground: undefined,
+                })
               }
             >
               {t("board.rowSettings.reset")}
@@ -288,9 +392,12 @@ export function RowStyleEditorContent({
 function MiniBoardPreview({
   bg,
   fg,
+  rowStyles,
   radius,
   borderWidth,
   borderColor,
+  paddingX,
+  paddingY,
   dividerThickness,
   dividerInsetX,
   dividerColor,
@@ -298,9 +405,12 @@ function MiniBoardPreview({
 }: {
   bg: string;
   fg: string;
+  rowStyles?: RowStyle[];
   radius: number;
   borderWidth: number;
   borderColor: string;
+  paddingX: number;
+  paddingY: number;
   dividerThickness: number;
   dividerInsetX: number;
   dividerColor: string;
@@ -309,9 +419,15 @@ function MiniBoardPreview({
   const scaledRadius = Math.min(18, Math.round(radius * 0.55));
   const scaledBorder =
     borderWidth > 0 ? Math.max(1, Math.min(6, borderWidth * 0.7)) : 0;
+  const scaledPadX = Math.min(20, Math.round(paddingX * 0.35));
+  const scaledPadY = Math.min(12, Math.round(paddingY * 0.35));
   const scaledThick = Math.max(1, Math.min(5, dividerThickness));
   const scaledInsetPct = Math.min(28, Math.round((dividerInsetX / 128) * 32));
   const scaledGap = Math.min(10, Math.round(gapWithDivider * 0.6));
+  const row0Bg = rowStyles?.[0]?.background;
+  const row0Fg = rowStyles?.[0]?.foreground ?? fg;
+  const row1Bg = rowStyles?.[1]?.background;
+  const row1Fg = rowStyles?.[1]?.foreground ?? fg;
 
   return (
     <div
@@ -326,24 +442,31 @@ function MiniBoardPreview({
         style={{
           backgroundColor: bg,
           borderRadius: scaledRadius,
+          padding:
+            scaledPadX > 0 || scaledPadY > 0
+              ? `${scaledPadY}px ${scaledPadX}px`
+              : undefined,
           border:
             scaledBorder > 0
               ? `${scaledBorder}px solid ${borderColor}`
               : "1px solid rgba(128,128,128,0.25)",
         }}
       >
-        <div className="h-5 px-2.5 flex items-center gap-1.5">
+        <div
+          className="h-5 px-2.5 flex items-center gap-1.5"
+          style={{ backgroundColor: row0Bg }}
+        >
           <span
             className="w-2.5 h-2.5 rounded-[2px] shrink-0"
-            style={{ backgroundColor: fg, opacity: 0.75 }}
+            style={{ backgroundColor: row0Fg, opacity: 0.75 }}
           />
           <span
             className="h-1.5 w-14 rounded-full"
-            style={{ backgroundColor: fg, opacity: 0.65 }}
+            style={{ backgroundColor: row0Fg, opacity: 0.65 }}
           />
           <span
             className="ml-auto h-1.5 w-6 rounded-full"
-            style={{ backgroundColor: fg, opacity: 0.35 }}
+            style={{ backgroundColor: row0Fg, opacity: 0.35 }}
           />
         </div>
         <div
@@ -362,14 +485,17 @@ function MiniBoardPreview({
             }}
           />
         </div>
-        <div className="h-5 px-2.5 flex items-center gap-1.5">
+        <div
+          className="h-5 px-2.5 flex items-center gap-1.5"
+          style={{ backgroundColor: row1Bg }}
+        >
           <span
             className="w-2.5 h-2.5 rounded-full shrink-0"
-            style={{ backgroundColor: fg, opacity: 0.55 }}
+            style={{ backgroundColor: row1Fg, opacity: 0.55 }}
           />
           <span
             className="h-1.5 w-18 rounded-full"
-            style={{ backgroundColor: fg, opacity: 0.65 }}
+            style={{ backgroundColor: row1Fg, opacity: 0.65 }}
           />
         </div>
       </div>
@@ -456,7 +582,9 @@ export interface BoardInspectorDrawerProps {
   currentTheme: number;
   isCompact: boolean;
   boardBackground?: string | null;
+  onBoardBackgroundChange?: (color: string | null) => void;
   boardForeground?: string | null;
+  onBoardForegroundChange?: (color: string | null) => void;
   rowCount: number;
   rowStyles: RowStyle[];
   rowDividers: boolean[];
@@ -479,6 +607,8 @@ export interface BoardInspectorDrawerProps {
   boardRadius: number;
   boardBorderWidth: number;
   boardBorderColor?: string;
+  boardPaddingX: number;
+  boardPaddingY: number;
   effectiveBoardBorderColor: string;
   hasBoardStyleOverrides: boolean;
   onChangeGapWithDivider: (v: number | undefined) => void;
@@ -489,11 +619,19 @@ export interface BoardInspectorDrawerProps {
   onChangeBoardRadius: (v: number) => void;
   onChangeBoardBorderWidth: (v: number) => void;
   onChangeBoardBorderColor: (v: string | undefined) => void;
+  onChangeBoardPaddingX: (v: number) => void;
+  onChangeBoardPaddingY: (v: number) => void;
   onResetBoardStyles: () => void;
 }
 
 const RADIUS_PRESETS = [0, 6, 12, 20];
 const BORDER_PRESETS = [0, 1, 2, 4];
+const BOARD_PADDING_PRESETS: Array<{ key: string; x: number; y: number }> = [
+  { key: "none", x: 0, y: 0 },
+  { key: "compact", x: 8, y: 4 },
+  { key: "comfortable", x: 16, y: 8 },
+  { key: "spacious", x: 24, y: 16 },
+];
 const THICKNESS_PRESETS = [0.5, 1, 2, 4];
 const GAP_PRESETS = [0, 4, 8, 12];
 
@@ -505,7 +643,9 @@ export function BoardInspectorDrawer({
   currentTheme,
   isCompact,
   boardBackground,
+  onBoardBackgroundChange,
   boardForeground,
+  onBoardForegroundChange,
   rowCount,
   rowStyles,
   rowDividers,
@@ -528,6 +668,8 @@ export function BoardInspectorDrawer({
   boardRadius,
   boardBorderWidth,
   boardBorderColor,
+  boardPaddingX,
+  boardPaddingY,
   effectiveBoardBorderColor,
   hasBoardStyleOverrides,
   onChangeGapWithDivider,
@@ -538,6 +680,8 @@ export function BoardInspectorDrawer({
   onChangeBoardRadius,
   onChangeBoardBorderWidth,
   onChangeBoardBorderColor,
+  onChangeBoardPaddingX,
+  onChangeBoardPaddingY,
   onResetBoardStyles,
 }: BoardInspectorDrawerProps) {
   const { t } = useTranslation();
@@ -553,7 +697,9 @@ export function BoardInspectorDrawer({
     s =>
       (s?.height !== undefined && s.height !== DEFAULT_ROW_HEIGHT) ||
       (s?.paddingX ?? 0) > 0 ||
-      (s?.paddingY ?? 0) > 0
+      (s?.paddingY ?? 0) > 0 ||
+      Boolean(s?.background) ||
+      Boolean(s?.foreground)
   );
 
   const themeDefaultSummary =
@@ -667,14 +813,84 @@ export function BoardInspectorDrawer({
             <MiniBoardPreview
               bg={previewBg}
               fg={previewFg}
+              rowStyles={rowStyles}
               radius={boardRadius}
               borderWidth={boardBorderWidth}
               borderColor={effectiveBoardBorderColor}
+              paddingX={boardPaddingX}
+              paddingY={boardPaddingY}
               dividerThickness={effectiveDividerThickness}
               dividerInsetX={effectiveDividerInsetX}
               dividerColor={effectiveDividerColor}
               gapWithDivider={effectiveGapWithDivider}
             />
+
+            {/* 卡片 0：全牌默认配色（底板背景色 / 默认前景色） */}
+            <Card bodyStyle={{ padding: 12 }} className="font-sans">
+              <div className="flex flex-col gap-3">
+                <Typography.Text strong className="font-sans text-sm">
+                  {t("board.style.sectionColors")}
+                </Typography.Text>
+
+                {/* 全局默认前景色 */}
+                <div className="flex flex-col gap-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <Typography.Text size="small" className="font-sans">
+                      {t("componentsList.boardForeground")}
+                    </Typography.Text>
+                    {boardForeground && (
+                      <button
+                        type="button"
+                        className="font-sans text-xs text-blue-600 hover:text-blue-500 dark:text-blue-400"
+                        onClick={() => onBoardForegroundChange?.(null)}
+                      >
+                        {t("componentsList.boardForegroundReset")}
+                      </button>
+                    )}
+                  </div>
+                  <CustomColorPicker
+                    currentTheme={currentTheme}
+                    value={boardForeground ?? null}
+                    fallbackColor={theme.colors.defaultForeground}
+                    placeholder={t("editor.followTheme")}
+                    excludeKeys={excludeColorKeysFor(
+                      theme.colors.colors,
+                      "foreground"
+                    )}
+                    onChange={hex => onBoardForegroundChange?.(hex)}
+                  />
+                </div>
+
+                {/* 全局底板背景色 */}
+                <div className="flex flex-col gap-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <Typography.Text size="small" className="font-sans">
+                      {t("componentsList.boardBackground")}
+                    </Typography.Text>
+                    {boardBackground && (
+                      <button
+                        type="button"
+                        className="font-sans text-xs text-blue-600 hover:text-blue-500 dark:text-blue-400"
+                        onClick={() => onBoardBackgroundChange?.(null)}
+                      >
+                        {t("componentsList.boardBackgroundReset")}
+                      </button>
+                    )}
+                  </div>
+                  <CustomColorPicker
+                    currentTheme={currentTheme}
+                    value={boardBackground ?? null}
+                    fallbackColor={theme.colors.defaultBackground}
+                    placeholder={t("editor.followTheme")}
+                    excludeKeys={[
+                      "transparent",
+                      ...excludeColorKeysFor(theme.colors.colors, "background"),
+                    ]}
+                    onChange={hex => onBoardBackgroundChange?.(hex)}
+                  />
+                </div>
+              </div>
+            </Card>
 
             {/* 卡片 1：全牌圆角与边框 */}
             <Card
@@ -804,6 +1020,85 @@ export function BoardInspectorDrawer({
                       />
                     </div>
                   )}
+                </div>
+
+                <Divider margin="2px" />
+
+                {/* 整板内边距 */}
+                <div className="flex flex-col gap-2">
+                  <Typography.Text size="small" className="font-sans">
+                    {t("board.style.boardPadding")}
+                  </Typography.Text>
+                  <RadioGroup
+                    type="button"
+                    buttonSize="small"
+                    value={
+                      BOARD_PADDING_PRESETS.find(
+                        p => p.x === boardPaddingX && p.y === boardPaddingY
+                      )?.key ?? ""
+                    }
+                    onChange={e => {
+                      const preset = BOARD_PADDING_PRESETS.find(
+                        p => p.key === e.target.value
+                      );
+                      if (preset) {
+                        onChangeBoardPaddingX(preset.x);
+                        onChangeBoardPaddingY(preset.y);
+                      }
+                    }}
+                  >
+                    {BOARD_PADDING_PRESETS.map(p => (
+                      <Radio key={p.key} value={p.key}>
+                        {p.key === "none"
+                          ? t("board.style.none")
+                          : t(`board.style.paddingPreset.${p.key}`)}
+                      </Radio>
+                    ))}
+                  </RadioGroup>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="flex flex-col gap-1">
+                      <Typography.Text
+                        type="tertiary"
+                        size="small"
+                        className="font-sans"
+                      >
+                        {t("board.style.boardPaddingX")}
+                      </Typography.Text>
+                      <InputNumber
+                        size="small"
+                        min={0}
+                        max={128}
+                        step={2}
+                        value={boardPaddingX}
+                        suffix="px"
+                        style={{ width: "100%" }}
+                        onChange={val =>
+                          onChangeBoardPaddingX(clampNum(val, 0, 128, 0))
+                        }
+                      />
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      <Typography.Text
+                        type="tertiary"
+                        size="small"
+                        className="font-sans"
+                      >
+                        {t("board.style.boardPaddingY")}
+                      </Typography.Text>
+                      <InputNumber
+                        size="small"
+                        min={0}
+                        max={128}
+                        step={2}
+                        value={boardPaddingY}
+                        suffix="px"
+                        style={{ width: "100%" }}
+                        onChange={val =>
+                          onChangeBoardPaddingY(clampNum(val, 0, 128, 0))
+                        }
+                      />
+                    </div>
+                  </div>
                 </div>
               </div>
             </Card>
@@ -1082,8 +1377,14 @@ export function BoardInspectorDrawer({
               const rowH = rs.height ?? DEFAULT_ROW_HEIGHT;
               const px = rs.paddingX ?? 0;
               const py = rs.paddingY ?? 0;
+              const rowBg = rs.background;
+              const rowFg = rs.foreground;
               const isRowCustom =
-                rowH !== DEFAULT_ROW_HEIGHT || px !== 0 || py !== 0;
+                rowH !== DEFAULT_ROW_HEIGHT ||
+                px !== 0 ||
+                py !== 0 ||
+                Boolean(rowBg) ||
+                Boolean(rowFg);
               const isExpanded = expandedRow === idx;
               const isLast = idx === rowCount - 1;
               const hasDivider = !isLast && (rowDividers[idx] ?? showDividers);
@@ -1116,15 +1417,35 @@ export function BoardInspectorDrawer({
                             {idx + 1}
                           </Tag>
                           <div className="flex flex-col min-w-0 flex-1">
-                            <Typography.Text
-                              strong
-                              size="small"
-                              className="font-sans leading-tight"
-                            >
-                              {t("board.rowSettings.rowTitle", {
-                                index: idx + 1,
-                              })}
-                            </Typography.Text>
+                            <div className="flex items-center gap-1.5 min-w-0">
+                              <Typography.Text
+                                strong
+                                size="small"
+                                className="font-sans leading-tight truncate"
+                              >
+                                {t("board.rowSettings.rowTitle", {
+                                  index: idx + 1,
+                                })}
+                              </Typography.Text>
+                              {(rowBg || rowFg) && (
+                                <span className="inline-flex items-center gap-1 shrink-0">
+                                  {rowBg && (
+                                    <span
+                                      title={t("board.rowSettings.background")}
+                                      className="inline-block w-3 h-3 rounded-sm border border-black/20 dark:border-white/30"
+                                      style={{ backgroundColor: rowBg }}
+                                    />
+                                  )}
+                                  {rowFg && (
+                                    <span
+                                      title={t("board.rowSettings.foreground")}
+                                      className="inline-block w-2.5 h-2.5 rounded-full border border-black/20 dark:border-white/30"
+                                      style={{ backgroundColor: rowFg }}
+                                    />
+                                  )}
+                                </span>
+                              )}
+                            </div>
                             <Typography.Text
                               type="tertiary"
                               size="small"
@@ -1186,17 +1507,24 @@ export function BoardInspectorDrawer({
                       {isExpanded && (
                         <div className="px-3 pb-3 pt-2.5 border-t border-gray-200 dark:border-[#2e2e35]">
                           <RowStyleEditorContent
+                            currentTheme={currentTheme}
+                            boardBackground={boardBackground}
+                            boardForeground={boardForeground}
                             rowIndex={idx}
                             rowCount={rowCount}
                             rowHeight={rowH}
                             padX={px}
                             padY={py}
+                            rowBackground={rowBg}
+                            rowForeground={rowFg}
                             onChange={patch => onUpdateRowStyle(idx, patch)}
                             onApplyToAll={() =>
                               onApplyRowStyleToAll({
                                 height: rowH,
                                 paddingX: px,
                                 paddingY: py,
+                                background: rowBg,
+                                foreground: rowFg,
                               })
                             }
                           />

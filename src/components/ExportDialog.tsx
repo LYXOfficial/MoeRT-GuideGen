@@ -195,6 +195,7 @@ export const ExportDialog = ({
       //    主线程不再被大字体的 URI 编码和 base64 阻塞；
       //  - width/height 保持 1× 内层盒尺寸，倍率在栅格化时矢量放大，四角圆角与白框严丝合缝。
       guide.style.borderColor = "transparent";
+      guide.style.boxShadow = "none";
       const captureOptions = {
         width: baseWidth,
         height: baseHeight,

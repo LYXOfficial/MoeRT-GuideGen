@@ -33,13 +33,15 @@ import {
  * 空串会让取色器的色块退到 `ComponentsList` 给的 `fallbackColor`
  * （= 主题 `defaultBackground` = 进站蓝），编辑器里看着像「外框颜色是蓝色的」—— 踩过。
  *
- * ## 17 / 18 强制彩色
+ * ## 16 / 17 / 18 警示类符号
  *
- * 标准 §4.1.4(1)「禁止类标识…版面基准色建议采用铝板原色，信息采用黑色，**图形符号颜色按国标执行**。
- * 红色 C0 M100 Y100 K0，黑色 C0 M0 Y0 K100」。
- * 所以 **17 旅客止步**（黑图形 + 红斜杠）和 **18 禁止通行**（红圆环 + 红斜杠 + 黑图形）**不跟 `fill` 走**：
- * 主色强制 `colors.ink`、第二色取 `innerFill`（默认 `colors.signRed`）。
- * 选到这两个时编辑器**隐藏「图形颜色」**（强制项，改了也没用，不如不显示），只留「内部填充色」。
+ * 按标准正文实际牌面图例（PDF p110 点位⑥、p111 点位⑧⑨、p118 点位⑪）与国标 GB 2894：
+ *  - **17 旅客止步** / **18 禁止通行** 的小人不锁死黑色，而是跟随 `fill`（深灰/蓝底牌面为白色小人，
+ *    浅底铝板或白底圆盘可自由选黑色），红斜杠 / 红圆环走 `innerFill`（默认标准红 `colors.signRed`）。
+ *  - **16 小心站台间隙**（三角形）与 **18 禁止通行**（圆环）自带几何外轮廓，不套外部圆角方框，
+ *    直接撑满 `edge × edge`；`plateColor` 作为 `ground` 填充在其三角形 / 圆形内部（而非方形底块）。
+ *  - **17 旅客止步** 保留圆角方框，但字形铺满整个方框并将外框描边叠在最上层，
+ *    使红色斜杠从左上圆角内缘直通右下圆角内缘（还原 p111/p118 图例）。
  */
 const SIDE_GAP = 5;
 const SIZE_MIN = 20;
@@ -49,8 +51,14 @@ const DEFAULT_SIZE = 48;
 
 const SCOPE = "themes.cr.components.Icon.props";
 
-/** 强制彩色的图形符号（标准 §4.1.4(1) 禁止类，红黑双色，不跟前景色走） */
-const FORCED_COLOR_ICONS = new Set(["17", "18"]);
+/** 双色图形符号（17 旅客止步、18 禁止通行：人形跟 fill，红色斜杠/圆环跟 innerFill） */
+const DUAL_COLOR_ICONS = new Set(["17", "18"]);
+
+/** 自带几何外轮廓（无外部圆角方框，plateColor 填在自身三角/圆形内部） */
+const SHAPED_ICONS = new Set(["16", "18"]);
+
+/** 铺满圆角方框内缘的符号（17 旅客止步：红斜杠顶满圆角对角，描边叠在最上层） */
+const FULL_BLEED_FRAME_ICONS = new Set(["17"]);
 
 export interface IconProps {
   icon?: string;
@@ -125,15 +133,22 @@ export const iconEditorConfig = (t: (key: string) => string): EditorConfig => ({
       ),
     },
     numberFormItem(SCOPE, "size", SIZE_MIN, SIZE_MAX, 1),
+    colorFormItem(SCOPE, "fill"),
     {
-      // 17/18 是强制彩色，改「图形颜色」没有效果 —— 直接隐藏，避免用户以为坏了
-      ...colorFormItem(SCOPE, "fill"),
-      visible: props => !FORCED_COLOR_ICONS.has(String(props.icon ?? "")),
+      ...colorFormItem(SCOPE, "innerFill"),
+      visible: props => DUAL_COLOR_ICONS.has(String(props.icon ?? "")),
     },
-    colorFormItem(SCOPE, "innerFill"),
     colorFormItem(SCOPE, "plateColor"),
-    { key: "showFrame", label: `${SCOPE}.showFrame`, element: <Switch size="small" /> },
-    colorFormItem(SCOPE, "frameColor"),
+    {
+      key: "showFrame",
+      label: `${SCOPE}.showFrame`,
+      element: <Switch size="small" />,
+      visible: props => !SHAPED_ICONS.has(String(props.icon ?? "")),
+    },
+    {
+      ...colorFormItem(SCOPE, "frameColor"),
+      visible: props => !SHAPED_ICONS.has(String(props.icon ?? "")),
+    },
     ...backgroundFormItems(SCOPE),
   ],
 });
@@ -155,12 +170,22 @@ function Icon({
   const iconId = String(icon ?? "");
   const entry = pictogramById(iconId);
   const Glyph = entry?.glyph;
-  const forced = FORCED_COLOR_ICONS.has(iconId);
-  // 强制彩色：主色固定标准黑，第二色取「内部填充色」
-  const ink = forced ? colors.ink : fill;
-  const secondary = forced ? innerFill || colors.signRed : innerFill;
+  const isShaped = SHAPED_ICONS.has(iconId);
+  const isFullBleed = FULL_BLEED_FRAME_ICONS.has(iconId);
+  const secondary = DUAL_COLOR_ICONS.has(iconId)
+    ? innerFill || colors.signRed
+    : innerFill;
+  const ground =
+    isShaped && plateColor && plateColor !== colors.transparent
+      ? plateColor
+      : undefined;
   const frame = frameColor || fill;
-  const showBorder = showFrame !== false && !!frame;
+  const showBorder = !isShaped && showFrame !== false && !!frame;
+  const radius = FRAME_RADIUS_RATIO * edge;
+  const borderShadow = showBorder
+    ? `inset 0 0 0 ${FRAME_STROKE_RATIO * edge}px ${frame}`
+    : undefined;
+  const glyphSize = isShaped || isFullBleed ? edge : GLYPH_BOX_RATIO * edge;
 
   return (
     <div
@@ -177,13 +202,13 @@ function Icon({
         style={{
           width: edge,
           height: edge,
-          // 圆角方块内部 = 填充色；外层那层才是「背景色」
-          backgroundColor: plateColor,
-          borderRadius: FRAME_RADIUS_RATIO * edge,
-          // 关掉外框时不画描边，但圆角仍在（形状记忆不变）
-          boxShadow: showBorder
-            ? `inset 0 0 0 ${FRAME_STROKE_RATIO * edge}px ${frame}`
-            : undefined,
+          position: isFullBleed ? "relative" : undefined,
+          overflow: isFullBleed ? "hidden" : undefined,
+          // 自带几何外轮廓（16 三角 / 18 圆形）的填充走字形内 ground，不铺方形底块
+          backgroundColor: isShaped ? colors.transparent : plateColor,
+          borderRadius: isShaped ? 0 : radius,
+          // 17 旅客止步的描边叠在顶层以切齐红斜杠两端；其余普通图标直接画在容器上
+          boxShadow: isFullBleed ? undefined : borderShadow,
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -191,15 +216,28 @@ function Icon({
       >
         <div
           style={{
-            width: GLYPH_BOX_RATIO * edge,
-            height: GLYPH_BOX_RATIO * edge,
+            width: glyphSize,
+            height: glyphSize,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
           }}
         >
-          {Glyph ? <Glyph color={ink} secondary={secondary} /> : null}
+          {Glyph ? (
+            <Glyph color={fill} secondary={secondary} ground={ground} />
+          ) : null}
         </div>
+        {isFullBleed && borderShadow ? (
+          <div
+            style={{
+              position: "absolute",
+              inset: 0,
+              borderRadius: radius,
+              boxShadow: borderShadow,
+              pointerEvents: "none",
+            }}
+          />
+        ) : null}
       </div>
     </div>
   );

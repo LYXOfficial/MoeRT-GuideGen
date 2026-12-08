@@ -1173,16 +1173,18 @@ function LedScreen(props: LedScreenProps) {
   const extraColor = extraLineColor || row2Color;
   const innerFrameColor = innerBorderColor?.trim() ?? "";
 
+  const borderSideGuard = showBorder ? 2 : 0;
+
   return (
     <BackgroundBox
       background={background}
       style={{
         height: ROW_H,
-        width: boxW,
+        width: boxW + borderSideGuard * 2,
         display: "flex",
         alignItems: "stretch",
         justifyContent: "stretch",
-        padding: 0,
+        padding: borderSideGuard > 0 ? `0 ${borderSideGuard}px` : 0,
         boxSizing: "border-box",
       }}
     >

@@ -56,6 +56,10 @@
         "compact": "緊湊",
         "comfortable": "舒適"
       },
+      "colors": "行配色",
+      "background": "行背景色",
+      "foreground": "行預設前景色",
+      "followBoard": "跟隨牌面",
       "reset": "重設",
       "resetAll": "重設全部行",
       "applyAll": "套用至全部行"
@@ -68,8 +72,9 @@
       "reset": "恢復預設",
       "tabAppearance": "牌面外觀",
       "tabRows": "行佈局",
-      "rowsTabHint": "點擊行可調整行高與內邊距；用兩行之間的開關分別控制每條分隔綫。",
+      "rowsTabHint": "點擊行可調整行高、內邊距與行配色；用兩行之間的開關分別控制每條分隔綫。",
       "betweenRowsDivider": "{{from}}–{{to}} 行分隔綫",
+      "sectionColors": "預設配色",
       "sectionFrame": "圓角與邊框",
       "sectionDivider": "行分隔綫樣式",
       "sectionRowGap": "行間距離",
@@ -90,7 +95,15 @@
       "dividerColor": "綫條顏色",
       "boardRadius": "全牌圓角",
       "boardBorderWidth": "全牌邊框",
-      "boardBorderColor": "邊框顏色"
+      "boardBorderColor": "邊框顏色",
+      "boardPadding": "全牌內邊距",
+      "boardPaddingX": "左右內邊距",
+      "boardPaddingY": "上下內邊距",
+      "paddingPreset": {
+        "compact": "緊湊",
+        "comfortable": "舒適",
+        "spacious": "寬鬆"
+      }
     },
     "dividerChip": "分隔綫",
     "addRowBelow": "下方加一行"
@@ -366,11 +379,8 @@
             "text": "文本",
             "background": "背景色",
             "foreground": "前景色",
-            "type": {
-              "displayName": "寬度類型",
-              "fit": "最窄",
-              "block": "塊"
-            }
+            "padLeft": "左邊距",
+            "padRight": "右邊距"
           }
         },
         "Spacing": {
@@ -649,11 +659,8 @@
             "text": "文本",
             "background": "背景色",
             "foreground": "前景色",
-            "type": {
-              "displayName": "寬度類型",
-              "fit": "最窄",
-              "block": "塊"
-            }
+            "padLeft": "左邊距",
+            "padRight": "右邊距"
           }
         },
         "Spacing": {
@@ -3362,10 +3369,6 @@
           "simsun": "宋體 (SimSun)",
           "fangsong": "仿宋"
         },
-        "digitWidthMode": {
-          "fit": "最窄",
-          "block": "塊"
-        },
         "ledPlatformStyle": {
           "classic": "經典三行",
           "coachColumn": "左側車廂欄"
@@ -3380,9 +3383,8 @@
           "displayName": "數字",
           "props": {
             "number": "數字",
-            "widthMode": {
-              "displayName": "寬度模式"
-            },
+            "padLeft": "左邊距",
+            "padRight": "右邊距",
             "size": "數字高度",
             "subStyle": {
               "displayName": "右下角"
@@ -3627,6 +3629,279 @@
         "115": "禁止進入",
         "rail-logo": "中國鐵路路徽",
         "crh-logo": "和諧號（CRH 標誌）"
+      }
+    },
+    "london": {
+      "displayName": "倫敦地鐵風格",
+      "colors": {
+        "background": "純白底板",
+        "foreground": "倫敦地鐵深藍",
+        "border": "企業灰",
+        "frameDarkGrey": "深灰外框",
+        "wayOutBlack": "出口黑",
+        "wayOutYellow": "出口黄",
+        "corporateRed": "企業紅",
+        "corporateGreen": "安全綠",
+        "safetyBlue": "安全藍",
+        "transparent": "透明",
+        "lineBakerloo": "貝克盧綫",
+        "lineCentral": "中央綫",
+        "lineCircle": "環綫",
+        "lineDistrict": "區域綫",
+        "lineHammersmithCity": "咸默史密夫及城市綫",
+        "lineJubilee": "銀禧綫",
+        "lineMetropolitan": "大都會綫",
+        "lineNorthern": "北綫",
+        "linePiccadilly": "皮卡迪利綫",
+        "lineVictoria": "维多利亚綫",
+        "lineWaterlooCity": "滑鐵盧及城市綫",
+        "lineElizabeth": "伊利沙伯綫",
+        "lineOverground": "倫敦地上鐵",
+        "lineLiberty": "自由綫",
+        "lineLioness": "母獅綫",
+        "lineMildmay": "米尔德梅綫",
+        "lineSuffragette": "婦女參政綫",
+        "lineWeaver": "織布工綫",
+        "lineWindrush": "疾風綫",
+        "lineDlr": "碼頭區輕鐵 DLR",
+        "lineTrams": "倫敦有軌電車",
+        "modeBuses": "倫敦巴士",
+        "modeRiver": "泰晤士河渡輪"
+      },
+      "common": {
+        "weight": {
+          "normal": "常規",
+          "medium": "中等",
+          "bold": "粗體"
+        },
+        "direction": {
+          "left": "向左",
+          "right": "向右",
+          "up": "向上",
+          "down": "向下",
+          "upLeft": "左上 45°",
+          "upRight": "右上 45°",
+          "downLeft": "左下 45°",
+          "downRight": "右下 45°"
+        },
+        "arrowSide": {
+          "left": "左侧",
+          "right": "右侧",
+          "both": "雙側",
+          "none": "無箭咀"
+        },
+        "widthMode": {
+          "standard": "標準比例 (1:4.08)",
+          "auto": "按文字自適應"
+        },
+        "lineCount": {
+          "1": "單綫",
+          "2": "雙綫等分",
+          "3": "三綫等分"
+        },
+        "stripAlignV": {
+          "full": "鋪滿整行",
+          "top": "贴顶",
+          "center": "居中",
+          "bottom": "贴底"
+        },
+        "emphasis": {
+          "line": "強調綫路名",
+          "direction": "強調方向/站台"
+        },
+        "align": {
+          "left": "左對齊",
+          "center": "居中",
+          "right": "右對齊"
+        },
+        "alignV": {
+          "top": "頂部對齊",
+          "center": "垂直居中",
+          "bottom": "底部對齊"
+        }
+      },
+      "icons": {
+        "roundel-underground": "倫敦地鐵 Roundel",
+        "roundel-overground": "倫敦地上鐵 Roundel",
+        "roundel-elizabeth": "伊利沙伯綫 Roundel",
+        "roundel-dlr": "碼頭區輕鐵 DLR Roundel",
+        "roundel-trams": "倫敦電車 Roundel",
+        "roundel-buses": "倫敦巴士 Roundel",
+        "roundel-river": "倫敦渡輪 Roundel",
+        "national-rail": "英國國鐵 National Rail",
+        "airport": "機場",
+        "buses-left": "巴士（向左）",
+        "buses-right": "巴士（向右）",
+        "taxi": "的士",
+        "rivercraft": "渡輪 / 遊船",
+        "trams": "有軌電車",
+        "cycles": "單車",
+        "parking": "停車場 (P)",
+        "disabled": "無障礙 / 輪椅",
+        "pushchair": "嬰兒車",
+        "men": "男洗手間",
+        "women": "女洗手間",
+        "baby-changing": "母婴室",
+        "tickets": "售票 / 車票",
+        "luggage": "行李",
+        "information": "詢問處 (i)",
+        "telephones": "公用電話",
+        "change": "零錢兌換",
+        "queue": "排隊等候",
+        "cctv": "閉路電視 CCTV"
+      },
+      "components": {
+        "WayOut": {
+          "displayName": "出口標誌 (Way out)",
+          "props": {
+            "text": "文字內容",
+            "arrowSide": {
+              "displayName": "箭咀位置"
+            },
+            "arrowDirection": {
+              "displayName": "箭咀方向"
+            },
+            "rightArrowDirection": {
+              "displayName": "右側箭咀方向"
+            },
+            "patchHeight": "黑塊高度",
+            "widthMode": {
+              "displayName": "寬度模式"
+            },
+            "patchColor": "底塊顏色",
+            "textColor": "文字与箭咀顏色",
+            "padX": "左右邊距",
+            "offsetY": "上下偏移",
+            "background": "背景色"
+          }
+        },
+        "LineDirection": {
+          "displayName": "綫路導向塊",
+          "props": {
+            "lineName": "綫路名稱",
+            "directionText": "方向 / 站台",
+            "emphasis": {
+              "displayName": "主次版式"
+            },
+            "showStrip": "顯示頂部綫路色帶",
+            "lineCount": {
+              "displayName": "共綫數量"
+            },
+            "color1": "綫路色 1",
+            "color2": "綫路色 2",
+            "color3": "綫路色 3",
+            "stripHeight": "色帶厚度",
+            "arrowSide": {
+              "displayName": "內置箭咀位置"
+            },
+            "arrowDirection": {
+              "displayName": "箭咀方向"
+            },
+            "align": {
+              "displayName": "對齊方式"
+            },
+            "textColor": "文字顏色",
+            "padX": "左右内邊距",
+            "minWidth": "最小寬度",
+            "background": "背景色"
+          }
+        },
+        "LineStrip": {
+          "displayName": "綫路色條",
+          "props": {
+            "lineCount": {
+              "displayName": "共綫數量"
+            },
+            "color1": "綫路色 1",
+            "color2": "綫路色 2",
+            "color3": "綫路色 3",
+            "alignV": {
+              "displayName": "垂直位置"
+            },
+            "stripHeight": "色條高度",
+            "fillRow": "自動鋪滿整行",
+            "width": "固定寬度",
+            "background": "背景色"
+          }
+        },
+        "Arrow": {
+          "displayName": "箭咀",
+          "props": {
+            "direction": {
+              "displayName": "方向"
+            },
+            "size": "大小",
+            "color": "顏色",
+            "offsetY": "上下偏移",
+            "padX": "左右邊距",
+            "background": "背景色"
+          }
+        },
+        "Icon": {
+          "displayName": "圖形符號",
+          "props": {
+            "icon": {
+              "displayName": "圖標"
+            },
+            "size": "大小",
+            "useOfficialColor": "使用官方標準色",
+            "color": "主色",
+            "secondaryColor": "輔助/反白色",
+            "offsetY": "上下偏移",
+            "padX": "左右邊距",
+            "background": "背景色"
+          }
+        },
+        "Text": {
+          "displayName": "文字",
+          "props": {
+            "text": "文本內容",
+            "fontSize": "字號",
+            "lineGap": "行間距",
+            "letterSpacing": "字距",
+            "fontWeight": {
+              "displayName": "字重"
+            },
+            "align": {
+              "displayName": "水平對齊"
+            },
+            "alignV": {
+              "displayName": "垂直對齊"
+            },
+            "offsetY": "上下偏移",
+            "padX": "左右邊距",
+            "color": "文字顏色",
+            "background": "背景色"
+          }
+        },
+        "SpecLine": {
+          "displayName": "分隔綫",
+          "props": {
+            "width": "綫寬",
+            "height": "高度",
+            "color": "顏色",
+            "padX": "左右邊距"
+          }
+        },
+        "Spacing": {
+          "displayName": "間距",
+          "props": {}
+        },
+        "Blank": {
+          "displayName": "空格",
+          "props": {
+            "width": "寬度",
+            "background": "背景色"
+          }
+        },
+        "TwoRowContainer": {
+          "displayName": "雙行容器",
+          "props": {
+            "minWidth": "最小寬度",
+            "paddingY": "上下内邊距",
+            "background": "背景色"
+          }
+        }
       }
     }
   }

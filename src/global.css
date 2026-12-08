@@ -179,6 +179,10 @@ body {
 }
 
 /* 拖拽中的组件永远在最上层（否则上面那条 :hover !important 会把它压回 40） */
+.guide-item-frame:focus,
+.guide-item-frame:focus-visible {
+  outline: none;
+}
 .guide-item-frame.is-dragging {
   z-index: 9999 !important;
 }

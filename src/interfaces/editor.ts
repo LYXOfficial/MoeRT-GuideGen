@@ -25,6 +25,10 @@ export interface RowStyle {
   paddingX?: number;
   /** 单行上下内边距（px，默认 0） */
   paddingY?: number;
+  /** 单行背景色覆盖（undefined = 跟随全局底板背景色） */
+  background?: string;
+  /** 单行默认前景色覆盖（undefined = 跟随全局默认前景色） */
+  foreground?: string;
 }
 
 export interface BoardConfig {
@@ -54,6 +58,10 @@ export interface BoardConfig {
   boardBorderWidth?: number;
   /** 全牌边框颜色（undefined = 跟随主题 defaultBorder） */
   boardBorderColor?: string;
+  /** 全牌左右内边距（px，默认 0） */
+  boardPaddingX?: number;
+  /** 全牌上下内边距（px，默认 0） */
+  boardPaddingY?: number;
 }
 
 export interface SaveData {

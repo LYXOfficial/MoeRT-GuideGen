@@ -9,6 +9,7 @@ import GuangzhouTheme from "./guangzhou/theme";
 import SingaporeTheme from "./singapore/theme";
 import ShenzhenTheme from "./shenzhen/theme";
 import CrTheme from "./cr/theme";
+import LondonTheme from "./london/theme";
 import type Theme from "../../interfaces/theme";
 
 const themes: [string, Theme][] = [
@@ -23,6 +24,7 @@ const themes: [string, Theme][] = [
   ["themes.singapore", SingaporeTheme],
   ["themes.shenzhen", ShenzhenTheme],
   ["themes.cr", CrTheme],
+  ["themes.london", LondonTheme],
 ];
 
 export default themes;

@@ -428,11 +428,18 @@ export function useTabConflict(): TabConflictHandle {
       schedule(50);
     };
     window.addEventListener("storage", onStorage);
-    // 关页前把锁让出来：对方不用等心跳过期（2.5s）就能接上
+    // 关页前把锁让出来：对方不用等心跳过期（2.5s）就能接上；
+    // 移动端 Safari 从 bfcache 切回前台时（pageshow）重新续跳拿锁，避免切回来失去保存权限
     const releaseOnHide = () => {
       clearOwnLock();
     };
+    const restoreOnShow = (event: PageTransitionEvent) => {
+      if (!event.persisted || cancelled || blocked) return;
+      if (holding) writeLock();
+      else schedule(0);
+    };
     window.addEventListener("pagehide", releaseOnHide);
+    window.addEventListener("pageshow", restoreOnShow);
 
     attempt();
     return () => {
@@ -442,6 +449,7 @@ export function useTabConflict(): TabConflictHandle {
       window.clearTimeout(verifyTimer);
       window.removeEventListener("storage", onStorage);
       window.removeEventListener("pagehide", releaseOnHide);
+      window.removeEventListener("pageshow", restoreOnShow);
       forceRef.current = () => {};
       channel?.close();
       yieldLock();

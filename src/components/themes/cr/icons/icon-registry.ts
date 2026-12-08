@@ -22,8 +22,8 @@ export interface PictogramEntry {
   category: string;
   /** 分组：国铁专用 / 国标通用 / 品牌标志 */
   group: "rail" | "gb" | "brand";
-  /** 字形；`secondary` = 内部填充色（17/18 的红色部分、多色品牌标） */
-  glyph: (props: { color?: string; secondary?: string }) => JSX.Element;
+  /** 字形；`secondary` = 17/18 的红色部分；`ground` = 16 三角 / 18 圆形的内部底衬填充 */
+  glyph: (props: { color?: string; secondary?: string; ground?: string }) => JSX.Element;
 }
 
 type RawEntry = Omit<PictogramEntry, "glyph">;
@@ -131,7 +131,7 @@ const GB_RAW: RawEntry[] = [
 
 type GlyphMap = Record<
   string,
-  (props: { color?: string; secondary?: string }) => JSX.Element
+  (props: { color?: string; secondary?: string; ground?: string }) => JSX.Element
 >;
 
 /**
@@ -150,7 +150,7 @@ const BRAND_RAW: {
   nameEn: string;
   category: string;
   group: "rail" | "gb" | "brand";
-  glyph: (props: { color?: string; secondary?: string }) => JSX.Element;
+  glyph: (props: { color?: string; secondary?: string; ground?: string }) => JSX.Element;
 }[] = [
   {
     id: "rail-logo",
@@ -160,7 +160,7 @@ const BRAND_RAW: {
     group: "brand",
     // RailLogoGlyph 是 FC<RailLogoGlyphProps>（返回 ReactNode），这里按字形契约收窄
     glyph: RailLogoGlyph as unknown as (
-      props: { color?: string; secondary?: string }
+      props: { color?: string; secondary?: string; ground?: string }
     ) => JSX.Element,
   },
   {
@@ -171,7 +171,7 @@ const BRAND_RAW: {
     group: "brand",
     // 单色官方矢量（Wikimedia Commons, CC0）；`secondary` 仅为对齐字形契约
     glyph: CrhLogoGlyph as unknown as (
-      props: { color?: string; secondary?: string }
+      props: { color?: string; secondary?: string; ground?: string }
     ) => JSX.Element,
   },
 ];

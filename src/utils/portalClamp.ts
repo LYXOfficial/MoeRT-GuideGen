@@ -25,12 +25,25 @@ const HIDDEN_PARK = -5000;
 
 function parseTranslate(style: string): { x: number; y: number } {
   if (!style || style === "none") return { x: 0, y: 0 };
+  // getComputedStyle(el).translate 返回带单位的字符串（如 "12px -40px"），
+  // 必须用 parseFloat 而不是 Number（Number("12px") 为 NaN，会导致读回恒为 0、
+  // 移动端小屏浮层反复越界震荡甚至卡死主线程）；单值时按 CSS 规范 y 为 0。
   const parts = style
     .split(/\s+/)
-    .map(Number)
+    .map(token => Number.parseFloat(token))
     .filter(n => Number.isFinite(n));
   if (!parts.length) return { x: 0, y: 0 };
-  return { x: parts[0] || 0, y: parts[1] ?? (parts[0] || 0) };
+  return { x: parts[0] || 0, y: parts[1] ?? 0 };
+}
+
+function isPortalRelatedNode(node: Node | null): boolean {
+  if (!node) return false;
+  const el = node instanceof Element ? node : node.parentElement;
+  if (!el) return false;
+  return Boolean(
+    el.closest(".semi-portal, .semi-portal-inner") ||
+      el.querySelector?.(".semi-portal-inner")
+  );
 }
 
 export function installPortalClamp(): () => void {
@@ -38,75 +51,77 @@ export function installPortalClamp(): () => void {
     return () => {};
   }
 
-  // 自触发保护：
-  // clampAll 自己会写 el.style.translate，而观察器盯的是全站 style/class 变化 ——
-  // 若「写进去的值」和「读回来的序列化值」不完全一致（例如 `12px 0px` 读回 `12px`），
-  // 就会 写 → 触发回调 → 再写 …… 死循环，表现是整个页面卡死（线上点开主题下拉就中招）。
-  // 所以：① 运行期间置 running，回调直接忽略；② 写完 takeRecords() 丢掉自己产生的记录；
-  // ③ 比较用数值差值，而不是序列化字符串。
+  // 自触发保护与节流：
+  // 1. 运行期间置 running 并在 finally 里 takeRecords() 丢弃自身写入记录；
+  // 2. 用 rAF 合并同一帧内密集的 DOM 变化，避免移动端触屏平移/缩放画布时每帧同步回流；
+  // 3. 仅在存在 .semi-portal-inner 且变更与 portal 相关时才测量，平时零开销。
   let observer: MutationObserver | null = null;
   let running = false;
-  let pendingAgain = false;
+  let scheduledRaf = 0;
 
   const clampAll = () => {
-    if (running) {
-      pendingAgain = true;
-      return;
-    }
+    scheduledRaf = 0;
+    if (running) return;
+    const portals = document.querySelectorAll<HTMLElement>(".semi-portal-inner");
+    if (portals.length === 0) return;
+
     running = true;
     try {
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
-      document
-        .querySelectorAll<HTMLElement>(".semi-portal-inner")
-        .forEach(el => {
-          const rect0 = el.getBoundingClientRect();
-          if (rect0.width === 0) return;
-          // Semi 把「还没显示 / 已隐藏」的浮层停在 (-9999, -9999)。
-          // 那不是「浮层跑到屏幕外」，而是它根本没出来 —— 这时去钳制它，反而会把它
-          // 从哨兵位置拽到画布外几千 px，之后 Semi 再摆到正确位置时我们的 translate
-          // 还留着，于是就「不卡了但弹不出来」（线上点主题下拉就是这个）。
-          // 看到哨兵就只把自己之前写的偏移清掉，然后跳过。
-          if (rect0.left < HIDDEN_PARK || rect0.top < HIDDEN_PARK) {
-            if (el.style.translate) el.style.translate = "";
-            return;
-          }
-          const cs = getComputedStyle(el);
-          if (cs.visibility === "hidden" || cs.display === "none") return;
+      const vw = window.visualViewport?.width ?? window.innerWidth;
+      const vh = window.visualViewport?.height ?? window.innerHeight;
+      portals.forEach(el => {
+        const rect0 = el.getBoundingClientRect();
+        if (rect0.width === 0) return;
+        // Semi 把「还没显示 / 已隐藏」的浮层停在 (-9999, -9999)。
+        // 看到哨兵就只把自己之前写的偏移清掉，然后跳过。
+        if (rect0.left < HIDDEN_PARK || rect0.top < HIDDEN_PARK) {
+          if (el.style.translate) el.style.translate = "";
+          return;
+        }
+        const cs = getComputedStyle(el);
+        if (cs.visibility === "hidden" || cs.display === "none") return;
 
-          // 当前 translate 从 rect 里减掉，还原 Semi 定位的原始位置
-          const cur = parseTranslate(cs.translate);
-          const rect = rect0;
-          const rawLeft = rect.left - cur.x;
-          const rawRight = rect.right - cur.x;
-          const rawTop = rect.top - cur.y;
-          const rawBottom = rect.bottom - cur.y;
-          let dx = 0;
-          let dy = 0;
-          if (rawBottom > vh - MARGIN) dy = vh - MARGIN - rawBottom;
-          if (rawTop + dy < MARGIN) dy = MARGIN - rawTop;
-          if (rawRight > vw - MARGIN) dx = vw - MARGIN - rawRight;
-          if (rawLeft + dx < MARGIN) dx = MARGIN - rawLeft;
-          // 已经在目标位置（误差 < 0.5px）就一个字都别写，否则又会触发观察器
-          if (Math.abs(cur.x - dx) < 0.5 && Math.abs(cur.y - dy) < 0.5) return;
-          el.style.translate = dx || dy ? `${dx}px ${dy}px` : "";
-        });
+        // 当前 translate 从 rect 里减掉，还原 Semi 定位的原始位置
+        const cur = parseTranslate(cs.translate);
+        const rawLeft = rect0.left - cur.x;
+        const rawRight = rect0.right - cur.x;
+        const rawTop = rect0.top - cur.y;
+        const rawBottom = rect0.bottom - cur.y;
+        let dx = 0;
+        let dy = 0;
+        if (rawBottom > vh - MARGIN) dy = vh - MARGIN - rawBottom;
+        if (rawTop + dy < MARGIN) dy = MARGIN - rawTop;
+        if (rawRight > vw - MARGIN) dx = vw - MARGIN - rawRight;
+        if (rawLeft + dx < MARGIN) dx = MARGIN - rawLeft;
+        // 已经在目标位置（误差 < 0.5px）就一个字都别写
+        if (Math.abs(cur.x - dx) < 0.5 && Math.abs(cur.y - dy) < 0.5) return;
+        el.style.translate = dx || dy ? `${dx}px ${dy}px` : "";
+      });
     } finally {
       running = false;
-      // 丢掉本函数自己写入引发的 mutation 记录
       observer?.takeRecords();
-      if (pendingAgain) {
-        pendingAgain = false;
-        queueMicrotask(clampAll);
-      }
     }
+  };
+
+  const scheduleClamp = () => {
+    if (running || scheduledRaf) return;
+    if (!document.querySelector(".semi-portal-inner")) return;
+    scheduledRaf = window.requestAnimationFrame(clampAll);
   };
 
   observer = new MutationObserver(records => {
     if (running) return;
     for (const r of records) {
-      if (r.type === "childList" || r.attributeName) {
-        clampAll();
+      if (r.type === "childList") {
+        if (
+          isPortalRelatedNode(r.target) ||
+          Array.from(r.addedNodes).some(isPortalRelatedNode)
+        ) {
+          scheduleClamp();
+          return;
+        }
+      } else if (r.attributeName && isPortalRelatedNode(r.target)) {
+        scheduleClamp();
         return;
       }
     }
@@ -117,13 +132,16 @@ export function installPortalClamp(): () => void {
     attributes: true,
     attributeFilter: ["style", "class"],
   });
-  window.addEventListener("resize", clampAll);
+  window.addEventListener("resize", scheduleClamp);
+  window.visualViewport?.addEventListener("resize", scheduleClamp);
   // 捕获阶段：弹窗内部滚动改变浮层相对位置时也要重新钳制
-  window.addEventListener("scroll", clampAll, true);
+  window.addEventListener("scroll", scheduleClamp, true);
 
   return () => {
+    if (scheduledRaf) window.cancelAnimationFrame(scheduledRaf);
     observer?.disconnect();
-    window.removeEventListener("resize", clampAll);
-    window.removeEventListener("scroll", clampAll, true);
+    window.removeEventListener("resize", scheduleClamp);
+    window.visualViewport?.removeEventListener("resize", scheduleClamp);
+    window.removeEventListener("scroll", scheduleClamp, true);
   };
 }

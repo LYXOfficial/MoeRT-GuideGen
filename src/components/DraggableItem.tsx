@@ -31,6 +31,8 @@ import ShenzhenSpacing from "./themes/shenzhen/Spacing";
 import ShenzhenSpecLine from "./themes/shenzhen/SpecLine";
 import CrSpacing from "./themes/cr/Spacing";
 import CrSpecLine from "./themes/cr/SpecLine";
+import LondonSpacing from "./themes/london/Spacing";
+import LondonSpecLine from "./themes/london/SpecLine";
 
 export default function DraggableItem({
   id,
@@ -105,7 +107,7 @@ export default function DraggableItem({
     const measure = () => {
       if (!el.offsetWidth) return;
       const measured = el.getBoundingClientRect().width / el.offsetWidth;
-      if (Number.isFinite(measured) && measured > 0.1 && measured < 8) {
+      if (Number.isFinite(measured) && measured > 0.02 && measured < 16) {
         scaleRef.current = measured;
       }
     };
@@ -140,7 +142,11 @@ export default function DraggableItem({
     childType === GuangzhouSpacing ||
     childType === SingaporeSpacing ||
     childType === ShenzhenSpacing ||
-    childType === CrSpacing;
+    childType === CrSpacing ||
+    childType === LondonSpacing;
+  const isFlexFill =
+    boardItemType === "themes.london.components.LineStrip" &&
+    Boolean((data as Record<string, any> | undefined)?.boardItem?.props?.fillRow);
   const isSpecLine =
     (typeof boardItemType === "string" && boardItemType.includes("SpecLine")) ||
     childType === ChengduSpecLine ||
@@ -153,7 +159,8 @@ export default function DraggableItem({
     childType === GuangzhouSpecLine ||
     childType === SingaporeSpecLine ||
     childType === ShenzhenSpecLine ||
-    childType === CrSpecLine;
+    childType === CrSpecLine ||
+    childType === LondonSpecLine;
 
   // 组件之间为了压住 1px 接缝做了 -1px 相互挤压，而 hover / 选中又会把组件抬到邻居之上。
   // 命中测试同样按层级走，于是 1~3px 的分割线会被邻居整个盖住、基本点不到。
@@ -212,7 +219,8 @@ export default function DraggableItem({
     // 于是双行容器里的「间距」完全不工作。行的宽度由容器给定
     // （TwoRowContainer 会把每行撑到容器宽度），所以 flex:1 在这里是安全的；
     // 行还是 fit-content（首帧、还没测出宽度）时间距自然收成 0，不会撑歪。
-    flex: isSpacing ? "1" : "0 0 auto",
+    flex: isSpacing || isFlexFill ? "1" : "0 0 auto",
+    minWidth: isFlexFill ? 32 : undefined,
     width: (data && (data as any).parentWidth) || undefined,
     opacity: isDragging ? 0.5 : 1,
     touchAction: "none",
@@ -243,6 +251,9 @@ export default function DraggableItem({
       data-guide-spacing={isSpacing ? "true" : undefined}
       {...attributes}
       {...dragListeners}
+      // 本编辑器未启用 KeyboardSensor，保留 useSortable 默认的 tabIndex=0 只会在点击/按键拖拽时
+      // 触发浏览器原生焦点框与自动 focus-scroll，把行内容滚歪且无法滚回。覆写为 -1 彻底根治。
+      tabIndex={-1}
       // 注意：只能用 capture 变体。dnd-kit 的激活监听是通过 {...listeners}
       // 传进来的 onPointerDown / onTouchStart，直接写同名 prop 会把它覆盖掉、彻底拖不动。
       onPointerDownCapture={e => {
@@ -328,8 +339,8 @@ export default function DraggableItem({
         aria-hidden
       />
       {children}
-      {/* 间距组件：画一条拉到两端的双向箭头，和灰框一样只是编辑辅助，导出时不显示 */}
-      {isSpacing && !isDragging && (
+      {/* 间距与弹性线路色条：画一条拉到两端的双向箭头，和灰框一样只是编辑辅助，导出时不显示 */}
+      {(isSpacing || isFlexFill) && !isDragging && (
         <span
           className="guide-item-hint"
           style={{
@@ -341,8 +352,15 @@ export default function DraggableItem({
             display: "flex",
             alignItems: "center",
             pointerEvents: "none",
-            // 跟随灰框的开关：关掉时变成 transparent，整个箭头自然隐藏
-            color: "var(--guide-item-outline, transparent)",
+            // 随「组件虚线框」开关显隐，关闭时彻底去掉箭头（含阴影）
+            opacity: "var(--guide-item-hint-opacity, 0)",
+            // 弹性线路色条有实色底，用带柔和阴影的纯白箭头保证任意线路色上都清晰可辨
+            color: isFlexFill
+              ? "rgba(255, 255, 255, 0.92)"
+              : "var(--guide-item-outline, transparent)",
+            filter: isFlexFill
+              ? "drop-shadow(0 0 2px rgba(0, 0, 0, 0.55))"
+              : undefined,
           }}
         >
           <span
