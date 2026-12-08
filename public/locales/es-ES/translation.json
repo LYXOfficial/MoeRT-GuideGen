@@ -214,7 +214,16 @@
       "force": "Forzar la edición",
       "forceHint": "Al forzar, la otra pestaña se bloquea de inmediato y deja de guardar; sus cambios sin guardar se perderán."
     },
-    "followTheme": "Usar el valor predeterminado del tema"
+    "followTheme": "Usar el valor predeterminado del tema",
+    "close": "Cerrar",
+    "dockRight": "Acoplar a la derecha",
+    "dragMove": "Arrastra para mover",
+    "duplicate": "Duplicar",
+    "reset": "Restablecer",
+    "sectionProps": "Propiedades",
+    "sectionColors": "Colores y apariencia",
+    "noProps": "Sin propiedades editables",
+    "insideContainer": "En contenedor"
   },
   "theme": {
     "toDark": "Cambiar al modo oscuro",

@@ -89,9 +89,8 @@ export function RowStyleEditorContent({
 
   return (
     <div
+      data-canvas-ui="true"
       className={`flex flex-col gap-3 font-sans ${compact ? "w-72 p-3" : ""}`}
-      onMouseDown={stopCanvasEvent}
-      onClick={stopCanvasEvent}
     >
       {compact && (
         <div className="flex items-center justify-between pb-2 border-b border-gray-200 dark:border-[#2e2e35]">
@@ -572,18 +571,31 @@ export function BoardInspectorDrawer({
   return (
     <div
       data-canvas-ui="true"
-      onMouseDown={stopCanvasEvent}
-      onTouchStart={stopCanvasEvent}
-      onWheel={stopCanvasEvent}
       className={
         isCompact
-          ? "absolute inset-x-3 bottom-18 z-40 max-h-[66dvh] flex flex-col rounded-xl border border-gray-200 dark:border-[#2e2e35] bg-white dark:bg-[#232429] overflow-hidden font-sans"
+          ? "mobile-palette-sheet fixed inset-x-0 bottom-0 z-50 flex flex-col rounded-t-2xl border-t border-gray-200 dark:border-[#2e2e35] bg-white dark:bg-[#16161a] shadow-2xl overflow-hidden font-sans"
           : "absolute top-3 right-3 bottom-20 z-40 w-[348px] max-w-[calc(100%-24px)] flex flex-col rounded-xl border border-gray-200 dark:border-[#2e2e35] bg-white dark:bg-[#232429] overflow-hidden font-sans"
       }
-      style={{ boxShadow: "0 4px 18px rgba(0, 0, 0, 0.14)" }}
+      style={
+        isCompact
+          ? {
+              maxHeight: "48dvh",
+              paddingBottom: "env(safe-area-inset-bottom)",
+            }
+          : { boxShadow: "0 4px 18px rgba(0, 0, 0, 0.14)" }
+      }
     >
+      {isCompact && (
+        <div className="shrink-0 flex justify-center pt-1.5 pb-0.5">
+          <span className="w-8 h-1 rounded-full bg-gray-300 dark:bg-[#3f4048]" />
+        </div>
+      )}
       {/* 顶部栏 */}
-      <div className="shrink-0 flex items-center justify-between gap-2 px-4 py-2.5 border-b border-gray-200 dark:border-[#2e2e35]">
+      <div
+        className={`shrink-0 flex items-center justify-between gap-2 ${
+          isCompact ? "px-3 py-1.5" : "px-4 py-2.5"
+        } border-b border-gray-200 dark:border-[#2e2e35]`}
+      >
         <Typography.Title heading={6} className="font-sans truncate">
           {t("board.style.panelTitle")}
         </Typography.Title>
@@ -648,10 +660,10 @@ export function BoardInspectorDrawer({
         </Tabs>
       </div>
 
-      {/* 内容滚动区：用 block 流 + space-y，避免 flex-col 压缩 Semi Card（Card 自带 overflow:hidden 会裁掉底部内容） */}
-      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 py-2.5 space-y-3">
+      {/* 内容滚动区：外层 block 滚动 + 内层 flex-col gap-3，避免 flex-col 压扁 Semi Card 且不受 .semi-card margin:0 吞掉 space-y */}
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 py-2.5">
         {activeTab === "appearance" ? (
-          <>
+          <div className="flex flex-col gap-3">
             <MiniBoardPreview
               bg={previewBg}
               fg={previewFg}
@@ -1053,10 +1065,10 @@ export function BoardInspectorDrawer({
                 </div>
               </div>
             </Card>
-          </>
+          </div>
         ) : (
           /* ===== Tab 2：行布局（Semi 原生卡片 + 行间分隔线开关） ===== */
-          <div className="space-y-1.5">
+          <div className="flex flex-col gap-2">
             <Typography.Text
               type="tertiary"
               size="small"

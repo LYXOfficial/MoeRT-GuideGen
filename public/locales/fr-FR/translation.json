@@ -214,7 +214,16 @@
       "force": "Forcer l’édition",
       "forceHint": "En forçant, l’autre onglet est immédiatement verrouillé et cesse d’enregistrer — ses modifications non enregistrées seront perdues."
     },
-    "followTheme": "Suivre le thème par défaut"
+    "followTheme": "Suivre le thème par défaut",
+    "close": "Fermer",
+    "dockRight": "Ancrer à droite",
+    "dragMove": "Glisser pour déplacer",
+    "duplicate": "Dupliquer",
+    "reset": "Réinitialiser",
+    "sectionProps": "Propriétés",
+    "sectionColors": "Couleurs et apparence",
+    "noProps": "Aucune propriété modifiable",
+    "insideContainer": "Dans le conteneur"
   },
   "theme": {
     "toDark": "Passer au mode sombre",

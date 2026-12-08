@@ -5,7 +5,7 @@ import {
   SortableContext,
   horizontalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { Button, Typography, Modal, Popover } from "@douyinfe/semi-ui";
+import { Button, Modal, Popover } from "@douyinfe/semi-ui";
 import { IconMinus, IconPlus, IconSetting } from "@douyinfe/semi-icons";
 import React, {
   useState,
@@ -18,7 +18,7 @@ import React, {
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import DraggableItem from "./DraggableItem";
-import CustomColorPicker from "./CustomColorPicker";
+import ItemEditorPanel from "./ItemEditorPanel";
 import {
   BoardBottomDock,
   BoardInspectorDrawer,
@@ -32,10 +32,8 @@ import {
   type InspectorTab,
 } from "./BoardStylePanel";
 import { useIsCompact } from "../hooks/useMediaQuery";
-import { excludeColorKeysFor } from "../utils/colorKeys";
-import { EditingPropsContext } from "./EditingPropsContext";
 import themes from "./themes/themereg.ts";
-import type { BoardConfig, PropForm, RowStyle } from "../interfaces/editor.ts";
+import type { BoardConfig, RowStyle } from "../interfaces/editor.ts";
 import type { GuideItem } from "../interfaces/guide";
 import type { ThemeDividerDefaults } from "../interfaces/theme";
 
@@ -312,12 +310,31 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
     const [isRestoring, setIsRestoring] = useState(false);
     const [editingItem, setEditingItem] = useState<{
       item: GuideItem;
-      position: { x: number; y: number };
-      /** 触发弹窗的组件矩形：定位时据此决定往左还是往右弹（position 是算出来的结果） */
-      anchor?: { left: number; right: number; top: number; bottom: number };
       parentId?: string;
     } | null>(null);
+    const openItemEditor = (item: GuideItem, parentId?: string) => {
+      // 打开组件检查器时收起右侧「牌面与行设置」，保持右侧始终清爽无重叠
+      setStylePanelOpen(false);
+      setHoveredRowIdx(null);
+      setHoveredGapIdx(null);
+      setEditingItem({ item, parentId });
+    };
     const configChangeTimeoutRef = useRef<number | null>(null);
+
+    /** 纯数据深拷贝（剥离函数引用，供复制组件 / 恢复默认属性使用） */
+    const clonePlain = <T,>(val: T): T => {
+      if (val == null || typeof val !== "object") return val;
+      if (Array.isArray(val)) return val.map(v => clonePlain(v)) as unknown as T;
+      const out: Record<string, any> = {};
+      for (const [k, v] of Object.entries(val as Record<string, any>)) {
+        if (typeof v === "function") continue;
+        out[k] = clonePlain(v);
+      }
+      return out as T;
+    };
+
+    const makeUniqueItemId = (type: string) =>
+      `${type}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 
     // ===== 递归处理双行容器内部的条目编辑/删除 =====
     // 双行容器里的元件存在容器 props.children 里，顶层行的 map / find
@@ -350,19 +367,8 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
         id: item.id,
         children: rebuiltChildren,
         currentTheme,
-        onItemClick: (e: React.MouseEvent, clicked: GuideItem) => {
-          const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
-          setEditingItem({
-            item: clicked,
-            position: { x: rect.right, y: rect.top },
-            anchor: {
-              left: rect.left,
-              right: rect.right,
-              top: rect.top,
-              bottom: rect.bottom,
-            },
-            parentId: item.id,
-          });
+        onItemClick: (_e: React.MouseEvent, clicked: GuideItem) => {
+          openItemEditor(clicked, item.id);
         },
       };
       return {
@@ -372,6 +378,74 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
           ? React.createElement(Comp as React.ElementType, containerProps)
           : item.element,
       };
+    };
+    const cloneGuideItem = (source: GuideItem): GuideItem => {
+      const newId = makeUniqueItemId(source.type);
+      const rawProps: Record<string, any> = {};
+      for (const [k, v] of Object.entries(source.props || {})) {
+        if (k === "element" || k === "onItemClick" || k === "children") continue;
+        if (typeof v === "function") continue;
+        rawProps[k] = clonePlain(v);
+      }
+      rawProps.id = newId;
+      rawProps.currentTheme = currentTheme;
+      if (isContainerItemType(source.type)) {
+        const kids =
+          (source.props?.children as GuideItem[][] | undefined) || [[], []];
+        const clonedChildren = kids.map(row =>
+          Array.isArray(row) ? row.map(child => cloneGuideItem(child)) : []
+        );
+        return makeContainerItem(
+          {
+            id: newId,
+            type: source.type,
+            props: rawProps,
+            element: source.element,
+          },
+          clonedChildren
+        );
+      }
+      return rebuildItemElement({
+        id: newId,
+        type: source.type,
+        props: rawProps,
+        element: source.element,
+      });
+    };
+    const duplicateItemDeep = (
+      sourceRows: GuideItem[][],
+      id: string
+    ): { rows: GuideItem[][]; cloned: GuideItem | null; parentId?: string } => {
+      let cloned: GuideItem | null = null;
+      let parentId: string | undefined;
+      const nextRows = sourceRows.map(row => {
+        const idx = row.findIndex(item => item.id === id);
+        if (idx !== -1) {
+          cloned = cloneGuideItem(row[idx]);
+          const copy = [...row];
+          copy.splice(idx + 1, 0, cloned);
+          return copy;
+        }
+        return row.map(item => {
+          const kids =
+            (item.props?.children as GuideItem[][] | undefined) || null;
+          if (!Array.isArray(kids) || cloned) return item;
+          let changed = false;
+          const nextKids = kids.map(subRow => {
+            if (!Array.isArray(subRow) || changed) return subRow;
+            const subIdx = subRow.findIndex(c => c.id === id);
+            if (subIdx === -1) return subRow;
+            cloned = cloneGuideItem(subRow[subIdx]);
+            parentId = item.id;
+            changed = true;
+            const copy = [...subRow];
+            copy.splice(subIdx + 1, 0, cloned);
+            return copy;
+          });
+          return changed ? makeContainerItem(item, nextKids) : item;
+        });
+      });
+      return { rows: nextRows, cloned, parentId };
     };
     const mapChildrenDeep = (
       rows: GuideItem[][],
@@ -438,11 +512,35 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
       );
     };
 
-    // 编辑弹窗全局Delete监听，保证无论焦点在弹窗内哪个元素都能Delete删除组件
+    // 编辑检查器键盘快捷键：
+    // - Esc：优先交由已展开的 Semi 下拉/取色面板关闭，否则关闭组件检查器
+    // - Delete：仅在焦点不在输入框/文本域内时删除选中组件（避免删字误删组件）
     useEffect(() => {
       if (!editingItem) return;
-      const handleDelete = (e: KeyboardEvent) => {
+      const isEditableTarget = (target: EventTarget | null) => {
+        const el = target as HTMLElement | null;
+        if (!el) return false;
+        const tag = el.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") {
+          return true;
+        }
+        if (el.isContentEditable) return true;
+        return !!el.closest?.(
+          'input, textarea, select, [contenteditable="true"]'
+        );
+      };
+      const handleKeyDown = (e: KeyboardEvent) => {
+        if (e.key === "Escape") {
+          const hasOpenSemiLayer = !!document.querySelector(
+            ".semi-select-option-list, .semi-colorPicker-popover, .semi-modal"
+          );
+          if (hasOpenSemiLayer) return;
+          setEditingItem(null);
+          return;
+        }
         if (e.key === "Delete" || e.key === "Del") {
+          if (isEditableTarget(e.target)) return;
+          e.preventDefault();
           const nextRows = removeItemDeep(rows, editingItem.item.id);
           setRows(nextRows);
           setEditingItem(null);
@@ -452,9 +550,9 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
           }
         }
       };
-      window.addEventListener("keydown", handleDelete);
+      window.addEventListener("keydown", handleKeyDown);
       return () => {
-        window.removeEventListener("keydown", handleDelete);
+        window.removeEventListener("keydown", handleKeyDown);
       };
     }, [editingItem, rows, onConfigChange, isRestoring]);
 
@@ -490,18 +588,16 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
       isRestoring,
     ]);
 
-    // ...existing code...
     const boardContentRef = useRef<HTMLDivElement>(null);
-    const popupRef = useRef<HTMLDivElement>(null);
 
-    // 处理点击外部关闭编辑框。
-    // 用 mousedown 判定（和以前一致）：弹窗是自己的 DOM，点它内部不会被当成「点外部」；
-    // 触屏点按后浏览器会补发一对兼容性鼠标事件，其中 mousedown 紧跟在 pointerup 之后，
-    // 而菜单正是在 pointerup 里打开的 → 会被自己这次补发的 mousedown 立刻关掉。
-    // 所以加一个「刚打开 400ms 内不判外部」的宽限期来挡住它，而不是改用 pointerdown
-    //（pointerdown 会绕过 Semi 浮层内部只拦 mousedown 的保护，导致选下拉就把菜单关掉）。
+    // 点击画布空白处关闭组件检查器：
+    // - 按下在检查器/Semi 浮层/组件卡片/画布悬浮控件内：不算点外部（拖取色器拖出窗外松手也不误关）
+    // - 在空白处按住拖动画布平移（位移 >= 6px）：保持检查器打开，方便缩放平移对照微调
+    // - 在空白处短点（位移 < 6px 且过了 400ms 触屏补发宽限期）：关闭检查器
     const POPUP_SELECTOR = [
       ".editing-popup",
+      "[data-canvas-ui]",
+      ".guide-item-frame",
       ".semi-portal",
       ".semi-popover",
       ".semi-popover-wrapper",
@@ -512,95 +608,78 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
       ".semi-tooltip-wrapper",
     ].join(",");
     const popupOpenedAtRef = useRef(0);
+    const outsidePressRef = useRef<{ x: number; y: number } | null>(null);
     useEffect(() => {
       if (editingItem) popupOpenedAtRef.current = Date.now();
     }, [editingItem?.item?.id]);
     useEffect(() => {
-      const handleClickOutside = (event: MouseEvent) => {
+      if (!editingItem) return;
+      const handlePointerDown = (event: PointerEvent) => {
         const target = event.target as Element | null;
-        if (!editingItem || !target?.closest) return;
-        // 刚打开的那一下（含触屏补发的 mousedown）不算「点外部」
+        // 有 Semi 下拉或取色面板展开时，点外部应先收起该浮层而不顺带关掉整个检查器
+        const hasOpenSemiLayer = !!document.querySelector(
+          ".semi-select-option-list, .semi-colorPicker-popover"
+        );
+        if (
+          hasOpenSemiLayer ||
+          !target?.closest ||
+          target.closest(POPUP_SELECTOR)
+        ) {
+          outsidePressRef.current = null;
+          return;
+        }
+        outsidePressRef.current = { x: event.clientX, y: event.clientY };
+      };
+      const handlePointerUp = (event: PointerEvent) => {
+        const start = outsidePressRef.current;
+        outsidePressRef.current = null;
+        if (!start) return;
         if (Date.now() - popupOpenedAtRef.current < 400) return;
-        // 点在编辑弹窗、或它拉出来的任何浮层里：不算「点外部」
-        if (target.closest(POPUP_SELECTOR)) return;
+        if (Math.hypot(event.clientX - start.x, event.clientY - start.y) >= 6) {
+          return;
+        }
         setEditingItem(null);
       };
-      document.addEventListener("mousedown", handleClickOutside);
+      document.addEventListener("pointerdown", handlePointerDown);
+      document.addEventListener("pointerup", handlePointerUp);
       return () => {
-        document.removeEventListener("mousedown", handleClickOutside);
+        document.removeEventListener("pointerdown", handlePointerDown);
+        document.removeEventListener("pointerup", handlePointerUp);
       };
     }, [editingItem]);
 
-    // 检查并调整编辑弹窗位置
+    // 移动端抽屉联动：通知外层画布把画板平滑露到抽屉上方，并与底部「组件列表」抽屉互斥
     useEffect(() => {
-      // 通知外层当前是否在编辑（用于禁用缩放等）
+      const open = isCompact && (!!editingItem || stylePanelOpen);
+      const key = editingItem
+        ? `item:${editingItem.item.id}`
+        : stylePanelOpen
+          ? "style"
+          : "";
       try {
-        const evt = new CustomEvent("guide-editing-change", {
-          detail: { isEditing: !!editingItem },
-        });
-        window.dispatchEvent(evt);
+        window.dispatchEvent(
+          new CustomEvent("guide-mobile-sheet-change", {
+            detail: { open, key },
+          })
+        );
       } catch {}
+    }, [isCompact, editingItem?.item?.id, stylePanelOpen]);
 
-      if (editingItem && popupRef.current) {
-        const popupEl = popupRef.current;
-        const { width, height } = popupEl.getBoundingClientRect();
-        const viewportWidth = window.innerWidth;
-        const viewportHeight = window.innerHeight;
-        const margin = 16;
-
-        let newX = editingItem.position.x;
-        let newY = editingItem.position.y;
-        const anchor = editingItem.anchor;
-
-        if (anchor) {
-          // 水平：优先贴在组件右侧；右边放不下就翻到左侧。
-          // 以前只是把弹窗「夹」回视口，组件靠右时弹窗会被推到最右边、
-          // 正好盖住组件本身（用户截图反馈过）。
-          const rightX = anchor.right;
-          const leftX = anchor.left - width;
-          if (rightX + width <= viewportWidth - margin) {
-            newX = rightX;
-          } else if (leftX >= margin) {
-            newX = leftX;
-          } else {
-            // 两侧都放不下：夹回视口内（此时只能盖住组件，聊胜于无）
-            newX = Math.min(Math.max(rightX, margin), viewportWidth - width - margin);
-          }
-
-          // 垂直：和组件顶部对齐；下方溢出就整体上移，上移后还越界就贴边
-          const maxY = viewportHeight - height - margin;
-          if (anchor.top <= maxY) {
-            newY = anchor.top;
-          } else {
-            newY = Math.min(anchor.bottom - height, maxY);
-          }
-          if (newY < margin) newY = margin;
-        } else {
-          // 老数据没有 anchor：沿用「夹回视口」的兜底
-          if (newX + width > viewportWidth - margin) {
-            newX = viewportWidth - width - margin;
-          }
-          if (newY + height > viewportHeight - margin) {
-            newY = viewportHeight - height - margin;
-          }
-          if (newX < margin) {
-            newX = margin;
-          }
-          if (newY < margin) {
-            newY = margin;
-          }
-        }
-
-        if (
-          newX !== editingItem.position.x ||
-          newY !== editingItem.position.y
-        ) {
-          setEditingItem(prev =>
-            prev ? { ...prev, position: { x: newX, y: newY } } : null
-          );
-        }
-      }
-    }, [editingItem]);
+    useEffect(() => {
+      const handleCloseInspectors = () => {
+        setEditingItem(null);
+        setStylePanelOpen(false);
+        setHoveredRowIdx(null);
+        setHoveredGapIdx(null);
+      };
+      window.addEventListener("guide-close-inspectors", handleCloseInspectors);
+      return () => {
+        window.removeEventListener(
+          "guide-close-inspectors",
+          handleCloseInspectors
+        );
+      };
+    }, []);
 
     // imperativeHandle 相关方法
     // 落板固化共用逻辑：顶层行 / 双行容器内部落子走同一套，避免分叉，
@@ -660,6 +739,7 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
       ref,
       () => ({
         clearBoard: () => {
+          setEditingItem(null);
           setRows([[]]);
           setRowStyles([{}]);
           setRowDividers([]);
@@ -1038,19 +1118,8 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
                     ...rowItem.props,
                     children: newChildren,
                     currentTheme,
-                    onItemClick: (e: React.MouseEvent, clickedItem: GuideItem) => {
-                      const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
-                      setEditingItem({
-                        item: clickedItem,
-                        position: { x: rect.right, y: rect.top },
-                        anchor: {
-                          left: rect.left,
-                          right: rect.right,
-                          top: rect.top,
-                          bottom: rect.bottom,
-                        },
-                        parentId: containerId,
-                      });
+                    onItemClick: (_e: React.MouseEvent, clickedItem: GuideItem) => {
+                      openItemEditor(clickedItem, containerId);
                     },
                   };
                   
@@ -1094,19 +1163,8 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
                       ...rowItem.props,
                       children: newChildren,
                       currentTheme,
-                      onItemClick: (e: React.MouseEvent, clickedItem: GuideItem) => {
-                        const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
-                        setEditingItem({
-                          item: clickedItem,
-                          position: { x: rect.right, y: rect.top },
-                          anchor: {
-                            left: rect.left,
-                            right: rect.right,
-                            top: rect.top,
-                            bottom: rect.bottom,
-                          },
-                          parentId: containerId,
-                        });
+                      onItemClick: (_e: React.MouseEvent, clickedItem: GuideItem) => {
+                        openItemEditor(clickedItem, containerId);
                       },
                     };
                     
@@ -1176,21 +1234,8 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
                   ...rowItem.props,
                   children: newChildren,
                   currentTheme,
-                  onItemClick: (e: React.MouseEvent, clickedItem: GuideItem) => {
-                    const rect = (
-                      e.currentTarget as HTMLElement
-                    ).getBoundingClientRect();
-                    setEditingItem({
-                      item: clickedItem,
-                      position: { x: rect.right, y: rect.top },
-                      anchor: {
-                        left: rect.left,
-                        right: rect.right,
-                        top: rect.top,
-                        bottom: rect.bottom,
-                      },
-                      parentId: containerId,
-                    });
+                  onItemClick: (_e: React.MouseEvent, clickedItem: GuideItem) => {
+                    openItemEditor(clickedItem, containerId);
                   },
                 };
 
@@ -1727,23 +1772,8 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
                                       // 那是「从组件列表拖入」的标记字段）
                                       boardItem: item,
                                     }}
-                                    onClick={e => {
-                                      const rect = (
-                                        e.currentTarget as HTMLElement
-                                      ).getBoundingClientRect();
-                                      setEditingItem({
-                                        item,
-                                        position: {
-                                          x: rect.right,
-                                          y: rect.top,
-                                        },
-                                        anchor: {
-                                          left: rect.left,
-                                          right: rect.right,
-                                          top: rect.top,
-                                          bottom: rect.bottom,
-                                        },
-                                      });
+                                    onClick={() => {
+                                      openItemEditor(item);
                                     }}
                                   >
                                     {/* 主题内容 memo 化：zoom 只影响外层 DraggableItem，
@@ -1808,9 +1838,17 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
                       }}
                     >
                       <Popover
-                        trigger="click"
+                        trigger={isCompact ? "click" : "hover"}
+                        mouseEnterDelay={120}
+                        mouseLeaveDelay={220}
+                        clickToHide={false}
                         position="right"
                         showArrow
+                        onVisibleChange={visible =>
+                          setHoveredRowIdx(prev =>
+                            visible ? idx : prev === idx ? null : prev
+                          )
+                        }
                         content={
                           <RowStyleEditorContent
                             compact
@@ -1836,9 +1874,6 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
                           theme={hasRowCustomStyle ? "light" : "borderless"}
                           icon={<IconSetting size="small" />}
                           className="operation-btn font-sans"
-                          title={t("board.rowSettings.rowTitle", {
-                            index: idx + 1,
-                          })}
                           aria-label={t("board.rowSettings.rowTitle", {
                             index: idx + 1,
                           })}
@@ -1944,7 +1979,13 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
                 boardWidth={boardWidth}
                 onBoardWidthChange={setBoardWidth}
                 inspectorOpen={stylePanelOpen}
-                onToggleInspector={() => setStylePanelOpen(v => !v)}
+                onToggleInspector={() => {
+                  setStylePanelOpen(v => {
+                    const next = !v;
+                    if (next) setEditingItem(null);
+                    return next;
+                  });
+                }}
                 hasCustomStyles={
                   hasBoardStyleOverrides ||
                   rowStyles.some(
@@ -2003,165 +2044,115 @@ const GuideBoardCols = memo(forwardRef<GuideBoardRef, GuideBoardProps>(
                 onChangeBoardBorderColor={setBoardBorderColor}
                 onResetBoardStyles={resetBoardStyles}
               />
+              {/* 右侧停靠组件检查器（移动端底部抽屉），与「牌面与行设置」统一视觉 */}
+              {editingItem && (
+                <ItemEditorPanel
+                  item={editingItem.item}
+                  currentTheme={currentTheme}
+                  isCompact={isCompact}
+                  insideContainer={!!editingItem.parentId}
+                  boundsElement={overlayHost}
+                  onPatchProps={patch => {
+                    setEditingItem(prev =>
+                      prev
+                        ? {
+                            ...prev,
+                            item: {
+                              ...prev.item,
+                              props: {
+                                ...prev.item.props,
+                                ...patch,
+                              },
+                            },
+                          }
+                        : null
+                    );
+                    setRows(prev =>
+                      mapChildrenDeep(prev, editingItem.item.id, it =>
+                        rebuildItemElement({
+                          ...it,
+                          props: {
+                            ...it.props,
+                            ...patch,
+                          },
+                        })
+                      )
+                    );
+                    if (onConfigChange && !isRestoring) {
+                      setTimeout(() => onConfigChange(), 50);
+                    }
+                  }}
+                  onDuplicate={() => {
+                    const { rows: nextRows, cloned, parentId } =
+                      duplicateItemDeep(rows, editingItem.item.id);
+                    if (!cloned) return;
+                    setRows(nextRows);
+                    setEditingItem({ item: cloned, parentId });
+                    if (onConfigChange && !isRestoring) {
+                      onConfigChange(true);
+                    }
+                  }}
+                  onReset={() => {
+                    const entry = themes[currentTheme][1].components.find(
+                      c => c.displayName === editingItem.item.type
+                    );
+                    if (!entry) return;
+                    const Comp = entry.component as any;
+                    const forms = Comp.getEditorConfig?.(t)?.forms ?? [];
+                    const colorKeys = new Set<string>(
+                      forms.map((f: { key: string }) => f.key)
+                    );
+                    const nextProps: Record<string, any> = {
+                      ...clonePlain(entry.defaultProps || {}),
+                      id: editingItem.item.id,
+                      currentTheme,
+                    };
+                    bakeDropColors(nextProps, colorKeys, editingItem.item.type);
+                    if (isContainerItemType(editingItem.item.type)) {
+                      nextProps.children = editingItem.item.props?.children;
+                      nextProps.onItemClick =
+                        editingItem.item.props?.onItemClick;
+                    }
+                    setEditingItem(prev =>
+                      prev
+                        ? {
+                            ...prev,
+                            item: {
+                              ...prev.item,
+                              props: nextProps,
+                            },
+                          }
+                        : null
+                    );
+                    setRows(prev =>
+                      mapChildrenDeep(prev, editingItem.item.id, it =>
+                        isContainerItemType(it.type)
+                          ? makeContainerItem(
+                              { ...it, props: nextProps },
+                              (it.props?.children as GuideItem[][]) || [[], []]
+                            )
+                          : rebuildItemElement({
+                              ...it,
+                              props: nextProps,
+                            })
+                      )
+                    );
+                    if (onConfigChange && !isRestoring) {
+                      onConfigChange(true);
+                    }
+                  }}
+                  onDelete={() => {
+                    setRows(prev => removeItemDeep(prev, editingItem.item.id));
+                    setEditingItem(null);
+                    if (onConfigChange && !isRestoring) {
+                      onConfigChange(true);
+                    }
+                  }}
+                  onClose={() => setEditingItem(null)}
+                />
+              )}
             </>,
             overlayHost
-          )}
-        {/* 编辑悬浮框 */}
-        {editingItem &&
-          createPortal(
-            <div
-              className="editing-popup bg-white dark:bg-[#232429]"
-              onClick={e => e.stopPropagation()}
-              ref={el => {
-                //@ts-ignore
-                popupRef.current = el;
-              }}
-              tabIndex={-1}
-              style={{
-                position: "fixed",
-                left: editingItem.position.x,
-                top: editingItem.position.y,
-                zIndex: 114,
-                padding: "16px",
-                boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
-                borderRadius: "16px",
-                width: 250,
-                // 弹窗内容可能比视口还高（如站点编号的卡片列表），
-                // 翻转/贴边都救不了「本身放不下」的情况：封顶后内部滚动。
-                // 用 dvh 跟随移动端地址栏收放（与项目其它地方一致）。
-                maxHeight: "calc(100dvh - 32px)",
-                overflowY: "auto",
-                fontFamily: themes[currentTheme][1].fontFamily,
-              }}
-            >
-              <Typography.Title heading={6}>
-                {t("editor.title")}
-              </Typography.Title>
-              {(() => {
-                // 从主题组件注册表中获取组件
-                const ComponentClass = themes[currentTheme][1].components.find(
-                  item => item.displayName === editingItem.item.type
-                )?.component;
-                if (!(ComponentClass as any).getEditorConfig) return null;
-
-                // 每次渲染时重新生成配置，以确保使用最新的props值
-                const config = (ComponentClass as any).getEditorConfig(t);
-
-                return (
-                  // 把当前组件的 props 下发给表单，供预览类元素跟随实时配色
-                  <EditingPropsContext.Provider
-                    value={editingItem.item.props || {}}
-                  >
-                    {config.forms
-                      .filter(
-                        (form: PropForm) =>
-                          !form.visible || form.visible(editingItem.item.props || {})
-                      )
-                      .map((form: PropForm, index: number) => (
-                      <div key={index} className="flex flex-col gap-1">
-                        <Typography.Text
-                          type="tertiary"
-                          size="small"
-                          className="mt-1.25"
-                        >
-                          {t(form.label)}
-                        </Typography.Text>
-                        {React.cloneElement(form.element as any, {
-                          checked: editingItem.item.props[form.key],
-                          value: (() => {
-                            const v = editingItem.item.props[form.key];
-                            if (v != null) return v;
-                            // 配色属性留空 = 跟随主题默认：
-                            // 传 null 让取色器显示「留空」占位而不是误显示白色，
-                            // 色块由 fallbackColor 显示实际生效的主题默认色
-                            if (
-                              form.key === "foreground" ||
-                              form.key === "background"
-                            ) {
-                              return null;
-                            }
-                            return v;
-                          })(),
-                          ...(form.element.type === CustomColorPicker
-                            ? {
-                                // 背景色不列「xx前景色」常量，前景色不列「xx背景色」
-                                excludeKeys: excludeColorKeysFor(
-                                  themes[currentTheme][1].colors.colors,
-                                  form.key
-                                ),
-                                fallbackColor:
-                                  form.key === "foreground"
-                                    ? themes[currentTheme][1].colors
-                                        .defaultForeground
-                                    : themes[currentTheme][1].colors
-                                        .defaultBackground,
-                                placeholder: t("editor.followTheme"),
-                              }
-                            : {}),
-                          onChange: (value: any) => {
-                            const patch =
-                              form.batch && value && typeof value === "object"
-                                ? (value as Record<string, any>)
-                                : { [form.key]: value };
-                            setEditingItem({
-                              ...editingItem,
-                              item: {
-                                ...editingItem.item,
-                                props: {
-                                  ...editingItem.item.props,
-                                  ...patch,
-                                },
-                              },
-                            });
-                            setRows(prev =>
-                              mapChildrenDeep(
-                                prev,
-                                editingItem.item.id,
-                                it =>
-                                  rebuildItemElement({
-                                    ...it,
-                                    props: {
-                                      ...it.props,
-                                      ...patch,
-                                    },
-                                  })
-                              )
-                            );
-                            // 触发配置变化通知（包含撤销历史保存）
-                            if (onConfigChange && !isRestoring) {
-                              setTimeout(() => onConfigChange(), 50);
-                            }
-                          },
-                        })}
-                      </div>
-                    ))}
-                    {/* 添加删除按钮 */}
-                    <div className="mt-4 pt-4 border-t border-solid border-gray-200 dark:border-[#2e2e35]">
-                      <Button
-                        type="danger"
-                        theme="outline"
-                        onClick={() => {
-                          setRows(prev =>
-                            removeItemDeep(prev, editingItem.item.id)
-                          );
-                          // 关闭编辑框
-                          setEditingItem(null);
-                          // 触发配置变化通知（包含撤销历史保存）
-                          if (onConfigChange && !isRestoring) {
-                            // 删除操作立即保存状态，避免被后续操作覆盖
-                            onConfigChange(true);
-                          }
-                        }}
-                        block
-                      >
-                        {t("editor.delete")}
-                      </Button>
-                    </div>
-                  </EditingPropsContext.Provider>
-                );
-              })()}
-            </div>,
-            document.body
           )}
       </div>
     );

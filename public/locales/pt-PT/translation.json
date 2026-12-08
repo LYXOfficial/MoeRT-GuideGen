@@ -214,7 +214,16 @@
       "force": "Forçar edição",
       "forceHint": "Ao forçar, o outro separador é bloqueado de imediato e deixa de guardar — as alterações não guardadas perdem-se."
     },
-    "followTheme": "Seguir a predefinição do tema"
+    "followTheme": "Seguir a predefinição do tema",
+    "close": "Fechar",
+    "dockRight": "Acoplar à direita",
+    "dragMove": "Arraste para mover",
+    "duplicate": "Duplicar",
+    "reset": "Repor",
+    "sectionProps": "Propriedades",
+    "sectionColors": "Cores e aspeto",
+    "noProps": "Sem propriedades editáveis",
+    "insideContainer": "No contentor"
   },
   "theme": {
     "toDark": "Mudar para o modo escuro",

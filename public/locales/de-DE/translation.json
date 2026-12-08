@@ -214,7 +214,16 @@
       "force": "Bearbeitung erzwingen",
       "forceHint": "Beim Übernehmen wird der andere Tab sofort gesperrt und speichert nicht mehr — ungespeicherte Änderungen dort gehen verloren."
     },
-    "followTheme": "Themastandard folgen"
+    "followTheme": "Themastandard folgen",
+    "close": "Schließen",
+    "dockRight": "Rechts andocken",
+    "dragMove": "Zum Verschieben ziehen",
+    "duplicate": "Duplizieren",
+    "reset": "Zurücksetzen",
+    "sectionProps": "Eigenschaften",
+    "sectionColors": "Farben & Darstellung",
+    "noProps": "Keine bearbeitbaren Eigenschaften",
+    "insideContainer": "Im Container"
   },
   "theme": {
     "toDark": "Zum dunklen Modus wechseln",

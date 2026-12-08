@@ -213,7 +213,16 @@
       "force": "强制接管编辑",
       "forceHint": "接管后另一个标签页会立即被锁定并停止保存，它未保存的修改会丢失。"
     },
-    "followTheme": "跟随主题默认"
+    "followTheme": "跟随主题默认",
+    "close": "关闭",
+    "dockRight": "停靠回右侧",
+    "dragMove": "拖动移动面板",
+    "duplicate": "复制组件",
+    "reset": "恢复默认",
+    "sectionProps": "属性设置",
+    "sectionColors": "颜色与外观",
+    "noProps": "此组件无可编辑属性",
+    "insideContainer": "容器内"
   },
   "theme": {
     "toDark": "切换到深色模式",

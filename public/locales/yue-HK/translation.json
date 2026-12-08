@@ -213,7 +213,16 @@
       "force": "強制接管編輯",
       "forceHint": "接管後另一個分頁會即刻鎖定並停止儲存，佢未儲存嘅改動會冇咗。"
     },
-    "followTheme": "跟隨主題預設"
+    "followTheme": "跟隨主題預設",
+    "close": "閂埋",
+    "dockRight": "貼返右邊",
+    "dragMove": "拖住移動面板",
+    "duplicate": "複製組件",
+    "reset": "還原預設",
+    "sectionProps": "屬性設定",
+    "sectionColors": "顏色同外觀",
+    "noProps": "呢個組件冇得編輯屬性",
+    "insideContainer": "容器入面"
   },
   "theme": {
     "toDark": "轉去深色模式",

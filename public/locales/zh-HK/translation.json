@@ -213,7 +213,16 @@
       "force": "強制接管編輯",
       "forceHint": "接管後另一個分頁會即時被鎖定並停止儲存，它未儲存的修改會失去。"
     },
-    "followTheme": "跟隨主題預設"
+    "followTheme": "跟隨主題預設",
+    "close": "關閉",
+    "dockRight": "停靠回右側",
+    "dragMove": "拖動移動面板",
+    "duplicate": "複製組件",
+    "reset": "恢復預設",
+    "sectionProps": "屬性設定",
+    "sectionColors": "顏色與外觀",
+    "noProps": "此組件無可編輯屬性",
+    "insideContainer": "容器內"
   },
   "theme": {
     "toDark": "切換到深色模式",

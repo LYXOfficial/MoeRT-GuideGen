@@ -213,7 +213,16 @@
       "force": "편집 강제 인수",
       "forceHint": "인수하면 다른 탭은 즉시 잠기고 저장도 중단됩니다. 저장하지 않은 변경 사항은 사라집니다."
     },
-    "followTheme": "테마 기본값 따름"
+    "followTheme": "테마 기본값 따름",
+    "close": "닫기",
+    "dockRight": "오른쪽에 고정",
+    "dragMove": "드래그하여 이동",
+    "duplicate": "복제",
+    "reset": "기본값 복원",
+    "sectionProps": "속성",
+    "sectionColors": "색상 및 모양",
+    "noProps": "편집 가능한 속성이 없습니다",
+    "insideContainer": "컨테이너 내부"
   },
   "theme": {
     "toDark": "다크 모드로 전환",

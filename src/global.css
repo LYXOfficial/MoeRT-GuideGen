@@ -318,6 +318,13 @@ html[lang="pt-PT"] {
   font-family: var(--font-sans) !important;
 }
 
+/* 组件编辑器里各主题自定义的卡片式数组编辑器（如站号/出口/车次列表）
+   在深色模式下柔化原浅灰边框，保持与 Semi 暗色主题统一 */
+html.dark .editing-popup .border-gray-300 {
+  border-color: #3a3b44;
+  background-color: rgba(255, 255, 255, 0.02);
+}
+
 /* 语言菜单固定用系统比例字体（不吃 --font-sans）：
    ① 列表里同时排着 简体/繁體/日本語/한국어/Русский/Deutsch…，在中文界面下
       西里尔和带音标拉丁会走 Blueaka 的 GBK 全角字形，一眼就是「全角」；

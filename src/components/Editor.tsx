@@ -578,6 +578,11 @@ export default function Editor({
   const [paletteOpen, setPaletteOpen] = useState(false);
   // 抽屉是否还挂在 DOM 上（关闭时留到滑出动画结束）
   const [paletteRendered, setPaletteRendered] = useState(false);
+  // 移动端底部「组件编辑 / 牌面设置」抽屉开关（由 GuideBoard 通过事件同步）
+  const [mobileInspectorSheet, setMobileInspectorSheet] = useState<{
+    open: boolean;
+    key: string;
+  }>({ open: false, key: "" });
 
   // 抽屉高度上限：**按设备实际可用高度**算，而不是写死 50vh。
   // 高屏按 56% 多露一些组件；矮屏 / 横屏自动收窄，保证上方总留得下能看见画布的
@@ -663,14 +668,32 @@ export default function Editor({
     document.addEventListener("pointermove", handlePointerMove);
     document.addEventListener("keydown", handleKeyDown);
 
-    // 监听来自 GuideBoard 的编辑态变化
+    // 监听来自 GuideBoard 的编辑态变化与移动端底部检查器抽屉开关
     const onEditingChange = (e: Event) => {
       const detail = (e as CustomEvent).detail as { isEditing: boolean };
       setIsEditingOpen(!!detail?.isEditing);
     };
+    const onMobileSheetChange = (e: Event) => {
+      const detail = (e as CustomEvent).detail as {
+        open?: boolean;
+        key?: string;
+      };
+      const open = !!detail?.open;
+      const key = detail?.key ?? "";
+      setMobileInspectorSheet(prev =>
+        prev.open === open && prev.key === key ? prev : { open, key }
+      );
+      if (open) {
+        setPaletteOpen(false);
+      }
+    };
     window.addEventListener(
       "guide-editing-change",
       onEditingChange as EventListener
+    );
+    window.addEventListener(
+      "guide-mobile-sheet-change",
+      onMobileSheetChange as EventListener
     );
 
     return () => {
@@ -679,6 +702,10 @@ export default function Editor({
       window.removeEventListener(
         "guide-editing-change",
         onEditingChange as EventListener
+      );
+      window.removeEventListener(
+        "guide-mobile-sheet-change",
+        onMobileSheetChange as EventListener
       );
     };
   }, [handleUndo, handleRedo]);
@@ -2338,17 +2365,18 @@ export default function Editor({
     if (!area) return null;
     const a = area.getBoundingClientRect();
     let bottom = a.bottom;
-    const sheet = document.querySelector(
-      ".mobile-palette-sheet"
-    ) as HTMLElement | null;
-    if (sheet) {
+    const sheets = document.querySelectorAll<HTMLElement>(
+      ".mobile-palette-sheet:not(.moert-sheet-closing)"
+    );
+    const viewportH = window.visualViewport?.height ?? window.innerHeight;
+    sheets.forEach(sheet => {
       const s = sheet.getBoundingClientRect();
-      const viewportH = window.visualViewport?.height ?? window.innerHeight;
+      if (!s.height) return;
       // 滑出/收起动画途中 s.top 不是它停稳后的位置（动画只改 transform），
       // 取更保守的那个，保证算出来的可见带不会比实际大
       const sheetTop = Math.min(s.top, viewportH - s.height);
       bottom = Math.min(bottom, sheetTop - 8);
-    }
+    });
     const height = Math.max(0, bottom - a.top);
     return {
       top: a.top,
@@ -2444,15 +2472,31 @@ export default function Editor({
     };
   }, [isCompact, fitToView]);
 
-  // 打开组件抽屉 / 抽屉高度变化：等它挂上 DOM 后，让画板露出到抽屉上方
-  // （只平移、不缩放）。收起抽屉时不再做任何适配，保留用户当前位置。
+  // 打开「组件列表」抽屉时收起移动端属性检查器抽屉，防止叠层
   useEffect(() => {
-    if (!isCompact || !paletteOpen || !paletteRendered) return;
+    if (!isCompact || !paletteOpen) return;
+    try {
+      window.dispatchEvent(new CustomEvent("guide-close-inspectors"));
+    } catch {}
+  }, [isCompact, paletteOpen]);
+
+  // 打开任意移动端底部抽屉 / 抽屉高度或内容变化：等它挂上 DOM 后，让画板露出到抽屉上方
+  // （只平移、不缩放）。收起抽屉时不再做任何适配，保留用户当前位置。
+  const anyMobileSheetOpen =
+    (paletteOpen && paletteRendered) || mobileInspectorSheet.open;
+  useEffect(() => {
+    if (!isCompact || !anyMobileSheetOpen) return;
     const rafId = requestAnimationFrame(() => revealBoard());
     return () => cancelAnimationFrame(rafId);
-  }, [isCompact, paletteOpen, paletteRendered, paletteMaxHeight, revealBoard]);
+  }, [
+    isCompact,
+    anyMobileSheetOpen,
+    paletteMaxHeight,
+    mobileInspectorSheet.key,
+    revealBoard,
+  ]);
 
-  // 收起抽屉：如果打开时是为了露出画板自动平移过（且用户中途没自己动），
+  // 收起所有底部抽屉：如果打开时是为了露出画板自动平移过（且用户中途没自己动），
   // 和抽屉滑出同步把画板滑回原位 —— 只还原位置，不做任何重新缩放。
   useEffect(() => {
     if (!isCompact) {
@@ -2460,13 +2504,13 @@ export default function Editor({
       sheetPanRef.current = null;
       return;
     }
-    if (paletteOpen) return;
+    if (paletteOpen || mobileInspectorSheet.open) return;
     const saved = sheetPanRef.current;
     sheetPanRef.current = null;
     if (!saved) return;
     const rafId = requestAnimationFrame(() => animatePan(saved));
     return () => cancelAnimationFrame(rafId);
-  }, [isCompact, paletteOpen, animatePan]);
+  }, [isCompact, paletteOpen, mobileInspectorSheet.open, animatePan]);
 
   // 触屏手势状态机：单指在空白处平移画布，双指缩放（以画布中心为基准）。
   // 任意带触摸的屏幕（含桌面布局的触屏平板）都启用

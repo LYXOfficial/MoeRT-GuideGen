@@ -213,7 +213,16 @@
       "force": "編集を強制引き継ぎ",
       "forceHint": "引き継ぐと他のタブは即座にロックされ、保存も停止します。保存していない変更は失われます。"
     },
-    "followTheme": "テーマ既定に従う"
+    "followTheme": "テーマ既定に従う",
+    "close": "閉じる",
+    "dockRight": "右側にドッキング",
+    "dragMove": "ドラッグして移動",
+    "duplicate": "複製",
+    "reset": "初期値に戻す",
+    "sectionProps": "プロパティ",
+    "sectionColors": "色と外観",
+    "noProps": "編集可能なプロパティはありません",
+    "insideContainer": "コンテナ内"
   },
   "theme": {
     "toDark": "ダークモードに切り替え",

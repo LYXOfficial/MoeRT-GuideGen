@@ -19,7 +19,7 @@ export default function RectModeSelect({
   labelNarrow: string;
 }) {
   return (
-    <Select value={value} onChange={onChange}>
+    <Select value={value} onChange={onChange} className="w-full">
       <Select.Option value="default">{labelDefault}</Select.Option>
       <Select.Option value="narrow">{labelNarrow}</Select.Option>
     </Select>
